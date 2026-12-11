@@ -5,5 +5,5 @@ export const GOLDEN = {
   cfg: cfgOf(20251210, "ranked", "grass", { weather: "rain", mode: "casual" }),
   a: 4,
   b: 2,
-  hash: "a8b634ba",
+  hash: "9be9e310",
 };

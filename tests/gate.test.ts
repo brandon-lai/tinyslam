@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { HUMAN } from "../sim/cpu";
 import { IN, TICK_MS } from "../sim/constants";
-import { contactFor } from "../sim/match";
+import { ballPath, contactFor } from "../sim/match";
 import type { FormatId } from "../sim/rules";
 import { cfgOf, runMatch } from "./harness";
 import { incoming, NONE } from "./setup";
@@ -45,6 +45,38 @@ describe("Phase 1 gate", () => {
       console.log(`level ${lv} v ${lv - 1}: ${wins}/${N} matches, ${((pts / all) * 100).toFixed(1)}% of points`);
       expect(wins).toBeGreaterThan(N * 0.6);
       expect(pts / all).toBeGreaterThan(0.52);
+    }
+  });
+
+  it("levels 1–2 serve slow and at the receiver, so a first-timer can return every serve", () => {
+    for (const [lv, cap] of [[1, 95], [2, 112]] as const) {
+      let serves = 0;
+      let fastest = 0;
+      let worst = 0;
+      for (let k = 0; k < 4; k++) {
+        runMatch(cfgOf(73000 + lv * 100 + k, "short"), HUMAN, lv, 60, (e, s) => {
+          if (e.t !== "serve" || e.p !== 1) return;
+          serves++;
+          fastest = Math.max(fastest, e.kmh);
+          // The hittable point after the bounce (waist-ish height, behind the service
+          // line) closest to where the receiver stood when the serve was struck.
+          const r = s.players[0];
+          const path = ballPath(s);
+          let near = 99;
+          for (let j = 0; j < path.len; j++) {
+            if (path.n[j] >= 2) break;
+            const d = path.y[j] * r.side;
+            if (path.n[j] === 1 && d > 7 && d < 14 && path.z[j] > 0.35 && path.z[j] < 1.5) near = Math.min(near, Math.abs(path.x[j] - r.x));
+          }
+          if (e.grade !== "miss") worst = Math.max(worst, near === 99 ? 0 : near);
+        });
+      }
+      console.log(`L${lv} serves: ${serves}, fastest ${fastest} km/h, furthest hittable point from the receiver ${worst.toFixed(2)} m`);
+      expect(serves).toBeGreaterThan(40);
+      expect(fastest).toBeLessThanOrEqual(cap);
+      // A step and a half: well inside what a receiver covers in the ~1 s a serve at
+      // these speeds takes to arrive (L3+ serve to the lines, 3–4 m away).
+      expect(worst).toBeLessThan(2);
     }
   });
 

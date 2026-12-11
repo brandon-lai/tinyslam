@@ -821,13 +821,34 @@ function serveRelease(s: MatchState, i: number, tr: number, b: number): void {
     X = clamp(toCourtX(p.side, r.x), lo + 0.5, hi - 0.5);
     D = 5.0;
   }
+  const ball = s.ball;
+  const clearance = kind === "flat" ? 0.12 : kind === "slice" ? 0.22 : 0.45;
+  const side = def.side * p.hand * (kind === "kick" ? -1 : 1) * (p.side < 0 ? 1 : 1);
+  if (!(dir & (IN.LEFT | IN.RIGHT))) {
+    // A body serve should reach the body. Kick and slice curve sideways after the
+    // bounce, so aim the bounce off by however far the nominal ball drifts by the time
+    // it reaches the receiver's depth.
+    const r = s.players[1 - i];
+    const nominal = solveLaunch(ball.x, ball.y, ball.z, toCourtX(p.side, X), toCourtY(p.side, D), pace, def.spin, side, clearance, s.cond, true);
+    const b = cloneBall(ball);
+    b.vx = nominal.vx;
+    b.vy = nominal.vy;
+    b.vz = nominal.vz;
+    b.spin = nominal.spin;
+    b.side = side;
+    b.bounces = 0;
+    b.netTouch = false;
+    b.stopped = false;
+    for (let k = 0; k < 240; k++) {
+      stepBall(b, s.cond, null);
+      if ((b.y - r.y) * r.side >= 0) break;
+    }
+    X = clamp(X - (-p.side * b.x - X), lo + 0.3, hi - 0.3);
+  }
   X += rngGauss(s.rng) * sigma;
   D += rngGauss(s.rng) * sigma * 1.2 + longBias;
   const tx = toCourtX(p.side, X);
   const ty = toCourtY(p.side, D);
-  const ball = s.ball;
-  const clearance = kind === "flat" ? 0.12 : kind === "slice" ? 0.22 : 0.45;
-  const side = def.side * p.hand * (kind === "kick" ? -1 : 1) * (p.side < 0 ? 1 : 1);
   const launch = solveLaunch(ball.x, ball.y, ball.z, tx, ty, pace, def.spin, side, clearance, s.cond, true);
   ball.vx = launch.vx;
   ball.vy = launch.vy;

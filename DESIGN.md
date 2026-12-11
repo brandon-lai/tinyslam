@@ -91,7 +91,10 @@ that should feel like a place.
 
 **Modes.** The match is an *Experience* surface: the island leads, and the scoreboard,
 rail and keycaps sit at the edges on the paper. The clubhouse, settings, the post-match
-card, profiles and the ladder are *Operate* surfaces: quiet, familiar controls.
+card, profiles and the ladder are *Operate* surfaces: quiet, familiar controls. The HUD never
+sits on the court: the camera measures the scoreboard and the keycap box each frame they
+resize and fits the whole ground into the paper they leave free, clearing the keycap corner
+from below or from the side, whichever keeps the court bigger.
 
 **World.** The PRD pins it: a pixel-art club on a floating island, on a cream page, with an
 LED scoreboard top centre, a right rail, and keycap hints bottom left; menus and the

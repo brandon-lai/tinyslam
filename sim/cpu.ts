@@ -4,7 +4,7 @@
 // spread, positioning error and shot choice, not in physics.
 // The same planner drives the casual "auto-move" assist and the scripted test players.
 
-import { CONTACT_AHEAD, COURT_HALF_L, IN, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
+import { CONTACT_AHEAD, COURT_HALF_L, IN, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
 import { clamp, rngGauss, rngNext, type Rng } from "./math";
 import { ballPath, contactFor, tossApexMs, type Input, type MatchState } from "./match";
 
@@ -20,15 +20,18 @@ export interface CpuProfile {
   serveSd: number; // ms spread on the serve release
   iq: number; // chance of playing safe when stretched or rushed
   firstServe: ServeKind[];
+  // Levels 1–2 roll the serve in: released this many ms before the sweet band, which
+  // the sim turns into lost pace (the same rule a person gets), aimed at the receiver.
+  serveEase?: number;
 }
 
 // Level table. Timing spread is the lever that matters most; the rest keep low levels
 // from looking robotic and high levels from being unfair (no level reads your inputs).
 export const CPU_LEVELS: CpuProfile[] = [
-  { reactMs: 330, timingSd: 75, timingBias: -15, lapse: 0.1, posSd: 0.55, aim: 0.05, power: 0, variety: 0.05, iq: 0, serveSd: 90, firstServe: ["kick"] },
-  { reactMs: 270, timingSd: 55, timingBias: -10, lapse: 0.06, posSd: 0.4, aim: 0.25, power: 0.05, variety: 0.1, iq: 0.3, serveSd: 70, firstServe: ["kick", "slice"] },
+  { reactMs: 330, timingSd: 75, timingBias: -15, lapse: 0.1, posSd: 0.55, aim: 0.05, power: 0, variety: 0.05, iq: 0, serveSd: 90, firstServe: ["kick"], serveEase: 175 },
+  { reactMs: 270, timingSd: 55, timingBias: -10, lapse: 0.06, posSd: 0.4, aim: 0.25, power: 0.05, variety: 0.1, iq: 0.3, serveSd: 70, firstServe: ["kick"], serveEase: 95 },
   { reactMs: 210, timingSd: 40, timingBias: -6, lapse: 0.04, posSd: 0.28, aim: 0.4, power: 0.1, variety: 0.15, iq: 0.55, serveSd: 55, firstServe: ["kick", "slice", "flat"] },
-  { reactMs: 170, timingSd: 32, timingBias: -4, lapse: 0.03, posSd: 0.2, aim: 0.62, power: 0.24, variety: 0.2, iq: 0.75, serveSd: 42, firstServe: ["slice", "flat"] },
+  { reactMs: 160, timingSd: 29, timingBias: -4, lapse: 0.025, posSd: 0.2, aim: 0.62, power: 0.24, variety: 0.2, iq: 0.75, serveSd: 42, firstServe: ["slice", "flat"] },
   { reactMs: 110, timingSd: 16, timingBias: 0, lapse: 0.01, posSd: 0.06, aim: 0.75, power: 0.34, variety: 0.22, iq: 0.95, serveSd: 28, firstServe: ["flat", "slice"] },
 ];
 
@@ -221,8 +224,12 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
         const opts = s.serveNum === 2 ? (["kick"] as ServeKind[]) : c.prof.firstServe;
         c.serveKind = opts[Math.floor(rngNext(c.rng) * opts.length)];
         const a = rngNext(c.rng);
-        c.serveAim = a < 0.4 ? IN.LEFT : a < 0.8 ? IN.RIGHT : 0;
-        c.serveErr = c.prof.timingBias + rngGauss(c.rng) * c.prof.serveSd;
+        const g = rngGauss(c.rng);
+        const ease = c.prof.serveEase ?? 0;
+        // A kind first opponent: no aim (the sim aims a no-direction serve at the
+        // receiver) and an early release that keeps the pace returnable.
+        c.serveAim = ease > 0 ? 0 : a < 0.4 ? IN.LEFT : a < 0.8 ? IN.RIGHT : 0;
+        c.serveErr = ease > 0 ? Math.min(-(SERVE_PERFECT_MS + ease) + g * 20, -(SERVE_PERFECT_MS + 30)) : c.prof.timingBias + g * c.prof.serveSd;
       }
       const key = c.serveKind === "slice" ? IN.K : IN.J;
       const shift = c.serveKind === "flat" ? IN.SHIFT : 0;

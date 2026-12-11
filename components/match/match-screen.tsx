@@ -61,6 +61,9 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
   const s = useSettings();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
+  const hintsRef = useRef<HTMLDivElement>(null);
+  const fitRef = useRef<() => void>(() => {});
   const meterRef = useRef<HTMLDivElement>(null);
   const meterFillRef = useRef<HTMLDivElement>(null);
   const powerRef = useRef<HTMLDivElement>(null);
@@ -113,6 +116,9 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       }
     }
   }, []);
+
+  // The hint box comes and goes with the setting; reframe the court around it.
+  useEffect(() => fitRef.current(), [s.hints, keys]);
 
   // Build the match once per round.
   useEffect(() => {
@@ -191,10 +197,21 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
         if (!c) return;
         const r = c.getBoundingClientRect();
         renderer.resize(Math.max(1, r.width), Math.max(1, r.height), Math.min(2, window.devicePixelRatio || 1));
+        const sb = scoreRef.current?.getBoundingClientRect();
+        const hints = hintsRef.current?.getBoundingClientRect();
+        renderer.setReserved(sb ? sb.bottom - r.top + 8 : 0, hints ? hints.right - r.left + 8 : 0, hints ? r.bottom - hints.top + 8 : 0);
       };
       fit();
       ro = new ResizeObserver(fit);
       ro.observe(canvasRef.current);
+      fitRef.current = () => {
+        ro?.disconnect();
+        ro?.observe(canvasRef.current!);
+        if (scoreRef.current) ro?.observe(scoreRef.current);
+        if (hintsRef.current) ro?.observe(hintsRef.current);
+        fit();
+      };
+      fitRef.current();
       detachKeys = kb.attach(window);
       hudStore.set({ ...EMPTY_HUD, names: [cfg.players[0].name, cfg.players[1].name], server: cfg.firstServer });
       // Draw the court once so the ready screen shows the island.
@@ -359,11 +376,13 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
-          <Scoreboard hud={hud} />
+          <div ref={scoreRef}>
+            <Scoreboard hud={hud} />
+          </div>
         </div>
         {hud.replay ? <div className="pixel pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 rounded-[4px] bg-led px-3 py-2 text-[16px] text-led-on">CLOSE CALL · REPLAY</div> : null}
         {s.hints && keys ? (
-          <div className="absolute bottom-0 left-0">
+          <div ref={hintsRef} className="absolute bottom-0 left-0">
             <Keycaps keys={keys} powerArmed={hud.powerArmed} serving={serving} />
           </div>
         ) : null}

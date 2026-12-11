@@ -170,6 +170,9 @@ export class CourtRenderer {
   private surface: Surface = "hard";
   private width = 1;
   private height = 1;
+  // Screen space the HUD covers, in CSS px: a strip along the top (scoreboard) and a
+  // box in the bottom-left corner (key hints). The court is framed around both.
+  private reserved = { top: 0, cornerW: 0, cornerH: 0 };
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -282,6 +285,10 @@ export class CourtRenderer {
     this.renderer.setSize(w, h, false);
   }
 
+  setReserved(top: number, cornerW: number, cornerH: number): void {
+    this.reserved = { top, cornerW, cornerH };
+  }
+
   private placeCamera(f: FrameView): void {
     // Orthographic, 33° down, looking along the court from the near end (or diagonal).
     const elev = (33 * Math.PI) / 180;
@@ -293,15 +300,42 @@ export class CourtRenderer {
     this.camera.position.copy(target).addScaledVector(dir, dist);
     this.camera.up.set(0, 1, 0);
     this.camera.lookAt(target);
-    // Fit the court with a margin, whatever the aspect.
-    const aspect = this.width / this.height;
-    const needH = 15.5 / f.zoom;
-    const needW = 27 / f.zoom;
-    const halfH = Math.max(needH, needW / aspect) / 2 + 1;
-    this.camera.left = -halfH * aspect;
-    this.camera.right = halfH * aspect;
-    this.camera.top = halfH;
-    this.camera.bottom = -halfH;
+    // Fit the ground (every corner, plus head height, at the current yaw and turn) into
+    // the screen the HUD leaves free. The hint box sits in a corner, so try clearing it
+    // from below and from the side, and keep whichever leaves the court bigger.
+    this.camera.updateMatrixWorld();
+    this.world.updateMatrixWorld();
+    const gw = COURT_HALF_W + 4.2;
+    const gl = COURT_HALF_L + 5.2;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [cx, cy, cz] of [[-gw, -gl, 0], [gw, -gl, 0], [-gw, gl, 0], [gw, gl, 0], [-gw, -gl, 2], [gw, -gl, 2], [-gw, gl, 2], [gw, gl, 2]]) {
+      const v = V(cx, cy, cz).applyMatrix4(this.world.matrixWorld).applyMatrix4(this.camera.matrixWorldInverse);
+      x0 = Math.min(x0, v.x);
+      x1 = Math.max(x1, v.x);
+      y0 = Math.min(y0, v.y);
+      y1 = Math.max(y1, v.y);
+    }
+    const bw = (x1 - x0 + 1) / f.zoom;
+    const bh = (y1 - y0 + 1) / f.zoom;
+    const mx = (x0 + x1) / 2;
+    const my = (y0 + y1) / 2;
+    const W = this.width;
+    const H = this.height;
+    const { top, cornerW, cornerH } = this.reserved;
+    const fitIn = (l: number, t: number, r: number, b: number) => {
+      const u = Math.max(bh / Math.max(1, b - t), bw / Math.max(1, r - l));
+      return { u, cx: (l + r) / 2, cy: (t + b) / 2 };
+    };
+    let best = fitIn(0, top, W, H);
+    if (cornerW > 0 && cornerH > 0) {
+      const below = fitIn(0, top, W, H - cornerH);
+      const beside = fitIn(cornerW, top, W, H);
+      best = below.u <= beside.u ? below : beside;
+    }
+    this.camera.left = mx - best.cx * best.u;
+    this.camera.right = mx + (W - best.cx) * best.u;
+    this.camera.top = my + best.cy * best.u;
+    this.camera.bottom = my - (H - best.cy) * best.u;
     this.camera.near = 1;
     this.camera.far = 140;
     this.camera.updateProjectionMatrix();
