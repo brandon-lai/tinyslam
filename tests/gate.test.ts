@@ -97,10 +97,13 @@ describe("Phase 1 gate", () => {
     // 10.9 to 12.5 as unrelated changes moved the seeds. Evenly matched pairs land at the top of
     // the PRD's estimate (12.0 before the dash, 12.3 with it). Brandon then asked for a 10%
     // faster base run, which lengthens rallies (4.4 → 5.2 shots a point) and puts ranked at
-    // 12.5 and short sets at 5.9. These bounds catch drift past that; README "Match length".
-    expect(ranked).toBeLessThanOrEqual(13);
+    // 12.5 and short sets at 5.9. Trimming the time between points to its floor (about 1.6 s
+    // from the point's end to the next serve) brought them to 11.95 and 5.5. Short sets get the
+    // PRD's 6; ranked gets half a minute over its 12, because a bound at 12 against a median of
+    // 11.95 would fail on any seed shift. README "Match length".
+    expect(ranked).toBeLessThanOrEqual(12.5);
     expect(short).toBeGreaterThanOrEqual(4);
-    expect(short).toBeLessThanOrEqual(6.5);
+    expect(short).toBeLessThanOrEqual(6);
   });
 
   it("a key release starts the swing on the same sim tick (input to swing within one frame)", () => {

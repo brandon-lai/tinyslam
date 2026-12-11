@@ -297,7 +297,7 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
     if (s.score.server === i) {
       if (c.plannedPoint !== s.phaseTick) {
         c.plannedPoint = s.phaseTick;
-        c.serveAt = s.tick + Math.round((250 + rngNext(c.rng) * 400) / TICK_MS);
+        c.serveAt = s.tick + Math.round((150 + rngNext(c.rng) * 200) / TICK_MS);
         const opts = s.serveNum === 2 ? (["kick"] as ServeKind[]) : c.prof.firstServe;
         c.serveKind = opts[Math.floor(rngNext(c.rng) * opts.length)];
         const a = rngNext(c.rng);

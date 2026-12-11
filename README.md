@@ -142,7 +142,9 @@ the PRD leaves open or that measurement moved:
 | Scatter at full pace (`SCATTER_M`) | 0.56 m per unit | At the first guess, Good-timed rallies sprayed long; Perfect has to visibly land where aimed. |
 | Launch-angle scatter | 1.1 | Same reason, vertical. |
 | Shot pace | raised for every shot type (now topspin 22–30 m/s and flat 26–36, from no charge to full) | Rallies felt floaty at the first values; these keep a baseline exchange near 1 s per shot. |
-| Dead ball / umpire call | 0.4 s / 0.5 s | Long enough to read the call, short enough that ranked lands in 8–12 min. |
+| Dead ball / umpire call | 0.3 s / 0.45 s (first 0.4 / 0.5) | Long enough to read the call, short enough that ranked lands in 8–12 min. Trimmed after the faster base run lengthened rallies. |
+| Changeover / set break | 1.8 s / 2.4 s (first 2.4 / 3.0) | The 1.5 s island turn still finishes; trimmed with the dead ball. |
+| CPU's wait before serving | 0.15–0.35 s (first 0.25–0.65) | Same trim. |
 | Shot solving | adds topspin (up to 1.8) before cutting pace to keep a ball in | Otherwise a hard deep shot became a slow loop; topspin is what a real player does. |
 | Net clearance margin | 0.45 m | Fewer cheap net errors on Good timing. |
 | CPU | steering hysteresis; levels 4–5 aim nearer the lines and use power more; level 4 reacts faster (160 ms) with steadier timing | Without them the ladder didn't climb cleanly: L5 didn't beat L4 often enough. |
@@ -161,9 +163,15 @@ matches run 5 to 27 min, and 63 matches put the median at 12.0 before the dash a
 with it. The dash leaves points the same length (7.4 s of rally and 4.8 shots a point either
 way); the seeded matches just fall differently. The 10% faster base run then did lengthen
 points: 5.2 shots a point instead of 4.4, and 10.1 s a point instead of 9.0, which puts ranked
-at 12.5 and short sets at 5.9. The test allows 13 and 6.5 and says why. Real
-players take longer between points than the CPU's 2.2 s, so expect real ranked matches to
-run a little longer than this.
+at 12.5 and short sets at 5.9. So the time between points was trimmed to its floor: from
+a point's end to the next serve being struck now takes about 1.7 s (it was 2.0), and a
+changeover 1.8 s (it was 2.4; the island's turn takes 1.5). That leaves the medians at ranked
+**11.95**, short set **5.5** and full set **9.2** minutes. The coordinator asked for about 11.5,
+but with rallies at 7.3 s a point, reaching it would need under 1.2 s between points, below
+the 1.6 s floor that keeps the call readable. The floor won. The test allows 12.5 for ranked
+(a bound of 12 against a median of 11.95 would fail on any seed shift) and 6 for short sets.
+Real players take longer to serve than the CPU's 0.15–0.35 s, so expect real ranked matches
+to run a little longer than this.
 
 **Rain.** It changes the bounce in every unranked mode (practice, private, casual); ranked
 is always dry. The PRD says "casual only"; practice and private share casual's rules here

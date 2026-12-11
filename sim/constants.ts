@@ -90,12 +90,15 @@ export const SERVE_KICK_2ND_WIDEN = 1.5; // PRD: 2nd-serve kick band 50% wider
 export const SERVE_CLOCK_S = 15; // PRD
 export const TOSS_CATCH_Z = 1.7; // a toss let fall below this is caught (no fault)
 
-// Point flow timing (seconds). Tuned so match lengths land in the PRD's estimates.
-export const DEAD_BALL_S = 0.4;
-export const CALL_S = 0.5;
+// Point flow timing (seconds). Tuned so match lengths land in the PRD's estimates; with the
+// CPU's serve wait and the toss, a point ends about 1.65 s before the next serve is struck
+// (the floor we keep is about 1.6 s). Stamina recovers per point, not per second, so these
+// don't move the stamina rules.
+export const DEAD_BALL_S = 0.3;
+export const CALL_S = 0.45;
 export const REPLAY_S = 2.0; // PRD: a close line call shows a 2 s replay before the next point
-export const CHANGEOVER_S = 2.4;
-export const SET_BREAK_S = 3.0;
+export const CHANGEOVER_S = 1.8; // the 180° island turn takes 1.5 s
+export const SET_BREAK_S = 2.4;
 
 // Archetypes: PRD table, 100 points across five stats.
 export type ArchetypeId = "baseliner" | "serveVolley" | "counterpuncher" | "bigServer";
