@@ -108,13 +108,21 @@ All 98 intermediate hashes agree too.
 | `POST /api/rooms` with the production origin | 200 |
 | `POST /api/rooms` with no origin, or another site's | 403 |
 | `POST /api/score`, `/api/ratings`, `/api/matches`, `/api/admin/*` | 403 |
-| `GET /room/<id>/ws` without a WebSocket upgrade | 426 |
+| `GET /room/<id>/ws` without a WebSocket upgrade | 426 (404 for a room that doesn't exist) |
 | Unknown path | 404 |
 | Malformed input frames (bad bits, out-of-range release offset, far-future ticks) | dropped and counted as rejected on `/health` (`tests/net.test.ts`) |
 | A text frame during a match | dropped and counted as rejected |
 
 The client protocol has only inputs and pings, so a client can't send a score, a line call
 or a rating.
+
+## The online screens, end to end
+
+`scripts/e2e-ui.ts` drives two real Chrome tabs against production
+(https://tinyslam.vercel.app with the live match server): make a private link, open it in
+the second tab, play, the second player leaves, the first wins by forfeit after 30 s and
+sees the post-match screen; then both join the casual queue, accept, and land in the same
+room. It passed at af76188, with the rail showing a 28 ms ping to the court.
 
 ## What only real players can show
 
