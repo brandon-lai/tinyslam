@@ -1,0 +1,268 @@
+// CPU opponent, levels 1–5. It plays through the same Input bits a person does: it sees
+// a hit only after a reaction delay, runs with the same speed limits, charges, holds a
+// direction to aim, and releases with timing noise. Levels differ in reaction, timing
+// spread, positioning error and shot choice, not in physics.
+// The same planner drives the casual "auto-move" assist and the scripted test players.
+
+import { CONTACT_AHEAD, COURT_HALF_L, IN, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
+import { clamp, rngGauss, rngNext, type Rng } from "./math";
+import { ballPath, contactFor, tossApexMs, type Input, type MatchState } from "./match";
+
+export interface CpuProfile {
+  reactMs: number;
+  timingSd: number; // ms, Gaussian spread of release vs ideal contact
+  timingBias: number; // ms, mean offset (negative = early)
+  lapse: number; // chance per shot of a gross error (uniform ±220 ms)
+  posSd: number; // metres of positioning error per shot
+  aim: number; // 0..1 how often it aims at a line
+  power: number; // chance of the power modifier on a sitter
+  variety: number; // chance of slice/lob/drop when they fit
+  serveSd: number; // ms spread on the serve release
+  firstServe: ServeKind[];
+}
+
+// Level table. Timing spread is the lever that matters most; the rest keep low levels
+// from looking robotic and high levels from being unfair (no level reads your inputs).
+export const CPU_LEVELS: CpuProfile[] = [
+  { reactMs: 330, timingSd: 75, timingBias: -15, lapse: 0.1, posSd: 0.55, aim: 0.05, power: 0, variety: 0.05, serveSd: 90, firstServe: ["kick"] },
+  { reactMs: 270, timingSd: 55, timingBias: -10, lapse: 0.06, posSd: 0.4, aim: 0.25, power: 0.05, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"] },
+  { reactMs: 210, timingSd: 40, timingBias: -6, lapse: 0.04, posSd: 0.28, aim: 0.45, power: 0.15, variety: 0.15, serveSd: 55, firstServe: ["kick", "slice", "flat"] },
+  { reactMs: 160, timingSd: 28, timingBias: -3, lapse: 0.025, posSd: 0.18, aim: 0.6, power: 0.25, variety: 0.2, serveSd: 42, firstServe: ["slice", "flat"] },
+  { reactMs: 120, timingSd: 18, timingBias: 0, lapse: 0.015, posSd: 0.1, aim: 0.72, power: 0.35, variety: 0.22, serveSd: 32, firstServe: ["flat", "slice"] },
+];
+
+// A person with ordinary anticipation-timing noise (coincidence-timing studies put the
+// spread of a timed key release against a moving target at roughly 40–70 ms), used by the
+// Perfect-rate gate test. Positioning is human-ish too.
+export const HUMAN: CpuProfile = { reactMs: 240, timingSd: 60, timingBias: -10, lapse: 0.05, posSd: 0.3, aim: 0.4, power: 0.1, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"] };
+
+export interface Cpu {
+  prof: CpuProfile;
+  rng: Rng;
+  plannedFor: number; // ballVersion planned for
+  plannedPoint: number; // phaseTick the serve plan belongs to
+  tx: number;
+  ty: number;
+  tcPlan: number;
+  key: number;
+  shift: boolean;
+  aim: number;
+  aimMs: number;
+  err: number;
+  chargeMs: number;
+  serveAt: number;
+  serveKind: ServeKind;
+  serveAim: number;
+  serveErr: number;
+  lastDir: number;
+  assistOnly: boolean;
+}
+
+export function newCpu(level: number | CpuProfile, seed: number, assistOnly = false): Cpu {
+  const prof = typeof level === "number" ? CPU_LEVELS[clamp(level, 1, 5) - 1] : level;
+  return {
+    prof,
+    rng: { s: seed | 0 },
+    plannedFor: -1,
+    plannedPoint: -1,
+    tx: 0,
+    ty: 0,
+    tcPlan: 0,
+    key: 0,
+    shift: false,
+    aim: 0,
+    aimMs: 0,
+    err: 0,
+    chargeMs: 0,
+    serveAt: -1,
+    serveKind: "kick",
+    serveAim: 0,
+    serveErr: 0,
+    lastDir: 0,
+    assistOnly,
+  };
+}
+
+function timingErr(c: Cpu): number {
+  if (rngNext(c.rng) < c.prof.lapse) return (rngNext(c.rng) * 2 - 1) * 220;
+  return c.prof.timingBias + rngGauss(c.rng) * c.prof.timingSd;
+}
+
+// Direction bits (player frame) that move player i toward court point (tx, ty).
+export function steer(s: MatchState, i: number, tx: number, ty: number, dead = 0.14): number {
+  const p = s.players[i];
+  // court → frame: X = −side·dx, D = −side·dy (D positive toward the net)
+  const X = -p.side * (tx - p.x);
+  const D = -p.side * (ty - p.y);
+  // Brake early enough to stop on the spot: v²/2a with a ≈ 30 m/s².
+  const vX = -p.side * p.vx;
+  const vD = -p.side * p.vy;
+  let b = 0;
+  const stopX = (vX * (vX < 0 ? -vX : vX)) / 60;
+  const stopD = (vD * (vD < 0 ? -vD : vD)) / 60;
+  if (X - stopX > dead) b |= IN.RIGHT;
+  else if (X - stopX < -dead) b |= IN.LEFT;
+  if (D - stopD > dead) b |= IN.UP;
+  else if (D - stopD < -dead) b |= IN.DOWN;
+  return b;
+}
+
+// Where to stand for this incoming ball: the first comfortable contact point the player
+// can reach in time, with the ball a little to the forehand (or the side it is already on).
+function planRally(s: MatchState, i: number, c: Cpu): void {
+  const p = s.players[i];
+  const path = ballPath(s);
+  const now = s.tick * TICK_MS;
+  const speed = 4.6;
+  let best = -1;
+  let bestScore = 1e9;
+  let bx = 0;
+  let by = 0;
+  const k0 = Math.max(1, s.ballTick - path.start);
+  const isServe = s.rally === 1;
+  for (let k = k0; k < path.len - 1; k++) {
+    const n = path.n[k];
+    if (n >= 2) break;
+    const y = path.y[k];
+    const d = y * p.side; // distance from the net on my side
+    if (d <= 0.6) continue;
+    if (d > COURT_HALF_L + 4) break;
+    const z = path.z[k];
+    const falling = path.z[k + 1] < z;
+    const volleyOk = n === 0 && !isServe && d < SERVICE_LINE + 1 && z > 0.5 && z < 2.4;
+    const groundOk = n === 1 && z > 0.35 && z < 1.5 && (falling || z > 0.9);
+    if (!volleyOk && !groundOk) continue;
+    const t = (path.start + k) * TICK_MS - now;
+    const side = (path.x[k] - p.x) * -p.side >= 0 ? 1 : -1;
+    const sx = path.x[k] - -p.side * side * 0.55;
+    const sy = y + p.side * CONTACT_AHEAD;
+    const dist = Math.sqrt((sx - p.x) * (sx - p.x) + (sy - p.y) * (sy - p.y));
+    const need = dist / speed + 0.25;
+    // Prefer the first reachable groundstroke near waist height; volleys only when
+    // already close to the net.
+    let score = need > t / 1000 ? 100 + (need - t / 1000) * 50 : k * 0.01 + (z - 0.95) * (z - 0.95);
+    if (volleyOk && p.side * p.y > SERVICE_LINE + 1.5) score += 50;
+    if (score < bestScore) {
+      bestScore = score;
+      best = k;
+      bx = sx;
+      by = sy;
+    }
+  }
+  c.plannedFor = s.ballVersion;
+  if (best < 0) {
+    c.tx = p.x;
+    c.ty = p.y;
+    c.tcPlan = now + 600;
+  } else {
+    c.tx = bx + rngGauss(c.rng) * c.prof.posSd;
+    c.ty = by + rngGauss(c.rng) * c.prof.posSd * 0.6;
+    c.tcPlan = (path.start + best) * TICK_MS;
+  }
+  // Shot choice.
+  const o = s.players[1 - i];
+  const oppAtNet = o.side * o.y < SERVICE_LINE + 1;
+  const oppDeep = o.side * o.y > COURT_HALF_L + 1.5;
+  const zAt = best >= 0 ? path.z[best] : 1;
+  const near = p.side * by < SERVICE_LINE + 1;
+  const v = rngNext(c.rng);
+  c.key = IN.J;
+  c.shift = false;
+  if (oppAtNet && v < 0.25 + c.prof.variety) c.key = IN.L;
+  else if (isServe && v < 0.25) c.key = IN.K;
+  else if (zAt < 0.5 && v < 0.5) c.key = IN.K;
+  else if (oppDeep && near && v < c.prof.variety) c.key = IN.I;
+  else if (v < c.prof.variety * 0.6) c.key = IN.K;
+  if (c.key === IN.J && (near || zAt > 1.1) && rngNext(c.rng) < c.prof.power) c.shift = true;
+  // Aim: mostly away from the opponent.
+  const a = rngNext(c.rng);
+  const oX = -p.side * o.x; // opponent's x in my frame
+  c.aim = 0;
+  c.aimMs = 120;
+  if (a < 0.35 + c.prof.aim * 0.4) c.aim = oX > 0.6 ? IN.LEFT : oX < -0.6 ? IN.RIGHT : rngNext(c.rng) < 0.5 ? IN.LEFT : IN.RIGHT;
+  else if (a < 0.45 + c.prof.aim * 0.4) c.aim = IN.UP;
+  if (c.aim && rngNext(c.rng) < c.prof.aim) c.aimMs = 330;
+  c.err = timingErr(c);
+  c.chargeMs = c.key === IN.J || c.key === IN.K ? 300 + rngNext(c.rng) * 300 : 250;
+}
+
+function recoverSpot(s: MatchState, i: number): { x: number; y: number } {
+  const p = s.players[i];
+  const b = s.ball;
+  // Middle of the possible replies, a step behind the baseline.
+  return { x: clamp(b.x * 0.35, -2, 2), y: p.side * (COURT_HALF_L + 0.6) };
+}
+
+export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
+  const p = s.players[i];
+  const now = s.tick * TICK_MS; // the next step's tick − 1, in ms
+  let b = 0;
+  let r = 0;
+  const holding = p.charging !== 0;
+  if (s.phase === "serve") {
+    if (s.score.server === i) {
+      if (c.plannedPoint !== s.phaseTick) {
+        c.plannedPoint = s.phaseTick;
+        c.serveAt = s.tick + Math.round((300 + rngNext(c.rng) * 500) / TICK_MS);
+        const opts = s.serveNum === 2 ? (["kick"] as ServeKind[]) : c.prof.firstServe;
+        c.serveKind = opts[Math.floor(rngNext(c.rng) * opts.length)];
+        const a = rngNext(c.rng);
+        c.serveAim = a < 0.4 ? IN.LEFT : a < 0.8 ? IN.RIGHT : 0;
+        c.serveErr = c.prof.timingBias + rngGauss(c.rng) * c.prof.serveSd;
+      }
+      const key = c.serveKind === "slice" ? IN.K : IN.J;
+      const shift = c.serveKind === "flat" ? IN.SHIFT : 0;
+      if (!s.tossing) {
+        if (s.tick >= c.serveAt && !c.assistOnly) b = key | shift;
+      } else {
+        const t = (s.tick - s.tossTick) * TICK_MS;
+        if (t > 120) b |= c.serveAim;
+        const rel = s.tossTick * TICK_MS + tossApexMs() + c.serveErr;
+        if (holding && now + TICK_MS < rel) b |= key | shift;
+        else if (holding) r = clamp(rel - now, -34, 17);
+        if (!holding) b |= 0;
+      }
+    }
+    c.lastDir = b & 15;
+    return { b, r: Math.round(r) };
+  }
+  if (s.phase !== "rally") {
+    c.lastDir = 0;
+    return { b: 0, r: 0 };
+  }
+  const incoming = s.lastHitter === 1 - i;
+  if (incoming) {
+    if (c.plannedFor !== s.ballVersion) {
+      if ((s.tick - s.hitTick) * TICK_MS >= c.prof.reactMs) planRally(s, i, c);
+      else {
+        // Not reacted yet: keep doing what we were doing.
+        return { b: c.lastDir, r: 0 };
+      }
+    }
+    if (p.swing !== 0) return { b: 0, r: 0 };
+    const relT = c.tcPlan + c.err;
+    let dir = steer(s, i, c.tx, c.ty);
+    if (c.aim && now >= relT - c.aimMs) dir = c.aim;
+    b = dir;
+    if (c.assistOnly) {
+      c.lastDir = dir;
+      return { b, r: 0 };
+    }
+    const cNow = contactFor(s, i);
+    const target = cNow ? cNow.tc + c.err : relT;
+    const startCharge = target - c.chargeMs;
+    if (!holding) {
+      if (now >= startCharge && now < target - TICK_MS) b |= c.key | (c.shift ? IN.SHIFT : 0);
+    } else {
+      if (now + TICK_MS < target && now < relT + 400) b |= c.key | (c.shift ? IN.SHIFT : 0);
+      else r = clamp(target - now, -34, 17);
+    }
+    c.lastDir = dir;
+    return { b, r: Math.round(r) };
+  }
+  // Ball going away: recover.
+  const spot = recoverSpot(s, i);
+  b = steer(s, i, spot.x, spot.y, 0.3);
+  c.lastDir = b;
+  return { b, r: 0 };
+}
