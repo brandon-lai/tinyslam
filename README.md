@@ -315,8 +315,8 @@ what can be measured (all from `tests/gate.test.ts` unless noted):
 - **Input to swing start:** in the browser on a real GPU, the swing pose is drawn on the
   next frame after the keyup in **28 of 29** swings (one took two frames); the swing animation
   starts locally on keyup, before the sim confirms it.
-- **Match lengths** (median over 63 seeded simulated matches): ranked **12.5 min** (8–12,
-  see "Match length" above), short set **5.9** (4–6), full set **9.6** (12–18).
+- **Match lengths** (median over 63 seeded simulated matches): ranked **11.95 min** (8–12,
+  see "Match length" above), short set **5.5** (4–6), full set **9.2** (12–18).
 - **CPU ladder:** every level 1–5 plays full matches, and each beats the one below over 24
   seeded matches: L2 v L1 23/24, L3 v L2 24/24, L4 v L3 22/24, L5 v L4 22/24.
 - **Returnable easy serves:** levels 1 and 2 serve no faster than 95 and 112 km/h, always

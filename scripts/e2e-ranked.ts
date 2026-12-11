@@ -2,7 +2,8 @@
 // authenticator (CDP WebAuthn): sign up, sign out, sign back in with the passkey, queue,
 // accept, play a whole ranked match by serving and swinging on J, and read the post-match
 // rating line on both sides. Then the profile, account and leaderboard pages.
-//   npx tsx scripts/e2e-ranked.ts <site-url> [out-dir=/tmp/ts-e2e-ranked] [play|forfeit]
+//   [PLACED=1] npx tsx scripts/e2e-ranked.ts <site-url> [out-dir=/tmp/ts-e2e-ranked] [play|forfeit]
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { chromium, type Page } from "playwright";
 
@@ -47,6 +48,17 @@ async function main() {
     await b.getByText(`Signed in as ${names[1]}`).waitFor({ timeout: 20000 });
     await shot(b, "account");
     step(`account B: ${(await text(b)).slice(0, 200)}`);
+
+    if (process.env.PLACED) {
+      // A fresh account hides its rating for 10 matches (PRD placement), and two test accounts
+      // may meet only twice an hour, so playing through placement isn't practical. PLACED=1
+      // marks both new accounts as placed (10 matches, 5 won, 5 lost) straight in D1, so the
+      // real match that follows shows its rating change on both post-match screens.
+      const where = /localhost|127\.0\.0\.1/.test(site) ? "--local" : "--remote";
+      const sql = `UPDATE accounts SET matches = 10, wins = 5, losses = 5 WHERE name IN ('${names[0]}', '${names[1]}')`;
+      step(`seed placed: ${sql} (${where})`);
+      execFileSync("npx", ["wrangler@4", "d1", "execute", "tinyslam-db", where, "--command", sql], { cwd: "server", stdio: "ignore" });
+    }
 
     step("both queue");
     for (const p of pages) {
@@ -103,6 +115,13 @@ async function main() {
     await a.waitForTimeout(1000);
     await shot(a, "ranked-post-match-a");
     step(`post-match A: ${(await text(a, "section[aria-labelledby=pm-title]")).slice(0, 260)}`);
+    if (process.env.PLACED && mode === "play") {
+      for (const [i, p] of pages.entries()) {
+        const line = (await text(p, "section[aria-labelledby=pm-title] p.bg-card")).trim();
+        step(`rating line ${"AB"[i]}: ${line}`);
+        if (!/Rating \d+ → \d+ \([+−±-]\d+\)/.test(line)) throw new Error(`no rating change on ${names[i]}'s post-match: ${line}`);
+      }
+    }
 
     await a.goto(`${site}/profile/${encodeURIComponent(names[0])}`);
     await a.getByText(/ranked match/).first().waitFor({ timeout: 20000 });

@@ -1,4 +1,4 @@
-// Frame-time probe for a CPU match (/play?...). Plays with real key events, the way
+// Frame-time probe for a CPU match (/play?debug=1&...). Plays with real key events, the way
 // bot.js does, and records requestAnimationFrame intervals: at 60 Hz a frame that makes
 // vsync lands at 16.7 ms. Run as probe.mjs's PRE with GPU=1; read window.__out.
 //   window.__dur (ms, default 30000) sets the run length.
@@ -17,7 +17,7 @@
   let held = null, mv = null, hits = 0;
   const t0 = performance.now(), DUR = +(window.__dur || 30000);
   while (performance.now() - t0 < DUR) {
-    const s = e.s, now = (s.tick * 1000) / 60, p = s.players[e.you];
+    const s = e.s, now = (s.tick * 1000) / 60;
     if (s.phase === "serve" && s.score.server === e.you) { key("KeyJ", 1); await wait(350); key("KeyJ", 0); await wait(500); continue; }
     const c = T.contactFor(s, e.you);
     if (c) {

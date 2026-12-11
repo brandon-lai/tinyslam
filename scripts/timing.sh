@@ -15,7 +15,7 @@ for size in "1920 1080 1" "1440 900 2"; do
       load=$(uptime | sed 's/.*load averages*: //')
       power=$(pmset -g batt | head -1 | sed "s/.*'\(.*\)'.*/\1/")
       out=$(GPU=1 DPR=$3 SETTLE_MS=5000 PRE_SETTLE_MS=300 PRE="window.__dur=$DUR;$JS" \
-        node /tmp/probe-dpr.mjs "$SITE/play?cpu=3&format=short&$cond" 'window.__out' "$1" "$2" 2>/dev/null)
+        node /tmp/probe-dpr.mjs "$SITE/play?debug=1&cpu=3&format=short&$cond" 'window.__out' "$1" "$2" 2>/dev/null)
       echo "{\"size\":\"$1x$2@$3\",\"cond\":\"$cond\",\"rep\":$rep,\"load\":\"$load\",\"power\":\"$power\",\"out\":${out:-null}}"
     done
   done
