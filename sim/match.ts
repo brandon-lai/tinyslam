@@ -5,6 +5,7 @@ import {
   ARCHETYPES,
   AUTO_RELEASE_LATE_MS,
   CALL_S,
+  REPLAY_S,
   CHANGEOVER_S,
   CHARGE_MOVE,
   CHARGE_S,
@@ -182,6 +183,7 @@ export interface MatchState {
   events: SimEvent[];
   lastServeKmh: number;
   marks: { x: number; y: number; tick: number }[]; // clay ball marks
+  closeCall: { x: number; y: number } | null; // the dead ball runs REPLAY_S longer for the replay
 }
 
 function emptyStats(): PlayerStats {
@@ -265,6 +267,7 @@ export function newMatch(cfg: MatchConfig): MatchState {
     events: [],
     lastServeKmh: 0,
     marks: [],
+    closeCall: null,
   };
   setupPoint(s);
   return s;
@@ -312,6 +315,7 @@ function setupPoint(s: MatchState): void {
   s.rally = 0;
   s.receiverTouched = false;
   s.pointWinner = -1;
+  s.closeCall = null;
   resetTossBall(s);
 }
 
@@ -917,6 +921,7 @@ function ballEvent(s: MatchState, e: BallEvent): void {
         return;
       }
       if (out) {
+        if (close) s.closeCall = { x: e.x, y: e.y };
         fault(s, close ? "out (close)" : "out");
         return;
       }
@@ -949,6 +954,7 @@ function endPoint(s: MatchState, w: number, reason: string, close: { x: number; 
   s.events.push({ t: "point", w, reason, rally: s.rally, res, close });
   s.pending = res;
   s.pointWinner = w;
+  if (close) s.closeCall = close;
   s.serveNum = 1;
   s.phase = "dead";
   s.phaseTick = s.tick;
@@ -965,7 +971,8 @@ function flow(s: MatchState): void {
     const marker = s.pointWinner;
     if (marker === -2 || marker === -3) {
       // fault or let: short pause, then serve again from the same spot
-      if (el >= 1.1) {
+      if (el >= 1.1 + (s.closeCall ? REPLAY_S : 0)) {
+        s.closeCall = null;
         s.phase = "serve";
         s.phaseTick = s.tick;
         s.serveClock = s.tick;
@@ -978,7 +985,7 @@ function flow(s: MatchState): void {
       }
       return;
     }
-    if (el < DEAD_BALL_S + CALL_S) return;
+    if (el < DEAD_BALL_S + CALL_S + (s.closeCall ? REPLAY_S : 0)) return;
     const res = s.pending;
     if (s.score.winner >= 0) {
       s.phase = "over";
@@ -1014,7 +1021,7 @@ export function hashState(s: MatchState): string {
   }
   const sc = s.score;
   h.num(sc.games[0]).num(sc.games[1]).num(sc.points[0]).num(sc.points[1]).num(sc.server).num(sc.setsWon[0]).num(sc.setsWon[1]);
-  h.num(s.lastHitter).num(s.rally).num(s.serveNum).num(s.ballVersion);
+  h.num(s.lastHitter).num(s.rally).num(s.serveNum).num(s.ballVersion).num(s.closeCall ? 1 : 0);
   return h.hex();
 }
 

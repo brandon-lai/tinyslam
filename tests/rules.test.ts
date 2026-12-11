@@ -149,3 +149,30 @@ describe("serve rotation and ends", () => {
     expect(s.server).toBe(1 - tbFirst);
   });
 });
+
+describe("close calls (PRD: a ball within 5 cm of a line gets a 2 s pixel replay)", () => {
+  it("holds the dead ball REPLAY_S longer so every client can show the replay", async () => {
+    const { newMatch, step } = await import("../sim/match");
+    const { cpuInput, newCpu } = await import("../sim/cpu");
+    const { CALL_S, DEAD_BALL_S, REPLAY_S, TICK_HZ } = await import("../sim/constants");
+    const { cfgOf } = await import("./harness");
+    let found = 0;
+    for (let seed = 1; seed < 40 && found < 2; seed++) {
+      const s = newMatch(cfgOf(seed, "short"));
+      const a = newCpu(3, seed * 7);
+      const b = newCpu(3, seed * 13);
+      let closeAt = -1;
+      while (s.phase !== "over" && s.tick < 60 * 60 * 10) {
+        step(s, [cpuInput(s, 0, a), cpuInput(s, 1, b)]);
+        const pt = s.events.find((e) => e.t === "point");
+        if (pt && pt.t === "point" && pt.close) closeAt = s.tick;
+        if (closeAt >= 0 && s.phase !== "dead") {
+          expect(s.tick - closeAt).toBe(Math.round((DEAD_BALL_S + CALL_S + REPLAY_S) * TICK_HZ));
+          found++;
+          break;
+        }
+      }
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+});

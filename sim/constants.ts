@@ -81,6 +81,7 @@ export const TOSS_CATCH_Z = 1.7; // a toss let fall below this is caught (no fau
 // Point flow timing (seconds). Tuned so match lengths land in the PRD's estimates.
 export const DEAD_BALL_S = 0.4;
 export const CALL_S = 0.5;
+export const REPLAY_S = 2.0; // PRD: a close line call shows a 2 s replay before the next point
 export const CHANGEOVER_S = 2.4;
 export const SET_BREAK_S = 3.0;
 
