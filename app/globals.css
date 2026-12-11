@@ -2,11 +2,25 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
+    --font-heading: var(--font-serif);
+    --font-sans: var(--font-serif);
+    --font-serif: var(--font-serif);
+    --font-pixel: var(--font-pixel);
+    --color-primary-hover: var(--primary-hover);
+    --color-paper: var(--paper);
+    --color-paper-2: var(--paper-2);
+    --color-rail: var(--rail);
+    --color-moss: var(--moss);
+    --color-moss-tint: var(--moss-tint);
+    --color-led: var(--led);
+    --color-led-on: var(--led-on);
+    --color-led-dim: var(--led-dim);
+    --color-clay: var(--clay);
+    --color-ink-2: var(--ink-2);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,83 +61,195 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Tinyslam tokens. See DESIGN.md: cream paper, ink-green, a club-green accent, ref3's
+   muted moss for menus, and the scoreboard's LED greens. Light only: the PRD pins the
+   cream page, and night lives inside the diorama, not in the chrome. */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
+    color-scheme: light;
+    /* primitives, by hue */
+    --paper: oklch(0.968 0.014 88);
+    --paper-2: oklch(0.94 0.02 90);
+    --rail: oklch(0.925 0.022 98);
+    --ink: oklch(0.24 0.03 150);
+    --ink-2: oklch(0.42 0.035 145);
+    --ink-muted: oklch(0.47 0.03 140);
+    --green-700: oklch(0.40 0.075 152);
+    --green-800: oklch(0.35 0.07 152);
+    --moss: oklch(0.52 0.06 128);
+    --moss-tint: oklch(0.90 0.035 120);
+    --led: oklch(0.24 0.035 158);
+    --led-on: oklch(0.89 0.17 112);
+    --led-dim: oklch(0.62 0.06 140);
+    --clay: oklch(0.50 0.12 40);
+    --red-600: oklch(0.50 0.16 28);
+    --key-edge: oklch(0.24 0.03 150 / 0.22);
+    --rule: oklch(0.24 0.03 150 / 0.12);
+    --scrim: oklch(0.24 0.03 150 / 0.4);
+    --scrim-soft: oklch(0.24 0.03 150 / 0.18);
+    --grade-perfect: var(--led-on);
+    --grade-good: oklch(0.86 0.05 150);
+    --grade-off: oklch(0.86 0.06 60);
+    --grade-miss: oklch(0.82 0.08 28);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    /* roles (shadcn) */
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: oklch(0.985 0.01 88);
+    --card-foreground: var(--ink);
+    --popover: oklch(0.985 0.01 88);
+    --popover-foreground: var(--ink);
+    --primary: var(--green-700);
+    --primary-hover: var(--green-800);
+    --primary-foreground: oklch(0.97 0.014 95);
+    --secondary: var(--moss-tint);
+    --secondary-foreground: var(--ink);
+    --muted: var(--paper-2);
+    --muted-foreground: var(--ink-muted);
+    --accent: var(--moss-tint);
+    --accent-foreground: var(--ink);
+    --destructive: var(--red-600);
+    --border: oklch(0.86 0.022 95);
+    --input: oklch(0.80 0.025 100);
+    --ring: var(--green-700);
+    --chart-1: var(--green-700);
+    --chart-2: var(--moss);
+    --chart-3: var(--clay);
+    --chart-4: var(--led-dim);
+    --chart-5: var(--ink-2);
+    --radius: 0.5rem;
+    --sidebar: var(--rail);
+    --sidebar-foreground: var(--ink);
+    --sidebar-primary: var(--green-700);
+    --sidebar-primary-foreground: oklch(0.97 0.014 95);
+    --sidebar-accent: var(--moss-tint);
+    --sidebar-accent-foreground: var(--ink);
+    --sidebar-border: var(--rule);
+    --sidebar-ring: var(--green-700);
+    --dur-fast: 150ms;
+    --dur: 220ms;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
+  html {
+    @apply font-serif;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--moss) var(--paper-2);
+    accent-color: var(--green-700);
+    caret-color: var(--green-700);
+  }
   body {
     @apply bg-background text-foreground;
-    }
-  html {
-    @apply font-sans;
-    }
+    overflow-x: clip;
+    font-feature-settings: "kern", "liga", "onum";
+  }
+  ::selection {
+    background: var(--moss-tint);
+    color: var(--ink);
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--green-700);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Pixel labels: Silkscreen is drawn on an 8 px grid, so keep it at multiples of 8 px
+   and never synthesise bold. */
+.pixel {
+  font-family: var(--font-pixel);
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  letter-spacing: 0;
+}
+
+@keyframes enter {
+  from { opacity: 0; filter: blur(4px); translate: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes enter { from { opacity: 0; } }
+}
+
+/* In-match overlays, positioned every frame from the 3D scene. */
+.serve-meter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 64px;
+  background: var(--led);
+  box-shadow: 0 0 0 1px var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.serve-meter-band {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--band, 10%);
+  background: var(--green-700);
+}
+.serve-meter-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--led-on);
+  transform-origin: bottom;
+  mix-blend-mode: normal;
+  opacity: 0.85;
+}
+.serve-meter-fill[data-falling="1"] {
+  background: var(--grade-miss);
+}
+.power-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 8px;
+  line-height: 1;
+  padding: 4px 4px 3px;
+  background: var(--led);
+  color: var(--led-on);
+  border-radius: 2px;
+}
+.grade-pop {
+  position: absolute;
+  translate: -50% -100%;
+  font-family: var(--font-pixel);
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 6px 3px;
+  border-radius: 2px;
+  background: var(--led);
+  color: var(--grade-good);
+  animation: grade-pop 900ms var(--ease-out) both;
+}
+.grade-pop.grade-perfect { color: var(--grade-perfect); }
+.grade-pop.grade-early, .grade-pop.grade-late { color: var(--grade-off); }
+.grade-pop.grade-miss { color: var(--grade-miss); }
+@keyframes grade-pop {
+  0% { opacity: 0; transform: translateY(4px); }
+  15% { opacity: 1; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(-8px); }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes grade-pop {
+    0% { opacity: 0; }
+    15%, 70% { opacity: 1; }
+    100% { opacity: 0; }
+  }
 }

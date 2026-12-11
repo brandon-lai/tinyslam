@@ -1,0 +1,490 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Sound, spokenCall } from "@/game/audio";
+import { OfflineEngine, type HudState } from "@/game/engine";
+import { Keyboard, loadKeys, loadLayoutMap, type Action, type Keymap } from "@/game/input";
+import type { CourtRenderer } from "@/game/render";
+import type { InputLog } from "@/sim/log";
+import { contactFor, type MatchState, type SimEvent } from "@/sim/match";
+import { pointCall } from "@/sim/rules";
+import { CLUB, matchConfig, type Setup } from "@/lib/club";
+import { saveMatch } from "@/lib/history";
+import { initSettings, settings, updateSettings, useSettings } from "@/lib/settings";
+import { createStore, useStore } from "@/lib/store";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SettingsPanel } from "@/components/settings-panel";
+import { Keycaps } from "./keycaps";
+import { PostMatch, type MatchResult } from "./post-match";
+import { Rail } from "./rail";
+import { Scoreboard } from "./scoreboard";
+import { TUTORIAL_STEPS, TutorialCoach } from "./tutorial";
+
+type Stage = "loading" | "narrow" | "nogl" | "ready" | "playing" | "over";
+
+const EMPTY_HUD: HudState = {
+  names: ["You", ""],
+  you: 0,
+  sets: [],
+  games: [0, 0],
+  points: ["0", "0"],
+  server: 0,
+  serveKmh: 0,
+  call: "",
+  phase: "serve",
+  serveNum: 1,
+  stamina: [100, 100],
+  powerArmed: false,
+  paused: false,
+  commentary: [],
+  winner: -1,
+  replay: false,
+  tiebreak: false,
+  matchTiebreak: false,
+};
+
+function seedNow(): number {
+  return (Date.now() ^ (Math.random() * 0x7fffffff)) | 0;
+}
+
+export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutorial?: boolean }) {
+  const [stage, setStage] = useState<Stage>("loading");
+  const [round, setRound] = useState(0); // bump to rematch
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [result, setResult] = useState<MatchResult | null>(null);
+  const [keys, setKeys] = useState<Keymap | null>(null);
+  const [tStep, setTStep] = useState(0);
+  const hudStore = useMemo(() => createStore<HudState>(EMPTY_HUD), []);
+  const hud = useStore(hudStore);
+  const s = useSettings();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const meterRef = useRef<HTMLDivElement>(null);
+  const meterFillRef = useRef<HTMLDivElement>(null);
+  const powerRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<OfflineEngine | null>(null);
+  const rendererRef = useRef<CourtRenderer | null>(null);
+  const kbRef = useRef<Keyboard | null>(null);
+  const soundRef = useRef<Sound | null>(null);
+  const menuRef = useRef(false);
+  const stageRef = useRef<Stage>("loading");
+  const yawRef = useRef({ steps: 0, shown: 0 });
+  const tStepRef = useRef(0);
+  const moveRef = useRef({ x: 0, y: 0, dist: 0 });
+  const tutServeRef = useRef(false);
+  stageRef.current = stage;
+  menuRef.current = menuOpen;
+  tStepRef.current = tStep;
+
+  const cfgSetup = useMemo<Setup>(() => (tutorial ? { ...setup, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup), [setup, tutorial]);
+  const opponent = CLUB[cfgSetup.level - 1];
+
+  const openMenu = useCallback((open: boolean) => {
+    setMenuOpen(open);
+    const e = engineRef.current;
+    const kb = kbRef.current;
+    if (kb) {
+      kb.enabled = !open;
+      if (open) kb.clear();
+    }
+    if (e && stageRef.current === "playing") {
+      if (open) e.pause();
+      else e.resume();
+    }
+  }, []);
+
+  // Tutorial progress, driven by what actually happens on court.
+  const tutorialEvent = useCallback((e: SimEvent, st: MatchState) => {
+    const step = tStepRef.current;
+    const you = 0;
+    const id = TUTORIAL_STEPS[step]?.id;
+    if (id === "hit" && e.t === "hit" && e.p === you) setTStep(step + 1);
+    if (id === "perfect" && e.t === "hit" && e.p === you && e.grade === "perfect") setTStep(step + 1);
+    if (id === "aim" && e.t === "hit" && e.p === you && Math.abs(e.tx) > 2.4) setTStep(step + 1);
+    if (id === "serve") {
+      if (e.t === "serve" && e.p === you) tutServeRef.current = true;
+      if (e.t === "bounce" && tutServeRef.current && st.rally === 1) {
+        tutServeRef.current = false;
+        if (!e.out) setTStep(step + 1);
+      }
+    }
+  }, []);
+
+  // Build the match once per round.
+  useEffect(() => {
+    initSettings();
+    if (window.matchMedia("(max-width: 699px)").matches) {
+      setStage("narrow");
+      return;
+    }
+    const probe = document.createElement("canvas");
+    if (!probe.getContext("webgl2")) {
+      setStage("nogl");
+      return;
+    }
+    let disposed = false;
+    let stopLoop: (() => void) | null = null;
+    let detachKeys: (() => void) | null = null;
+    let ro: ResizeObserver | null = null;
+    const sound = (soundRef.current ??= new Sound());
+    void loadLayoutMap().then(() => setKeys(loadKeys()));
+    setKeys(loadKeys());
+    const cfg = matchConfig(cfgSetup, seedNow(), tutorial ? "tutorial" : "practice");
+    if (tutorial) cfg.firstServer = 1;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    void import("@/game/render").then(({ CourtRenderer }) => {
+      if (disposed || !canvasRef.current) return;
+      let engine: OfflineEngine;
+      const kb = new Keyboard({
+        shownSimMs: (w) => engine.shownSimMs(w),
+        onAction: (a: Action, down: boolean) => {
+          if (!down) return;
+          if (a === "menu") {
+            if (document.querySelector("[data-slot=dialog-content]")) return;
+            if (stageRef.current === "playing") openMenu(true);
+            return;
+          }
+          if (a === "zoomIn") updateSettings({ zoom: Math.min(1.6, +(settings.get().zoom + 0.1).toFixed(2)) });
+          if (a === "zoomOut") updateSettings({ zoom: Math.max(0.8, +(settings.get().zoom - 0.1).toFixed(2)) });
+          if ((a === "turnLeft" || a === "turnRight") && settings.get().view === "classic") rotate(a === "turnLeft" ? -1 : 1);
+        },
+        onSwingKeyUp: (w) => {
+          engine?.localSwing(w);
+          sound.swish();
+        },
+      });
+      kbRef.current = kb;
+      const hooks = {
+        onHud: (h: HudState) => hudStore.set(h),
+        onEvent: (e: SimEvent, st: MatchState) => {
+          playSound(sound, e, st);
+          if (tutorial) tutorialEvent(e, st);
+        },
+        onOver: (st: MatchState, log: InputLog) => {
+          const r = resultOf(st, log);
+          saveMatch(log, r);
+          window.setTimeout(() => {
+            if (disposed) return;
+            setResult(r);
+            setStage("over");
+          }, 1600);
+        },
+      };
+      engine = new OfflineEngine(cfg, cfgSetup.level, kb, hooks, 0);
+      engineRef.current = engine;
+      engine.reducedMotion = reduced.matches;
+      const renderer = new CourtRenderer(canvasRef.current);
+      rendererRef.current = renderer;
+      // A handle for the browser checks in scripts/ (latency, scripted play). Only with ?debug=1.
+      if (new URLSearchParams(location.search).get("debug") === "1") Object.assign(window, { __tinyslam: { engine, renderer, kb, contactFor } });
+      const fit = () => {
+        const c = canvasRef.current;
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        renderer.resize(Math.max(1, r.width), Math.max(1, r.height), Math.min(2, window.devicePixelRatio || 1));
+      };
+      fit();
+      ro = new ResizeObserver(fit);
+      ro.observe(canvasRef.current);
+      detachKeys = kb.attach(window);
+      hudStore.set({ ...EMPTY_HUD, names: [cfg.players[0].name, cfg.players[1].name], server: cfg.firstServer });
+      // Draw the court once so the ready screen shows the island.
+      engine.start(performance.now());
+      engine.pause();
+      setStage("ready");
+      stopLoop = engine.loop((now) => draw(now));
+    });
+
+    const rotate = (d: number) => {
+      yawRef.current.steps += d * 2;
+    };
+
+    const draw = (now: number) => {
+      const engine = engineRef.current;
+      const renderer = rendererRef.current;
+      const kb = kbRef.current;
+      if (!engine || !renderer || !kb) return;
+      const st = settings.get();
+      const y = yawRef.current;
+      const targetSteps = st.view === "classic" ? (y.steps === 0 ? (y.steps = 1) : y.steps) : 0;
+      if (st.view !== "classic") y.steps = 0;
+      const targetYaw = (targetSteps * Math.PI) / 4;
+      y.shown += (targetYaw - y.shown) * (reduced.matches ? 1 : 0.25);
+      if (Math.abs(targetYaw - y.shown) < 0.001) y.shown = targetYaw;
+      engine.yaw = y.shown;
+      engine.zoom = st.zoom;
+      kb.yawSteps = -targetSteps;
+      engine.reducedMotion = reduced.matches;
+      const f = engine.frame(now);
+      renderer.render(f);
+      const c = canvasRef.current;
+      if (c) c.style.opacity = String(engine.fade);
+      overlays(now, engine, renderer);
+      if (tutorial && TUTORIAL_STEPS[tStepRef.current]?.id === "move") {
+        const p = engine.s.players[0];
+        const m = moveRef.current;
+        m.dist += Math.hypot(p.x - m.x, p.y - m.y);
+        m.x = p.x;
+        m.y = p.y;
+        if (m.dist > 4 && m.dist < 1e6) {
+          m.dist = 1e9;
+          setTStep((v) => (v === 0 ? 1 : v));
+        }
+      }
+    };
+
+    const shownPopups = new Set<number>();
+    const overlays = (now: number, engine: OfflineEngine, renderer: CourtRenderer) => {
+      const me = engine.s.players[engine.you];
+      const pos = renderer.project(me.x, me.y, 2.6);
+      // serve meter
+      const m = engine.serveMeter(now);
+      const meter = meterRef.current;
+      const fill = meterFillRef.current;
+      if (meter && fill) {
+        if (m) {
+          meter.style.display = "block";
+          meter.style.transform = `translate(${Math.round(pos.x + 34)}px, ${Math.round(pos.y - 40)}px)`;
+          const h = m.t <= 1 ? m.t : Math.max(0, 2 - m.t);
+          fill.style.transform = `scaleY(${Math.min(1, Math.max(0, h))})`;
+          fill.dataset.falling = m.t > 1 ? "1" : "0";
+          meter.style.setProperty("--band", `${Math.min(40, m.band * 100)}%`);
+        } else meter.style.display = "none";
+      }
+      const pw = powerRef.current;
+      if (pw) {
+        const armed = me.powerArmed;
+        pw.style.display = armed ? "block" : "none";
+        if (armed) pw.style.transform = `translate(${Math.round(pos.x)}px, ${Math.round(pos.y - 30)}px) translateX(-50%)`;
+      }
+      // grade popups
+      const layer = layerRef.current;
+      if (layer) {
+        for (const p of engine.popups) {
+          if (shownPopups.has(p.id) || now - p.born > 900) continue;
+          shownPopups.add(p.id);
+          const at = renderer.project(p.x, p.y, 2.3);
+          const el = document.createElement("div");
+          el.className = `grade-pop grade-${p.kind}`;
+          el.textContent = p.text.toUpperCase();
+          el.style.left = `${Math.round(at.x)}px`;
+          el.style.top = `${Math.round(at.y)}px`;
+          layer.appendChild(el);
+          window.setTimeout(() => el.remove(), 950);
+        }
+      }
+    };
+
+    const onVis = () => {
+      if (document.hidden && stageRef.current === "playing" && !menuRef.current) openMenu(true);
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      disposed = true;
+      stopLoop?.();
+      detachKeys?.();
+      ro?.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      rendererRef.current?.dispose();
+      rendererRef.current = null;
+      engineRef.current = null;
+      kbRef.current = null;
+    };
+  }, [round, cfgSetup, tutorial, hudStore, openMenu, tutorialEvent]);
+
+  // Sound settings follow the store.
+  useEffect(() => {
+    soundRef.current?.apply({ volume: s.volume, umpire: s.umpire, crowd: s.crowd });
+  }, [s.volume, s.umpire, s.crowd]);
+
+  useEffect(() => () => soundRef.current?.close(), []);
+
+  // Ready → playing on the first key or click (also the gesture that unlocks audio).
+  useEffect(() => {
+    if (stage !== "ready") return;
+    const go = (e: Event) => {
+      if (e instanceof KeyboardEvent && (e.code === "Escape" || e.code === "Tab" || e.metaKey || e.ctrlKey || e.altKey)) return;
+      if (document.querySelector("[data-slot=dialog-content]")) return;
+      const sound = soundRef.current;
+      sound?.unlock();
+      sound?.apply({ volume: settings.get().volume, umpire: settings.get().umpire, crowd: settings.get().crowd });
+      sound?.startBed();
+      sound?.setRain(cfgSetup.weather === "rain");
+      const engine = engineRef.current;
+      if (!engine) return;
+      engine.resume(performance.now());
+      setStage("playing");
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", go);
+    return () => window.removeEventListener("keydown", go);
+  }, [stage, cfgSetup.weather]);
+
+  const rematch = () => {
+    setResult(null);
+    setTStep(tutorial ? 0 : tStep);
+    setStage("loading");
+    setRound((r) => r + 1);
+  };
+
+  if (stage === "narrow") return <NarrowNotice />;
+  if (stage === "nogl") return <NoWebGL />;
+
+  const serving = hud.phase === "serve" && hud.server === hud.you;
+  return (
+    <main className="relative grid h-dvh grid-cols-[1fr] gap-4 overflow-hidden bg-background p-4 min-[1100px]:grid-cols-[1fr_17.5rem]">
+      <h1 className="sr-only">
+        Tinyslam match: {hud.names[0]} against {hud.names[1]}
+      </h1>
+      <div className="relative min-h-0 min-w-0">
+        <canvas ref={canvasRef} className="absolute inset-0 size-full transition-opacity duration-150" aria-label="The court. Use the keyboard to play." role="img" />
+        <div ref={layerRef} className="pointer-events-none absolute inset-0" aria-hidden>
+          <div ref={meterRef} className="serve-meter" style={{ display: "none" }}>
+            <div className="serve-meter-band" />
+            <div ref={meterFillRef} className="serve-meter-fill" />
+          </div>
+          <div ref={powerRef} className="pixel power-tag" style={{ display: "none" }}>
+            POWER
+          </div>
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
+          <Scoreboard hud={hud} />
+        </div>
+        {hud.replay ? <div className="pixel pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 rounded-[4px] bg-led px-3 py-2 text-[16px] text-led-on">CLOSE CALL · REPLAY</div> : null}
+        {s.hints && keys ? (
+          <div className="absolute bottom-0 left-0">
+            <Keycaps keys={keys} powerArmed={hud.powerArmed} serving={serving} />
+          </div>
+        ) : null}
+        <p className="sr-only" aria-live="polite">
+          {hud.winner >= 0 ? "" : hud.call}
+        </p>
+        {stage === "ready" || stage === "loading" ? <ReadyCard stage={stage} opponent={opponent.name} level={opponent.level} tutorial={tutorial} onStart={() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }))} /> : null}
+        {tutorial && stage === "playing" ? <TutorialCoach step={tStep} keys={keys} onFinish={() => updateSettings({ tutorialDone: true })} /> : null}
+        {stage === "over" && result ? <PostMatch result={result} you={0} onRematch={rematch} /> : null}
+      </div>
+      <div className="hidden min-h-0 min-[1100px]:block">
+        <Rail hud={hud} opponentLevel={opponent.level} surface={cfgSetup.surface} time={cfgSetup.time} weather={cfgSetup.weather} rainCounts settings={s} onRotate={(d) => (yawRef.current.steps += d * 2)} />
+      </div>
+      <Dialog open={menuOpen} onOpenChange={(o) => openMenu(o)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl">Paused</DialogTitle>
+            <DialogDescription>Practice against the CPU pauses while this is open.</DialogDescription>
+          </DialogHeader>
+          <SettingsPanel onKeys={(k) => (kbRef.current?.setKeys(k), setKeys(k))} />
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
+            <Button variant="outline" className="h-11" render={<Link href="/" />}>
+              Leave match
+            </Button>
+            <Button className="h-11" onClick={() => openMenu(false)} autoFocus>
+              Resume
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
+}
+
+function ReadyCard({ stage, opponent, level, tutorial, onStart }: { stage: Stage; opponent: string; level: number; tutorial: boolean; onStart: () => void }) {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <div className="w-[22rem] rounded-[12px] bg-card/95 p-5 text-center shadow-[0_0_0_1px_var(--rule),0_12px_32px_-16px_var(--scrim)]">
+        <p className="pixel text-[8px] text-ink-2">{tutorial ? "LEARN TO PLAY" : `PRACTICE · LEVEL ${level}`}</p>
+        <h2 className="mt-2 text-2xl">{tutorial ? "Two minutes to your first rally" : `You against ${opponent}`}</h2>
+        <p className="mt-2 text-[15px] text-muted-foreground">{stage === "loading" ? "Setting up the court…" : "Press any key to start. Esc pauses."}</p>
+        <Button className="mt-4 h-11 w-full" onClick={onStart} disabled={stage === "loading"}>
+          Start
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function NarrowNotice() {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
+      <p className="pixel text-[8px] text-ink-2">TINYSLAM</p>
+      <h1 className="text-3xl">Tinyslam needs a keyboard</h1>
+      <p className="text-muted-foreground">You play with W A S D to move and J K L I to swing, so there are no touch controls yet. Open this page on a laptop or desktop, at least 700 pixels wide.</p>
+      <Button variant="outline" className="h-11 self-start" render={<Link href="/" />}>
+        Back to the clubhouse
+      </Button>
+    </main>
+  );
+}
+
+function NoWebGL() {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 p-6">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/still-day.png" alt="The Tinyslam island: a pixel-art tennis club floating on a cream page." className="w-full rounded-[10px] [image-rendering:pixelated] outline-1 -outline-offset-1 outline-[var(--rule)]" />
+      <h1 className="text-3xl">This browser can&apos;t draw the island</h1>
+      <p className="text-muted-foreground">Tinyslam draws the court with WebGL2, and this browser has it turned off or doesn&apos;t support it. Try a current Chrome, Firefox, Safari or Edge, and check that hardware acceleration is on.</p>
+      <Button variant="outline" className="h-11 self-start" render={<Link href="/" />}>
+        Back to the clubhouse
+      </Button>
+    </main>
+  );
+}
+
+function resultOf(s: MatchState, log: InputLog): MatchResult {
+  return {
+    names: [s.cfg.players[0].name, s.cfg.players[1].name],
+    winner: s.score.winner,
+    sets: s.score.sets.map((x) => [x[0], x[1]] as [number, number]),
+    stats: [structuredClone(s.stats[0]), structuredClone(s.stats[1])],
+    minutes: s.tick / 60 / 60,
+    format: s.cfg.format,
+    logBytes: log.data.length,
+    seed: s.cfg.seed,
+  };
+}
+
+function playSound(sound: Sound, e: SimEvent, s: MatchState): void {
+  const name = (p: number) => s.cfg.players[p].name;
+  switch (e.t) {
+    case "hit":
+      sound.hit(e.kmh / 3.6, e.grade);
+      break;
+    case "serve":
+      sound.hit(e.kmh / 3.6 / 1.4, e.grade);
+      break;
+    case "swing":
+      if (e.p !== 0) sound.swish();
+      break;
+    case "bounce":
+      sound.bounce(s.cfg.surface, 1);
+      if (e.close) sound.gasp();
+      break;
+    case "net":
+      sound.net();
+      break;
+    case "fault":
+      sound.call(e.double ? "Double fault" : "Fault");
+      break;
+    case "let":
+      sound.call("Let. First serve");
+      break;
+    case "clockWarning":
+      sound.call("Time violation. Warning");
+      break;
+    case "point": {
+      const r = e.res;
+      sound.applause(Math.min(1, 0.25 + e.rally / 12 + (e.reason === "winner" || e.reason === "ace" ? 0.25 : 0)));
+      let call: string;
+      if (r.match) call = `Game, set and match, ${name(e.w)}`;
+      else if (r.set) call = `Game and set, ${name(e.w)}`;
+      else if (r.game) call = `Game, ${name(e.w)}`;
+      else call = spokenCall(pointCall(s.score));
+      const prefix = e.reason === "out" ? "Out. " : e.reason === "net" ? "" : "";
+      window.setTimeout(() => sound.call(prefix + call), 350);
+      break;
+    }
+  }
+}
