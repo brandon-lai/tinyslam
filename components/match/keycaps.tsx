@@ -6,6 +6,18 @@ function Cap({ code, lit, wide }: { code: string; lit?: boolean; wide?: boolean 
   return <Kbd className={cn(wide && "min-w-11", lit && "bg-primary text-primary-foreground")}>{keyLabel(code)}</Kbd>;
 }
 
+// Both labels share one grid cell and the hidden one keeps its space, so the box is always as
+// wide as the wider label. The court is framed around this box, and a box that resized when
+// serving started or ended made the whole court jump (about 10% at 1440×900).
+function Swap({ on, a, b }: { on: boolean; a: string; b: string }) {
+  return (
+    <span className="grid">
+      <span className={cn("[grid-area:1/1]", !on && "invisible")}>{a}</span>
+      <span className={cn("[grid-area:1/1]", on && "invisible")}>{b}</span>
+    </span>
+  );
+}
+
 // Control hints as keycaps, bottom left (PRD interface).
 export function Keycaps({ keys, powerArmed, serving }: { keys: Keymap; powerArmed: boolean; serving: boolean }) {
   return (
@@ -16,18 +28,18 @@ export function Keycaps({ keys, powerArmed, serving }: { keys: Keymap; powerArme
         <Cap code={keys.down[0]} />
         <Cap code={keys.right[0]} />
       </span>
-      <span>{serving ? "SLIDE / AIM SERVE" : "MOVE / AIM"}</span>
+      <Swap on={serving} a="SLIDE / AIM SERVE" b="MOVE / AIM" />
       <span className="flex gap-1">
         <Cap code={keys.topspin[0]} />
         <Cap code={keys.slice[0]} />
         <Cap code={keys.lob[0]} />
         <Cap code={keys.drop[0]} />
       </span>
-      <span>{serving ? "TOSS: J KICK · K SLICE" : "HOLD, RELEASE: TOP · SLICE · LOB · DROP"}</span>
+      <Swap on={serving} a={`TOSS: ${keyLabel(keys.topspin[0])} KICK · ${keyLabel(keys.slice[0])} SLICE`} b="HOLD, RELEASE: TOP · SLICE · LOB · DROP" />
       <span className="flex gap-1">
         <Cap code={keys.power[0]} wide lit={powerArmed} />
       </span>
-      <span>{powerArmed ? "POWER ARMED" : "TAP FOR POWER"}</span>
+      <Swap on={powerArmed} a="POWER ARMED" b="TAP FOR POWER" />
       <span className="flex gap-1">
         <Cap code={keys.menu[0]} />
       </span>
