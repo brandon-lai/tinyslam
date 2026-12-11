@@ -1,0 +1,27 @@
+09:08:08 Lob e8yb: sign up
+09:08:10 Volley e8yb: sign up
+09:08:12 B: sign out and back in with the passkey
+09:08:13 account B: TINYSLAM Your account An account is only for ranked. Practice, casual and private matches never need one. Signed in as Volley e8yb. Placement 0/10 0 ranked matches, 0 won, 0 lost. Your rating shows af
+09:08:13 both queue
+09:08:14 found A: Match found: Volley e8yb (in placement) On grass. Your ping to the court: 28 ms. Accept (15 s) Decline Declining or letting the timer run out keeps you out of the queue for 2 minutes.
+09:08:21 in the match https://tinyslam.vercel.app/online/room?id=3k1d6a771356286e
+09:08:28 rail A: RANKED MATCH Lob e8yb (you) Volley e8yb Ping 48 ms CLUB LADDER – Lob e8yb PLACING COURT Grass Fast and low. Slice skids. TIME AND WEATHER Night, dry COMMENTARY Quiet on court. First serve coming. VIEW Court Classic ⟲ − + ⟳
+09:08:58 1 min:  Lob e8yb (you) 0 0 Volley e8yb 1 0
+09:09:58 2 min:  Lob e8yb (you) 0 30 Volley e8yb 2 30
+09:10:58 3 min:  Lob e8yb (you) 1 15 Volley e8yb 3 40
+09:11:58 4 min:  Lob e8yb (you) 1 1 0 Volley e8yb 4 1 0
+09:12:58 5 min:  Lob e8yb (you) 1 1 40 Volley e8yb 4 2 40
+09:13:58 6 min:  Lob e8yb (you) 1 3 0 Volley e8yb 4 3 0
+09:14:58 7 min:  Lob e8yb (you) 1 5 0 0 Volley e8yb 4 3 0 2
+09:15:58 8 min:  Lob e8yb (you) 1 5 0 4 Volley e8yb 4 3 0 9
+09:16:29 post-match B: BEST OF THREE SHORT SETS · 8 MIN Game, set and match to you. 4–1, 3–5, 10–4 Placement 1/10. Your rating shows after 10 matches. Lob e8yb: placement 1/10. Match statistics Lob e8yb Volley e8yb Points won 39 49 Winners 15 23 Unforced errors 13 10 Aces 7 6 Double
+09:16:31 post-match A: BEST OF THREE SHORT SETS · 8 MIN Volley e8yb takes it. 1–4, 5–3, 4–10 Placement 1/10. Your rating shows after 10 matches. Volley e8yb: placement 1/10. Match statistics Lob e8yb Volley e8yb Points won 39 49 Winners 15 23 Unforced errors 13 10 Aces 7 6 Double fa
+09:16:33 profile A: TINYSLAM Lob e8yb Playing ranked since December 11, 2026. Placement 1/10 1 ranked match, 0 won, 1 lost. The rating chart starts after placement and needs two matches to draw. By surface Clay 0–0 Hard court 0–0 Grass 0–1 Across 1 ranked match Aces 7 Winners 15 Unforced errors 13 Double faults 0 Perfe
+09:16:36 leaderboard: TINYSLAM Leaderboard Placed players who have played ranked in the last 14 days. Everyone Your region This week's movers No one is listed yet. Players appear after 10 placement matches, and drop off af
+09:16:36 OK
+
+# Production D1 after the match (wrangler d1 execute tinyslam-db --remote):
+# name, rating_before -> rating_after, rd_before -> rd_after, matches_after
+Lob e8yb     1200 -> 1037.7   350 -> 290.3   1
+Volley e8yb  1200 -> 1362.3   350 -> 290.3   1
+# match 3ff4229f02cd120c67d1a99916a4916eac9c05661789c2264abd7a986deb3eca

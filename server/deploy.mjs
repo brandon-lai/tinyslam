@@ -21,13 +21,18 @@ if (!url) {
   console.error("Deployed, but couldn't read the workers.dev URL from wrangler's output.");
   process.exit(1);
 }
-for (let i = 0; i < 20; i++) {
-  const live = await fetch(`${url}/version`).then((r) => r.json()).catch(() => ({}));
-  if (live.sha === sha) {
-    console.log(`/version answers ${sha} at ${url}`);
-    process.exit(0);
-  }
-  await new Promise((r) => setTimeout(r, 3000));
+// For a while after a deploy, some requests still reach the old version: a gate run right
+// after the first /version match got 404s from routes the old version didn't have. So wait
+// for 20 matching answers in a row, a second apart.
+let streak = 0;
+for (let i = 0; i < 180 && streak < 20; i++) {
+  const live = await fetch(`${url}/version`, { cache: "no-store" }).then((r) => r.json()).catch(() => ({}));
+  streak = live.sha === sha ? streak + 1 : 0;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+if (streak >= 20) {
+  console.log(`/version answers ${sha} at ${url} (20 times in a row)`);
+  process.exit(0);
 }
 console.error(`/version never answered ${sha}`);
 process.exit(1);

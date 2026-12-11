@@ -385,7 +385,9 @@ Full numbers in [docs/evidence/phase4.md](docs/evidence/phase4.md):
   written in one D1 batch, tested against a real local D1 for a replay, a race and a
   rollback. No route accepts a score, a call, a result or a rating.
 - **End to end:** two passkey accounts play a whole ranked match through the real match
-  room, with 0 desyncs, and both see the same rating change.
+  room, with 0 desyncs, and both see the same rating change. In production, two browser
+  sessions signed up, queued and played a full ranked match (decided 10–4 in the match
+  tiebreak); production D1 holds the update, 1200 → 1362.3 and 1200 → 1037.7.
 
 What only real players can show: the real peak size and rating spread, and whether a
 passkey sign-up feels as quick as it measures.
