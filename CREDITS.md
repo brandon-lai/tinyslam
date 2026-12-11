@@ -34,6 +34,13 @@ The full licence texts ship inside each package under `node_modules/<name>/LICEN
 
 - **Mulberry32** (public domain, Tommy Ettinger) for the sim's seeded random numbers.
 - **FNV-1a** (public domain, Fowler, Noll and Vo) for the sim state hash.
+- **Ordered dither** with the 4×4 Bayer matrix: B. E. Bayer, "An optimum method for
+  two-level rendition of continuous-tone pictures", IEEE ICC 1973.
+- **OKLab** colour space for palette matching: Björn Ottosson, "A perceptual color space
+  for image processing", 2020 (public domain / MIT).
+- **Outlines from depth and normal discontinuities:** T. Saito and T. Takahashi,
+  "Comprehensible rendering of 3-D shapes", SIGGRAPH 1990. Written from the method, not
+  copied from any shader.
 
 ## Inspiration
 

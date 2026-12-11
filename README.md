@@ -14,7 +14,7 @@ Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PR
 | Phase | State |
 | --- | --- |
 | 1. Offline prototype: court, movement, hold-and-release, serving, shared sim, CPU 1–5 | Done. Tests and gate evidence below. |
-| 2. Pixel diorama | In progress. |
+| 2. Pixel diorama: low-res pipeline, palette, outlines, dither; the floating club, crowd, surfaces, time and weather | Done. Gate evidence below; Brandon approved the look at checkpoint B. |
 | 3. Online alpha | Not started. The clubhouse says plainly that online play is unavailable. |
 | 4. Ranked beta | Not started. |
 
@@ -28,7 +28,7 @@ Phase 5 replays can rebuild it exactly.
 ```bash
 npm install
 npm run dev -- -p 5240      # http://localhost:5240
-npx vitest run              # 67 tests: rules, hitting, serving, surfaces, players, determinism, gate
+npx vitest run              # 68 tests: rules, hitting, serving, surfaces, players, determinism, gate
 ```
 
 With nothing configured the site plays fully offline against the CPU.
@@ -41,7 +41,8 @@ With nothing configured the site plays fully offline against the CPU.
   `floor`, `abs`, `min`, `max` and `imul`, never `Math.sin`/`exp`/`pow`, whose results can
   differ between V8, SpiderMonkey and JavaScriptCore.
 - `game/`: the browser side. `input.ts` (keys by `KeyboardEvent.code`, rebindable),
-  `engine.ts` (the offline loop, interpolation, replay, island turn), `render.ts` (three.js),
+  `engine.ts` (the offline loop, interpolation, replay, island turn), `render.ts` (three.js
+  scene and camera), `pixel.ts` (the pixel pipeline), `island.ts` (the floating club),
   `audio.ts` (Web Audio synthesis).
 - `app/`, `components/`, `lib/`: the Next.js interface on shadcn/ui (Base UI).
 - `tests/`: Vitest. `scripts/browser/bot.js`: a scripted player that drives the real
@@ -107,6 +108,22 @@ past 12. Ranked wins; the full-set estimate is the one that gives.
 is always dry. The PRD says "casual only"; practice and private share casual's rules here
 because they are also unrated.
 
+### The pixel diorama
+
+| Decision | Why |
+| --- | --- |
+| Render at 1/3 resolution (pixel size 3, a slider from 2 to 6) and upscale nearest-neighbour | The PRD's pipeline. At 1080p this gives a 640×360 art canvas, close to the reference's pixel density. |
+| A fixed 32-colour palette, sampled from the island's own materials, matched in OKLab | Nearest-colour in OKLab keeps hue under shading (RGB matching turned shadowed clay brown and dusk courts grey). A fixed palette is what makes a frame read as pixel art; the gate counts it. |
+| 1 px outlines from depth and normal edges: depth steps (silhouettes) darken hard, normal creases lightly | Silhouettes plus creases (roof ridges, steps) without outlining every texture edge. Court lines and the ball are left unoutlined so they stay crisp. |
+| Optional 4×4 Bayer dither, off by default | It reads as noise on a moving court at pixel size 3; on, it gives gradients in the sky-lit rock. |
+| Players 14–18 px read as art pixels; the default framing puts them at 17.9 | The PRD's number only means something at the art resolution. The close view zooms up to 1.6×. |
+| Orthographic camera at 30° pitch, frustum snapped to the art grid, rotation only in steps | No shimmer while the camera moves (the PRD's risk table). 30° shows the court's depth while keeping the far baseline readable. |
+| Night is one stepped light pool over the court, with warm lamps, lit windows and a lit stand, and near-black green beyond | Four corner floods made banded rings and a dark band across the net once quantised; one pool with a stepped cookie falls off in clean palette steps, as in the reference. |
+| Chain-link is an alpha-tested diamond texture, with a hedge at its base | You see the court through it from every camera step, and it quantises cleanly (no blending). |
+| Trees only behind the stand and along the island's back edge | Nothing ever stands between the camera and the court. |
+| Dusk keeps a high, warm sun | A low sun threw the stand's shadow across half the court. |
+| A dead ball past the fence isn't drawn | The sim rolls the ball out until the point ends; drawn, it floated over the island's face. |
+
 ## Phase 1 gate
 
 The PRD's gate is "8 of 10 playtesters ask for another match". That needs people; this is
@@ -129,3 +146,20 @@ what can be measured (all from `tests/gate.test.ts` unless noted):
 
 What only real players can show: whether hold-and-release is fun, whether the 30 ms Perfect
 window feels fair or stingy, and whether the latch reads naturally.
+
+## Phase 2 gate
+
+The PRD's gate is "a still frame reads as pixel art at 1080p". Full numbers and frames in
+[docs/evidence/phase2.md](docs/evidence/phase2.md):
+
+- **Colours:** in 1080p frames of day, night, rain, dusk on clay and night on grass, every
+  pixel is one of the 32 palette colours or the page cream (22 to 29 palette colours used,
+  0 off-palette pixels).
+- **Player height:** 17.9 art pixels (PRD 14–18).
+- **No shimmer:** 12 sub-pixel camera pans each equal the still frame moved by whole art
+  pixels (100% of 6,000 sampled pixels per pan).
+- **Checkpoint B:** Brandon compared side-by-sides with the target reference; round 2 was a
+  go, and its six polish items are in.
+
+What only real eyes can judge: whether the island reads as one place at a glance, and
+whether the ball stays easy to follow at speed on every surface.

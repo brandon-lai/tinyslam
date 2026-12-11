@@ -215,7 +215,7 @@ export class Diorama {
   hemi = new THREE.HemisphereLight(0xfff6e0, 0x4a5a40, 1.5);
   sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
   private lamps: THREE.PointLight[] = [];
-  private standLight = new THREE.PointLight(0xf2c46a, 0, 13, 1);
+  private standLight = new THREE.PointLight(0xf2c46a, 0, 7.5, 1);
   private halos = new THREE.Group();
   private pool = new THREE.SpotLight(0xf6f2dc, 0, 0, Math.atan(POOL_HALF / 40), 0, 0);
   private lampHeads: THREE.MeshLambertMaterial;
@@ -671,7 +671,8 @@ export class Diorama {
     // sim +y up, so the cookie's rows run along the court.
     this.pool.map = poolCookie(POOL_HALF);
     this.pool.shadow.camera.up.set(0, 0, -1);
-    this.standLight.position.copy(V(bx0 + 2.4, 0, 3.4));
+    // deep in the stand, so its reach (7.5 m) stops short of the court
+    this.standLight.position.copy(V(bx0 + 3.0, 0, 3.6));
     g.add(this.pool, this.pool.target, this.standLight);
     g.add(this.pool, this.pool.target);
     this.group.traverse((o) => {
@@ -718,7 +719,7 @@ export class Diorama {
     // across the net.
     this.pool.intensity = time === "night" ? 2.8 : time === "dusk" ? 0.5 : 0;
     for (const l of this.lamps) l.intensity = time === "night" ? 3.2 : time === "dusk" ? 1.2 : 0;
-    this.standLight.intensity = time === "night" ? 6 : time === "dusk" ? 1.5 : 0;
+    this.standLight.intensity = time === "night" ? 7 : 0;
     this.halos.visible = lit;
     this.floodHeads.emissive.setHex(time === "day" ? 0x000000 : 0xfff3d0);
     this.windowMat.emissive.setHex(lit ? 0xf2c46a : 0x000000);

@@ -110,6 +110,12 @@ Tinyslam is a cream page with ink-green and a stadium LED board. The decision th
 moved it away from "cream and serif, generated": the type pairs a serif with a pixel face
 on an 8 px grid, and every number on screen is on the LED board, not in the serif.
 
+**The diorama's palette** is separate from the chrome's tokens: 32 fixed colours in
+`game/pixel.ts`, sampled from the island's own materials (grass, clay, court blues, roof
+tile, gravel, lamp light). The chrome's ink green and paper are drawn from the same
+family, so the page and the island sit together. Every rendered frame quantises to it in
+OKLab; the decisions and the gate numbers are in the README.
+
 ## Colour
 
 Restrained posture: cream paper, ink green, one club-green accent (`primary`), and the

@@ -243,7 +243,7 @@ export class CourtRenderer {
     let seed = 7;
     for (let i = 0; i < 64 * 64; i++) {
       seed = (seed * 1103515245 + 12345) >>> 0;
-      const v = (seed >>> 16) % 100 < 18 ? 226 : (seed >>> 16) % 100 > 90 ? 255 : 242;
+      const v = (seed >>> 16) % 100 < 18 ? 232 : (seed >>> 16) % 100 > 90 ? 253 : 243;
       sp.set([v, v, v, 255], i * 4);
     }
     const speckle = new THREE.DataTexture(sp, 64, 64);
@@ -525,13 +525,16 @@ export class CourtRenderer {
     this.players[0].update(f.players[0], camQuat, turn);
     this.players[1].update(f.players[1], camQuat, turn);
     const b = f.ball;
-    this.ball.visible = b.visible;
-    this.shadow.visible = b.visible;
+    // The fence stops a dead ball: past it, the sim's ball (still rolling out the point)
+    // would draw on the path or the island's face.
+    const inside = Math.abs(b.x) < FENCE_X && Math.abs(b.y) < FENCE_Y;
+    this.ball.visible = b.visible && inside;
+    this.shadow.visible = b.visible && inside;
     this.ball.position.copy(V(b.x, b.y, Math.max(0.14, b.z)));
     this.shadow.position.copy(V(b.x, b.y, 0.04));
     const sh = Math.max(0.6, 1 - b.z / 6);
     this.shadow.scale.set(sh, sh, sh);
-    this.landing.visible = f.landing.show;
+    this.landing.visible = f.landing.show && Math.abs(f.landing.x) < FENCE_X && Math.abs(f.landing.y) < FENCE_Y;
     if (f.landing.show) this.landing.position.copy(V(f.landing.x, f.landing.y, 0.05));
     this.contact.visible = f.contact.show;
     if (f.contact.show) {
