@@ -65,6 +65,7 @@ import {
 } from "./constants";
 import { clamp, fsqrt, Hasher, lerp, rngGauss, rngNext, type Rng } from "./math";
 import { awardPoint, deuceSide, newScore, type FormatId, type PointResult, type Score } from "./rules";
+import { DRILL_DEPTH, DRILL_FIRST_S, DRILL_NET_D, DRILL_PACE, DRILL_REFEED_S, DRILL_VOLLEY_D, newDrillState, type DrillConfig, type DrillState } from "./drill";
 
 const DASH_TAP_TICKS = Math.round(DASH_TAP_MS / TICK_MS);
 const DASH_GAP_TICKS = Math.round(DASH_GAP_MS / TICK_MS);
@@ -73,7 +74,7 @@ const DASH_TICKS = Math.round(DASH_MS / TICK_MS);
 export type Grade = "perfect" | "good" | "early" | "late" | "miss";
 export type TimeOfDay = "day" | "dusk" | "night";
 export type Weather = "dry" | "rain";
-export type Mode = "practice" | "casual" | "private" | "ranked" | "tutorial";
+export type Mode = "practice" | "casual" | "private" | "ranked" | "tutorial" | "drill";
 
 export interface PlayerConfig {
   name: string;
@@ -90,6 +91,7 @@ export interface MatchConfig {
   mode: Mode;
   players: [PlayerConfig, PlayerConfig];
   firstServer: number;
+  drill?: DrillConfig; // rally practice (offline only): no score, player 1 feeds
 }
 
 export interface Input {
@@ -167,7 +169,9 @@ export type SimEvent =
   | { t: "changeover" }
   | { t: "match"; w: number }
   | { t: "caught"; p: number }
-  | { t: "dash"; p: number };
+  | { t: "dash"; p: number }
+  | { t: "feed"; p: number; kmh: number }
+  | { t: "rallyEnd"; count: number; reason: string; by: number; best: boolean };
 
 export interface MatchState {
   cfg: MatchConfig;
@@ -200,6 +204,7 @@ export interface MatchState {
   lastServeKmh: number;
   marks: { x: number; y: number; tick: number }[]; // clay ball marks
   closeCall: { x: number; y: number } | null; // the dead ball runs REPLAY_S longer for the replay
+  drill: DrillState | null;
 }
 
 function emptyStats(): PlayerStats {
@@ -289,8 +294,11 @@ export function newMatch(cfg: MatchConfig): MatchState {
     lastServeKmh: 0,
     marks: [],
     closeCall: null,
+    drill: cfg.drill ? newDrillState() : null,
   };
+  if (cfg.drill) s.score.server = 0; // you serve in serve practice
   setupPoint(s);
+  if (cfg.drill) drillSetup(s);
   return s;
 }
 
@@ -474,6 +482,7 @@ export function step(s: MatchState, inputs: [Input, Input]): void {
   s.tick++;
   s.events.length = 0;
   for (let i = 0; i < 2; i++) handleInput(s, i, inputs[i]);
+  if (s.drill && s.phase === "dead" && s.pointWinner === -4 && s.tick >= s.drill.nextFeed) drillFeed(s);
   if (s.phase === "serve") servePhase(s);
   if (s.tossing) {
     const t = (s.tick - s.tossTick) / TICK_HZ;
@@ -509,6 +518,7 @@ export function step(s: MatchState, inputs: [Input, Input]): void {
   }
   for (const p of s.players) if (p.swing === 2 && s.tick >= p.recoverUntil) p.swing = 0;
   flow(s);
+  if (s.drill && !s.cfg.drill!.stamina) for (const p of s.players) p.stamina = STAMINA_MAX;
 }
 
 function handleInput(s: MatchState, i: number, inp: Input): void {
@@ -773,6 +783,15 @@ function resolveHit(s: MatchState, i: number): void {
     else if (r < 0.8) D = 13 + r * 4;
     else X = (rngNext(s.rng) < 0.5 ? -1 : 1) * (5 + r * 2);
   }
+  const partner = s.drill !== null && i === 1;
+  if (partner && grade !== "miss") {
+    // The practice partner sends every ball to your chosen side and depth, at the chosen
+    // pace, with a third of the usual scatter: it rallies with you, never for winners.
+    const t = drillTarget(s);
+    X = -t.tx * p.side + rngGauss(s.rng) * sigma * 0.35;
+    D = -t.ty * p.side + rngGauss(s.rng) * sigma * 0.45;
+    pace *= DRILL_PACE[s.cfg.drill!.pace].scale;
+  }
   const tx = toCourtX(p.side, X);
   const ty = toCourtY(p.side, D);
   const launch = solveLaunch(ball.x, ball.y, Math.max(ball.z, 0.15), tx, ty, pace, spin, 0, def.clearance, s.cond, true);
@@ -780,7 +799,7 @@ function resolveHit(s: MatchState, i: number): void {
   ball.vy = launch.vy;
   // Height error: the same scatter applied to the launch angle, which is what puts
   // low-margin shots (flat, power, drops) into the net and floats tired ones long.
-  ball.vz = launch.vz + rngGauss(s.rng) * sigma * LAUNCH_SCATTER;
+  ball.vz = launch.vz + rngGauss(s.rng) * sigma * LAUNCH_SCATTER * (partner ? 0.35 : 1);
   ball.spin = launch.spin;
   ball.side = 0;
   ball.bounces = 0;
@@ -804,6 +823,11 @@ function resolveHit(s: MatchState, i: number): void {
   p.lastGrade = grade;
   p.lastGradeTick = s.tick;
   p.lastMs = Math.round(p.cDt);
+  if (s.drill && i === 0) {
+    s.drill.grades[grade]++;
+    s.drill.shots[shot] = (s.drill.shots[shot] ?? 0) + 1;
+  }
+  if (partner) s.drill!.feeds++;
   const kmh = Math.round(fsqrt(launch.vx * launch.vx + launch.vy * launch.vy + launch.vz * launch.vz) * 3.6);
   // Forehand when the ball is on the hitting hand's side; a left-hander mirrors it.
   const fh = lateral * p.hand >= 0;
@@ -812,7 +836,7 @@ function resolveHit(s: MatchState, i: number): void {
 
 // ——— serving ———
 function servePhase(s: MatchState): void {
-  if (s.tossing) return;
+  if (s.tossing || s.drill) return;
   const i = s.score.server;
   if (s.tick - s.serveClock > SERVE_CLOCK_S * TICK_HZ) {
     const p = s.players[i];
@@ -926,11 +950,21 @@ function serveRelease(s: MatchState, i: number, tr: number, b: number): void {
   p.lastGrade = grade;
   p.lastGradeTick = s.tick;
   p.lastMs = Math.round(dt);
+  if (s.drill) {
+    s.drill.grades[grade]++;
+    s.drill.shots.serve = (s.drill.shots.serve ?? 0) + 1;
+  }
   s.events.push({ t: "serve", p: i, kind, kmh, grade, tx, ty });
 }
 
 function fault(s: MatchState, reason: string): void {
   const i = s.score.server;
+  if (s.drill) {
+    // Serve practice: a fault ends the run of serves in; serve again from the same side.
+    s.events.push({ t: "fault", p: i, reason, double: false });
+    drillEnd(s, reason);
+    return;
+  }
   const double = s.serveNum === 2;
   s.events.push({ t: "fault", p: i, reason, double });
   if (double) {
@@ -997,9 +1031,19 @@ function ballEvent(s: MatchState, e: BallEvent): void {
         return;
       }
       if (s.serveNum === 1) s.stats[hitter].firstServesIn++;
+      if (s.drill) {
+        s.drill.count++;
+        s.drill.box ^= 1;
+        drillDead(s, DRILL_REFEED_S * 0.9);
+      }
       return;
     }
     if (out) endPoint(s, recv, "out", close ? { x: e.x, y: e.y } : null);
+    else if (s.drill && s.rally >= 3) {
+      s.drill.count++;
+      // The machine doesn't return: your ball landing in is the end of that ball.
+      if (s.cfg.drill!.feeder === "machine") drillDead(s, 0.4);
+    }
     return;
   }
   if (e.n === 2) {
@@ -1010,6 +1054,10 @@ function ballEvent(s: MatchState, e: BallEvent): void {
 
 function endPoint(s: MatchState, w: number, reason: string, close: { x: number; y: number } | null = null): void {
   if (s.phase !== "rally" && s.phase !== "serve") return;
+  if (s.drill) {
+    drillEnd(s, reason);
+    return;
+  }
   const l = 1 - w;
   const st = s.stats;
   st[w].points++;
@@ -1040,6 +1088,7 @@ function flow(s: MatchState): void {
   const el = (s.tick - s.phaseTick) / TICK_HZ;
   if (s.phase === "dead") {
     const marker = s.pointWinner;
+    if (marker === -4) return; // rally practice: step() feeds again at drill.nextFeed
     if (marker === -2 || marker === -3) {
       // fault or let: short pause, then serve again from the same spot
       if (el >= 1.1 + (s.closeCall ? REPLAY_S : 0)) {
@@ -1093,6 +1142,7 @@ export function hashState(s: MatchState): string {
   const sc = s.score;
   h.num(sc.games[0]).num(sc.games[1]).num(sc.points[0]).num(sc.points[1]).num(sc.server).num(sc.setsWon[0]).num(sc.setsWon[1]);
   h.num(s.lastHitter).num(s.rally).num(s.serveNum).num(s.ballVersion).num(s.closeCall ? 1 : 0);
+  if (s.drill) h.num(s.drill.count).num(s.drill.feeds).num(s.drill.nextFeed).num(s.drill.rallies).num(s.drill.box);
   return h.hex();
 }
 
@@ -1111,4 +1161,110 @@ export { COURT_HALF_L, COURT_HALF_W, SERVICE_LINE };
 export function solveLaunchFor(s: MatchState, x0: number, y0: number, z0: number, tx: number, ty: number, pace: number, spin: number): Ball {
   const l = solveLaunch(x0, y0, z0, tx, ty, pace, spin, 0, 0.6, s.cond, true);
   return { x: x0, y: y0, z: z0, vx: l.vx, vy: l.vy, vz: l.vz, spin: l.spin, side: 0, bounces: 0, netTouch: false, stopped: false };
+}
+
+// ——— rally practice ———
+// Where the feeder sends the next ball: your forehand or backhand side (by your hand),
+// at the chosen depth on your half. Mixed alternates ball by ball.
+export function drillTarget(s: MatchState): { tx: number; ty: number } {
+  const cfg = s.cfg.drill!;
+  const you = s.players[0];
+  const side = cfg.side === "fh" ? 1 : cfg.side === "bh" ? -1 : s.drill!.feeds & 1 ? -1 : 1;
+  let X = side * you.hand * 1.7;
+  let D = DRILL_DEPTH[cfg.depth];
+  if (cfg.focus === "volley") {
+    // Aimed to land deep, so it passes you at the net at chest height.
+    X = side * you.hand * 0.9;
+    D = 10.6;
+  }
+  return { tx: toCourtX(you.side, X), ty: you.side * D };
+}
+
+function drillSetup(s: MatchState): void {
+  const cfg = s.cfg.drill!;
+  const d = s.drill!;
+  if (cfg.focus === "serve") return; // setupPoint already put you on the deuce side to serve
+  const you = s.players[0];
+  const f = s.players[1];
+  you.x = 0;
+  you.y = you.side * (cfg.focus === "volley" ? DRILL_VOLLEY_D : COURT_HALF_L + 0.6);
+  f.x = 0;
+  f.y = f.side * (cfg.feeder === "partner" && cfg.focus === "lob" ? DRILL_NET_D : COURT_HALF_L + 0.5);
+  s.ball = { x: f.x, y: f.y - f.side * 0.4, z: 1, vx: 0, vy: 0, vz: 0, spin: 0, side: 0, bounces: 0, netTouch: false, stopped: true };
+  s.phase = "dead";
+  s.phaseTick = s.tick;
+  s.pointWinner = -4;
+  d.nextFeed = s.tick + Math.round(DRILL_FIRST_S * TICK_HZ);
+}
+
+// The ball is finished with (missed, or the machine's ball came back in): feed again later.
+function drillDead(s: MatchState, delayS: number): void {
+  const d = s.drill!;
+  const cfg = s.cfg.drill!;
+  s.phase = "dead";
+  s.phaseTick = s.tick;
+  s.pointWinner = -4;
+  s.pending = null;
+  s.serveNum = 1;
+  for (const p of s.players) {
+    p.charging = 0;
+    if (p.swing === 1) p.swing = 0;
+  }
+  let at = s.tick + Math.round(delayS * TICK_HZ);
+  if (cfg.feeder === "machine" && cfg.focus !== "serve") at = Math.max(at, d.lastFeed + Math.round(DRILL_PACE[cfg.pace].rhythm * TICK_HZ));
+  d.nextFeed = at;
+}
+
+function drillEnd(s: MatchState, reason: string): void {
+  const d = s.drill!;
+  const n = d.count;
+  d.last = n;
+  d.rallies++;
+  d.sum += n;
+  const best = n > d.best;
+  if (best) d.best = n;
+  d.ended = reason;
+  d.count = 0;
+  s.events.push({ t: "rallyEnd", count: n, reason, by: s.lastHitter, best });
+  if (s.cfg.drill!.stamina) for (const p of s.players) p.stamina = clamp(p.stamina + STAMINA_POINT, 0, STAMINA_MAX);
+  drillDead(s, DRILL_REFEED_S);
+}
+
+function drillFeed(s: MatchState): void {
+  const cfg = s.cfg.drill!;
+  const d = s.drill!;
+  if (cfg.focus === "serve") {
+    s.score.points[0] = 0;
+    s.score.points[1] = d.box; // deuceSide reads the parity of the points played
+    setupPoint(s);
+    return;
+  }
+  const f = s.players[1];
+  if (cfg.feeder === "machine") {
+    f.x = 0;
+    f.y = f.side * (COURT_HALF_L + 0.5);
+    f.vx = f.vy = 0;
+  }
+  const t = drillTarget(s);
+  const spin = cfg.focus === "slice" ? -0.5 : cfg.focus === "volley" ? 0.1 : 0.45;
+  const clearance = cfg.focus === "volley" ? 0.45 : cfg.focus === "slice" ? 0.4 : 0.8;
+  const x0 = f.x;
+  const y0 = f.y - f.side * 0.4;
+  const l = solveLaunch(x0, y0, 1.0, t.tx, t.ty, DRILL_PACE[cfg.pace].feed, spin, 0, clearance, s.cond, true);
+  s.ball = { x: x0, y: y0, z: 1.0, vx: l.vx, vy: l.vy, vz: l.vz, spin: l.spin, side: 0, bounces: 0, netTouch: false, stopped: false };
+  s.ballVersion++;
+  s.hitTick = s.tick;
+  s.ballTick = s.tick - 1;
+  s.hitBall = cloneBall(s.ball);
+  s.lastHitter = 1;
+  s.rally = 2; // past the serve rules: the feed bounces like any rally ball
+  s.phase = "rally";
+  s.phaseTick = s.tick;
+  s.closeCall = null;
+  s.receiverTouched = false;
+  s.lastPace = l.pace;
+  s.lastLunge = false;
+  d.feeds++;
+  d.lastFeed = s.tick;
+  s.events.push({ t: "feed", p: 1, kmh: Math.round(fsqrt(l.vx * l.vx + l.vy * l.vy + l.vz * l.vz) * 3.6) });
 }

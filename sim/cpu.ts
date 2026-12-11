@@ -4,6 +4,7 @@
 // spread, positioning error and shot choice, not in physics.
 // The same planner drives the casual "auto-move" assist and the scripted test players.
 
+import { DRILL_NET_D } from "./drill";
 import { CONTACT_AHEAD, COURT_HALF_L, DASH_GAP_MS, DASH_STAMINA, IN, RUN_SPEED, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
 import { clamp, rngGauss, rngNext, type Rng } from "./math";
 import { ballPath, contactFor, tossApexMs, type Input, type MatchState } from "./match";
@@ -24,6 +25,8 @@ export interface CpuProfile {
   // the sim turns into lost pace (the same rule a person gets), aimed at the receiver.
   serveEase?: number;
   dash?: number; // chance of a deliberate double-tap dash when it can't reach a ball in time
+  coop?: boolean; // the rally-practice partner: plain rally balls (the sim places them), home spot by focus
+  safe?: boolean; // never aims for a line: rallies down the middle (the practice gate's scripted player)
 }
 
 // Level table. Timing spread is the lever that matters most; the rest keep low levels
@@ -39,6 +42,11 @@ export const CPU_LEVELS: CpuProfile[] = [
 // A person with ordinary anticipation-timing noise (coincidence-timing studies put the
 // spread of a timed key release against a moving target at roughly 40–70 ms), used by the
 // Perfect-rate gate test. Positioning is human-ish too.
+// The rally-practice partner: quick and steady so it gets back nearly everything you hit
+// in, and it never decides where its ball goes (the sim sends it to your chosen side and
+// depth at your chosen pace).
+export const PARTNER: CpuProfile = { reactMs: 110, timingSd: 14, timingBias: 0, lapse: 0, posSd: 0.05, aim: 0, power: 0, variety: 0, iq: 0, serveSd: 28, firstServe: ["kick"], dash: 1, coop: true };
+
 export const HUMAN: CpuProfile = { iq: 0.4, reactMs: 240, timingSd: 60, timingBias: -10, lapse: 0.05, posSd: 0.3, aim: 0.4, power: 0.1, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"], dash: 0.3 };
 
 export interface Cpu {
@@ -63,6 +71,7 @@ export interface Cpu {
   assistOnly: boolean;
   wantDash: boolean; // this ball needs a dash
   dashStep: number; // 0 idle; 1–4 walking through the off/on/off/on double tap
+  reach: boolean; // the last plan found a contact it can get to in time
 }
 
 export function newCpu(level: number | CpuProfile, seed: number, assistOnly = false): Cpu {
@@ -89,6 +98,7 @@ export function newCpu(level: number | CpuProfile, seed: number, assistOnly = fa
     assistOnly,
     wantDash: false,
     dashStep: 0,
+    reach: false,
   };
 }
 
@@ -165,6 +175,7 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
   }
   c.plannedFor = s.ballVersion;
   const tight = best < 0 || bestScore >= 100;
+  c.reach = !tight;
   // Far ball: a level that dashes double-taps toward it (the same input a person uses).
   const run = best >= 0 ? Math.sqrt((bx - p.x) * (bx - p.x) + (by - p.y) * (by - p.y)) : 0;
   const far = run >= 4.5 && run / speed + 0.25 > ((path.start + best) * TICK_MS - now) / 1000 - 0.15;
@@ -209,7 +220,27 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
     c.aim = 0;
     c.aimMs = 0;
   }
+  if (c.prof.coop) {
+    c.key = s.cfg.drill?.focus === "slice" ? IN.K : IN.J;
+    c.shift = false;
+    c.aim = 0;
+    c.aimMs = 0;
+  } else if (c.prof.safe) {
+    c.shift = false;
+    c.aim = 0;
+    c.aimMs = 0;
+    // A rally player mixes topspin with the safer slice (K's window is 20% wider).
+    c.key = rngNext(c.rng) < 0.5 ? IN.K : IN.J;
+  }
   c.err = timingErr(c);
+  if (c.prof.coop) {
+    c.chargeMs = 60; // a short wind-up: the sim sets the partner's pace from the drill
+    return;
+  }
+  if (c.prof.safe) {
+    c.chargeMs = 60 + rngNext(c.rng) * 120; // a rally ball: a short wind-up, not a full swing
+    return;
+  }
   c.chargeMs = c.key === IN.J || c.key === IN.K ? 300 + rngNext(c.rng) * 300 : 250;
 }
 
@@ -241,8 +272,23 @@ function dashTaps(s: MatchState, i: number, c: Cpu, dir: number): number {
   return c.dashStep & 1 ? dir & ~main : dir;
 }
 
+// The partner's spot between balls: at the net when you practise lobs, else behind the
+// middle of its baseline.
+function homeSpot(s: MatchState, i: number): { x: number; y: number } {
+  const p = s.players[i];
+  return { x: 0, y: p.side * (s.cfg.drill?.focus === "lob" ? DRILL_NET_D : COURT_HALF_L + 0.5) };
+}
+
 export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
   const p = s.players[i];
+  const dr = s.cfg.drill;
+  if (dr && i === 1 && (dr.feeder === "machine" || dr.focus === "serve")) return { b: 0, r: 0 };
+  if (c.prof.coop && s.phase === "dead") {
+    const h = homeSpot(s, i);
+    const b = unchatter(s, i, steer(s, i, h.x, h.y, 0.3));
+    c.lastDir = b;
+    return { b, r: 0 };
+  }
   const now = s.tick * TICK_MS; // the next step's tick − 1, in ms
   let b = 0;
   let r = 0;
@@ -314,7 +360,7 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
     return { b, r: Math.round(r) };
   }
   // Ball going away: recover.
-  const spot = recoverSpot(s, i);
+  const spot = c.prof.coop ? homeSpot(s, i) : recoverSpot(s, i);
   b = unchatter(s, i, steer(s, i, spot.x, spot.y, 0.3));
   c.lastDir = b;
   return { b, r: 0 };
