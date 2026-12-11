@@ -48,7 +48,7 @@ async function ladder(req: Request, env: Env): Promise<Response> {
   return json({ rows, you: me.name });
 }
 
-async function leaderboard(url: URL, env: Env): Promise<Response> {
+async function leaderboard(req: Request, url: URL, env: Env): Promise<Response> {
   const db = env.DB!;
   const now = Date.now();
   const cut = now - INACTIVE_DAYS * DAY_MS;
@@ -68,7 +68,10 @@ async function leaderboard(url: URL, env: Env): Promise<Response> {
     ).results;
     return json({ scope, rows: rs.map((r, i) => ({ rank: i + 1, name: r.name, rating: Math.round(r.rating), gain: Math.round(r.gain), played: r.played })) });
   }
-  const region = scope === "region" ? (url.searchParams.get("region") ?? "").slice(0, 8) : null;
+  // Region = the continent Cloudflare reports, as the matchmaker uses; default to the asker's.
+  const asked = (url.searchParams.get("region") ?? "").toUpperCase();
+  const here = (req as Request & { cf?: { continent?: string } }).cf?.continent ?? "XX";
+  const region = scope === "region" ? (/^[A-Z]{2}$/.test(asked) ? asked : here) : null;
   const q = region ? db.prepare(`SELECT * FROM accounts WHERE ${LISTED} AND region = ? ORDER BY rating DESC, id LIMIT 50`).bind(cut, region) : db.prepare(`SELECT * FROM accounts WHERE ${LISTED} ORDER BY rating DESC, id LIMIT 50`).bind(cut);
   const rs = (await q.all<AccountRow>()).results;
   return json({ scope: region ? "region" : "global", region, rows: rs.map((a, i) => ({ ...row(a, i + 1), tier: tierOf(a.rating) })) });
@@ -147,7 +150,7 @@ export async function readRoute(req: Request, env: Env, url: URL): Promise<Respo
   const p = url.pathname;
   if (req.method !== "GET" && (p === "/api/ladder" || p === "/api/leaderboard" || p.startsWith("/api/profile/"))) return fail(405, "method not allowed");
   if (p === "/api/ladder") return ladder(req, env);
-  if (p === "/api/leaderboard") return leaderboard(url, env);
+  if (p === "/api/leaderboard") return leaderboard(req, url, env);
   const m = p.match(/^\/api\/profile\/([^/]{1,64})$/);
   if (m) return profile(decodeURIComponent(m[1]), env);
   return null;

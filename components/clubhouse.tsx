@@ -170,7 +170,7 @@ export function Clubhouse({ online }: { online: boolean }) {
         <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
           <OnlineMode title="Private match" body="Send a friend a link. Pick the court, time and weather. No rating." on={online} href="/online/private" />
           <OnlineMode title="Casual" body="Join the queue and play whoever is near your level. No rating." on={online} href="/online/casual" />
-          <OnlineMode title="Ranked" body="Signed-in players only. Best of three short sets on a hard court, rated with Glicko-2." on={false} soon={online} href="/online/ranked" />
+          <OnlineMode title="Ranked" body="Signed in with a passkey. Best of three short sets on a random surface, rated with Glicko-2." on={online} href="/online/ranked" />
         </ul>
       </section>
 
@@ -181,6 +181,16 @@ export function Clubhouse({ online }: { online: boolean }) {
         <Link href="/bots" className="underline-offset-4 hover:underline">
           Play a style
         </Link>
+        {online ? (
+          <>
+            <Link href="/leaderboard" className="underline-offset-4 hover:underline">
+              Leaderboard
+            </Link>
+            <Link href="/account" className="underline-offset-4 hover:underline">
+              Account
+            </Link>
+          </>
+        ) : null}
         <a href="https://github.com/brandon-lai/tinyslam" className="underline-offset-4 hover:underline">
           Source and credits
         </a>
@@ -190,7 +200,7 @@ export function Clubhouse({ online }: { online: boolean }) {
   );
 }
 
-function OnlineMode({ title, body, on, soon, href }: { title: string; body: string; on: boolean; soon?: boolean; href: string }) {
+function OnlineMode({ title, body, on, href }: { title: string; body: string; on: boolean; href: string }) {
   return (
     <li className="grid content-start gap-1 border-t border-[var(--rule)] pt-3">
       <h3 className="text-lg">{title}</h3>
@@ -200,7 +210,7 @@ function OnlineMode({ title, body, on, soon, href }: { title: string; body: stri
           {title === "Ranked" ? "Sign in and queue" : title === "Casual" ? "Find a match" : "Make a link"}
         </Button>
       ) : (
-        <p className="pixel mt-1 text-[8px] text-ink-2">{soon ? "OPENS WITH THE RANKED BETA" : "NOT AVAILABLE YET"}</p>
+        <p className="pixel mt-1 text-[8px] text-ink-2">NOT AVAILABLE YET</p>
       )}
     </li>
   );

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- it reads the JSON of the server under test loosely and checks it field by field */
 // Phase 4 end to end against a running server (local wrangler dev or production):
 //   ORIGIN=<web origin> npx tsx scripts/ranked-gate.ts <server-url> [play|forfeit]
 // Checks every refusal, makes two accounts with software passkeys, signs one in again,

@@ -2,6 +2,7 @@
 
 import type { HudState } from "@/game/engine"
 import { CLUB } from "@/lib/club"
+import type { LadderRow } from "@/lib/account"
 import { updateSettings, type Settings } from "@/lib/settings"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Button } from "@/components/ui/button"
@@ -55,6 +56,7 @@ export function Rail({
   top,
   quiet = "Quiet on court. First serve coming.",
   bot,
+  ladder,
 }: {
   hud: HudState
   opponentLevel: number
@@ -68,6 +70,7 @@ export function Rail({
   top?: React.ReactNode // replaces the ladder (rally practice)
   quiet?: string
   bot?: { name: string; style: string; rank: string | null; sigs: string[] }
+  ladder?: LadderRow[] | null // ranked: you with two above and two below
 }) {
   return (
     <aside
@@ -118,7 +121,31 @@ export function Rail({
               : ""}
           </p>
         </Section>
-      ) : bot ? (
+      ) : null}
+      {match && ladder?.length ? (
+        <Section title="CLUB LADDER">
+          <ol className="space-y-0.5">
+            {ladder.map((r) => (
+              <li
+                key={r.name}
+                className={cn(
+                  "flex items-baseline gap-2 rounded-[4px] px-1.5 py-0.5",
+                  r.you && "bg-moss-tint"
+                )}
+              >
+                <span className="pixel w-6 text-[8px] text-ink-2">
+                  {r.rank ?? "–"}
+                </span>
+                <span className="flex-1 truncate">{r.name}</span>
+                <span className="pixel text-[8px] text-ink-2">
+                  {r.rating ?? "PLACING"}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      ) : null}
+      {top || match ? null : bot ? (
         <Section title="OPPONENT">
           <p>
             {bot.name}

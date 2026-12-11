@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { band } from "@/net/matchmaker";
+import { rankedTicket, type Account } from "@/lib/account";
 import { newToken, saveSeatToken, SERVER_URL, wsUrl } from "@/lib/online";
 import { Button } from "@/components/ui/button";
 import { LoadoutFields, NarrowOnline, OnlineShell, useLoadout } from "./shell";
 
 type QText =
   | { t: "queued"; since: number; ranked: boolean }
-  | { t: "found"; opp: { name: string; rating?: number }; surface: string; crossRegion: boolean; acceptMs: number }
+  | { t: "found"; opp: { name: string; rating?: number; placement?: boolean }; surface: string; crossRegion: boolean; acceptMs: number }
   | { t: "go"; room: string }
   | { t: "requeued" }
   | { t: "cooldown"; ms: number; reason: string }
@@ -34,8 +35,8 @@ async function measurePing(): Promise<number> {
   return Math.min(...xs);
 }
 
-// session: the signed-in session for ranked (Phase 4); casual needs none.
-export function QueueScreen({ ranked, session, accountName, rating }: { ranked: boolean; session?: string; accountName?: string; rating?: number }) {
+// account: the signed-in account, which ranked needs; casual needs none.
+export function QueueScreen({ ranked, account, children }: { ranked: boolean; account?: Account; children?: React.ReactNode }) {
   const router = useRouter();
   const [loadout, set] = useLoadout();
   const [stage, setStage] = useState<Stage>({ k: "setup" });
@@ -50,14 +51,22 @@ export function QueueScreen({ ranked, session, accountName, rating }: { ranked: 
   }, []);
   useEffect(() => () => wsRef.current?.close(1000, "left"), []);
 
-  const join = () => {
+  const join = async () => {
     const token = newToken();
     tokenRef.current = token;
-    const q: Record<string, string> = { token, name: accountName ?? (loadout.name || "Player"), ranked: ranked ? "1" : "0" };
-    if (session) q.session = session;
+    const q: Record<string, string> = { token, name: account?.name ?? (loadout.name || "Player"), ranked: ranked ? "1" : "0" };
+    setStage({ k: "searching", since: Date.now() });
+    if (ranked) {
+      // A short-lived signed ticket instead of the session itself, so the session never sits in a URL.
+      try {
+        q.ticket = await rankedTicket();
+      } catch (e) {
+        setStage({ k: "error", message: (e as Error).message === "not signed in" ? "Your sign-in has expired. Sign in again to queue." : (e as Error).message });
+        return;
+      }
+    }
     const ws = new WebSocket(wsUrl("/queue/ws", q));
     wsRef.current = ws;
-    setStage({ k: "searching", since: Date.now() });
     void measurePing().then(setPing);
     ws.onmessage = (ev) => {
       if (typeof ev.data !== "string") return;
@@ -93,23 +102,24 @@ export function QueueScreen({ ranked, session, accountName, rating }: { ranked: 
   const waited = stage.k === "searching" ? Math.max(0, now - stage.since) : 0;
 
   return (
-    <OnlineShell title={ranked ? "Ranked" : "Casual match"} lede={ranked ? "Best of three short sets on a hard court, dry whatever the sky. Rated with Glicko-2." : "One short set against whoever is near your level. No rating changes hands."}>
+    <OnlineShell title={ranked ? "Ranked" : "Casual match"} lede={ranked ? "Best of three short sets, no-ad, on a random surface. Rain is scenery only. Rated with Glicko-2." : "One short set against whoever is near your level. No rating changes hands."}>
       <NarrowOnline />
       {stage.k === "setup" ? (
         <form
           className="flex flex-col gap-5 rounded-[16px] bg-moss-tint p-6 shadow-[0_0_0_1px_var(--rule)]"
           onSubmit={(e) => {
             e.preventDefault();
-            join();
+            void join();
           }}
         >
-          <LoadoutFields loadout={loadout} set={set} nameLocked={accountName} />
-          {ranked && rating ? <p className="text-[15px] tabular-nums">Your rating: {Math.round(rating)}</p> : null}
+          <LoadoutFields loadout={loadout} set={set} nameLocked={account?.name} />
+          {ranked && account ? <p className="text-[15px] tabular-nums">{account.rating !== null ? `Your rating: ${account.rating}${account.tier ? ` (${account.tier})` : ""}` : `${account.placement}: your rating shows after 10 matches.`}</p> : null}
           <Button type="submit" className="h-11 text-[15px]">
             Find a match
           </Button>
         </form>
       ) : null}
+      {stage.k === "setup" ? children : null}
       {stage.k === "searching" ? (
         <div className="flex flex-col gap-4" role="status">
           <p className="text-xl tabular-nums">Looking for a player… {Math.floor(waited / 1000)} s</p>
@@ -126,7 +136,7 @@ export function QueueScreen({ ranked, session, accountName, rating }: { ranked: 
         <div className="flex flex-col gap-4 rounded-[16px] bg-moss-tint p-6 shadow-[0_0_0_1px_var(--rule)]" role="alertdialog" aria-labelledby="found-title" aria-describedby="found-body">
           <h2 id="found-title" className="text-2xl">
             Match found: {stage.m.opp.name}
-            {stage.m.opp.rating ? <span className="text-muted-foreground"> ({stage.m.opp.rating})</span> : null}
+            {stage.m.opp.rating ? <span className="text-muted-foreground"> ({stage.m.opp.rating})</span> : stage.m.opp.placement ? <span className="text-muted-foreground"> (in placement)</span> : null}
           </h2>
           <p id="found-body" className="text-[15px]">
             On {SURFACE[stage.m.surface] ?? stage.m.surface}. Your ping to the court: {ping === null ? "measuring…" : `${Math.round(ping)} ms`}.{stage.m.crossRegion ? " Your opponent is in another region, so expect more lag than usual." : ""}

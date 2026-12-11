@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Sound, spokenCall } from "@/game/audio";
 import { OfflineEngine, type HudState } from "@/game/engine";
 import type { RoomLink } from "@/lib/online";
+import { useLadder } from "@/lib/account";
 import { Keyboard, keyLabel, loadKeys, loadLayoutMap, type Action, type Keymap } from "@/game/input";
 import type { CourtRenderer } from "@/game/render";
 import type { InputLog } from "@/sim/log";
@@ -59,7 +60,7 @@ export interface OnlineMatch {
   reconnectBy: number | null; // ms from `heardAt`
   heardAt: number;
   connection: "open" | "retrying" | "gone";
-  end: { winner: number; reason: "played" | "forfeit"; ratings?: { before: [number, number]; after: [number, number] } } | null;
+  end: { winner: number; reason: "played" | "forfeit"; ratings?: { before: [number, number]; after: [number, number]; matches?: [number, number] } } | null;
 }
 
 function setupOf(o: OnlineMatch): Setup {
@@ -82,6 +83,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
   const hudStore = useMemo(() => createStore<HudState>(EMPTY_HUD), []);
   const hud = useStore(hudStore);
   const s = useSettings();
+  const ladder = useLadder(online?.mode === "ranked");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const scoreRef = useRef<HTMLDivElement>(null);
@@ -488,6 +490,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
           settings={s}
           onRotate={(d) => (yawRef.current.steps += d * 2)}
           match={online ? { players: online.players, you: hud.you, pingMs, mode: online.mode } : undefined}
+          ladder={ladder}
           top={practice ? <DrillRailTop d={hud.drill} partner={PARTNER_NAME} /> : undefined}
           quiet={practice ? (practice.drill.focus === "serve" ? "Serve when you're ready." : "First ball coming.") : undefined}
         />

@@ -28,10 +28,39 @@ function pct(a: number, b: number): string {
   return b > 0 ? `${Math.round((a / b) * 100)}%` : "–";
 }
 
+// During the 10 placement matches the number stays hidden (PRD), here as everywhere else.
+function RatingLine({ r, you, names }: { r: NonNullable<OnlineEnd["ratings"]>; you: number; names: [string, string] }) {
+  // matches after this one; old servers sent no count, and every rating then was shown.
+  const n = (i: number) => r.matches?.[i] ?? 99;
+  const opp = 1 - you;
+  const other =
+    n(opp) > 10 ? `${Math.round(r.before[opp])} → ${Math.round(r.after[opp])}` : n(opp) === 10 ? `placed at ${Math.round(r.after[opp])}` : `placement ${n(opp)}/10`;
+  return (
+    <p className="mt-3 rounded-[8px] bg-card px-3 py-2 text-[15px] tabular-nums">
+      {n(you) > 10 ? (
+        <>
+          Rating {Math.round(r.before[you])} → <strong className="font-semibold">{Math.round(r.after[you])}</strong> ({signed(r.after[you] - r.before[you])}).{" "}
+        </>
+      ) : n(you) === 10 ? (
+        <>
+          Placement done: <strong className="font-semibold">you&apos;re rated {Math.round(r.after[you])}</strong>.{" "}
+        </>
+      ) : (
+        <>
+          <strong className="font-semibold">Placement {n(you)}/10.</strong> Your rating shows after 10 matches.{" "}
+        </>
+      )}
+      <span className="text-muted-foreground">
+        {names[opp]}: {other}.
+      </span>
+    </p>
+  );
+}
+
 // The post-match card: serif and muted greens, after the reference build's menus.
 export interface OnlineEnd {
   reason: "played" | "forfeit";
-  ratings?: { before: [number, number]; after: [number, number] };
+  ratings?: { before: [number, number]; after: [number, number]; matches?: [number, number] };
   again: { href: string; label: string };
 }
 
@@ -65,14 +94,7 @@ export function PostMatch({ result, you, onRematch, online }: { result: MatchRes
             .filter(Boolean)
             .join(". ")}
         </p>
-        {online?.ratings ? (
-          <p className="mt-3 rounded-[8px] bg-card px-3 py-2 text-[15px] tabular-nums">
-            Rating {Math.round(online.ratings.before[you])} → <strong className="font-semibold">{Math.round(online.ratings.after[you])}</strong> ({signed(online.ratings.after[you] - online.ratings.before[you])}).{" "}
-            <span className="text-muted-foreground">
-              {result.names[1 - you]}: {Math.round(online.ratings.before[1 - you])} → {Math.round(online.ratings.after[1 - you])}.
-            </span>
-          </p>
-        ) : null}
+        {online?.ratings ? <RatingLine r={online.ratings} you={you} names={result.names} /> : null}
         <table className="mt-5 w-full text-[15px] tabular-nums">
           <caption className="sr-only">Match statistics</caption>
           <thead>

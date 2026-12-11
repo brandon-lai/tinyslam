@@ -16,7 +16,7 @@ Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PR
 | 1. Offline prototype: court, movement, hold-and-release, serving, shared sim, CPU 1–5 | Done. Tests and gate evidence below. |
 | 2. Pixel diorama: low-res pipeline, palette, outlines, dither; the floating club, crowd, surfaces, time and weather | Done. Gate evidence below; Brandon approved the look at checkpoint B. |
 | 3. Online alpha: match server, prediction, lag-compensated hits, private link matches, casual queue | Live. The match server runs on Cloudflare at https://tinyslam-server.flockfield-server.workers.dev. Gate evidence below. |
-| 4. Ranked beta | Not started. |
+| 4. Ranked beta: passkey accounts, matchmaker, Glicko-2, the club ladder, profiles, match stats, anti-abuse | Live. Accounts, matches and ratings are in Cloudflare D1. Gate evidence below. |
 
 Rally practice and the 58 player-style bots (Brandon's additions, below) are in. Out of scope, per the PRD: seasons as a
 running system, cosmetics and XP, the other drills, spectating,
@@ -82,7 +82,7 @@ padel scorer), Skylob (a NASA photo app), Rallyrock ("Rally Rock 'N Racing") and
 | Final name | Tinyslam | Above. |
 | Court-aligned camera or classic diagonal by default? | Court-aligned, with you always at the near end; Classic diagonal is one switch away in settings and the rail. | Screen-relative keys (A is always left on screen) map one to one onto the court only when the court is square to the screen. In the diagonal, "up" runs at 45° to the lines, so aiming down the line needs two keys. The diagonal stays for players who want the look. |
 | Hand-drawn sprites or low-poly models through the pixel shader? | Low-poly models through the pixel pass. | One model gives every camera step, the 180° changeover turn and the serve, swing and run poses without an eight-angle sprite sheet per pose; the outline and shading come from depth and normals, so players match the island. |
-| Glicko-2 from day one, or Elo first? | Glicko-2 from day one (Phase 4). | The PRD's placement (3 of 10 matches), inactivity and soft-reset rules are all about rating uncertainty, which Elo doesn't have. |
+| Glicko-2 from day one, or Elo first? | Glicko-2 from day one (Phase 4). | The PRD's placement (10 matches with the number hidden), inactivity and soft-reset rules are all about rating uncertainty, which Elo doesn't have. |
 | Doubles in v2: separate rating per mode? | Yes: a separate Glicko-2 rating per player for doubles, never mixed with singles. A team's rating for matchmaking is the mean of its two players. | Doubles skill differs from singles skill; sharing one number lets one mode's results distort the other. |
 | Gamepad in v2? | Yes, in v2. | Actions are already abstract (`game/input.ts`); a Gamepad API source can feed the same per-tick sample. Analogue triggers suit hold-and-release, but release timing needs a polling-rate test first. |
 | Hosting: Colyseus on Fly.io or Durable Objects? | Cloudflare Workers with Durable Objects: one object per match room, one matchmaker. | A Durable Object is a single-threaded authoritative loop with WebSockets, which is exactly a match room; the same TypeScript sim runs inside it; it runs on the free plan with SQLite storage; and D1 sits next to it. Colyseus would need a long-running VM to operate and pay for. |
@@ -205,8 +205,27 @@ The PRD's Netcode section, as built (`net/`, `server/`):
 | The matchmaker queue is a table in one Durable Object's SQLite storage, not Redis | **A change from the PRD's architecture figure.** One Matchmaker object is single-threaded, so pairing needs no locks. It runs on Cloudflare's free plan, and it removes a second service to host. The rules are pure functions in `net/matchmaker.ts`, shared by the Durable Object and the population simulation. |
 | A pair matches when their rating gap fits the band of whichever of the two has waited longer | The PRD gives one widening band per search but not how two searches meet. The longer wait keeps the queue moving, without letting a newcomer pull in a far-off match the moment they arrive. |
 | "Your ping to the court" on the match-found screen is your own round trip to the match room | That's the lag you'll actually play with. A cross-region match adds a plain warning. |
-| Every finished room keeps its seed and input log in its own storage | A few KB per match, so Phase 5 replays can rebuild it exactly (`sim/log.ts`). Ranked results move to D1 with Phase 4. |
+| Every finished match keeps its seed and input log, in the room's storage and in D1 (`matches.log`) | A few KB per match, so Phase 5 replays can rebuild it exactly (`sim/log.ts`). Casual and private matches are stored too, without account ids. |
 | The test bots' injected latency is an ordered queue | WebSockets never reorder messages. An early version gave each message its own timer, and Node's whole-millisecond timers let two close messages swap, which showed up as false desyncs. |
+
+### Ranked (Phase 4)
+
+| Decision | Why |
+| --- | --- |
+| **Accounts are passkeys** (WebAuthn, through simplewebauthn) | Ranked needs a signed-in account, and passkeys need no third-party account, paid service or email provider: no password to leak, no email to verify, no OAuth app to register. The server stores only the public key. A passkey synced by a password manager signs in on another device. The cost: a browser without passkeys can't play ranked (casual and private still work), and a lost passkey means a new account, since there's no email to recover with. |
+| Sessions are 30-day bearer tokens in `localStorage`, stored on the server only as SHA-256 | The API is on another site (workers.dev), so a cookie would be a third-party cookie that Safari and Firefox block. |
+| Joining the ranked queue takes a 60-second signed ticket, not the session | WebSocket URLs end up in logs; a ticket that expires in a minute is harmless there. |
+| Sign-up is limited to 6 accounts an hour and sign-in to 30 attempts an hour per address (an HMAC of the IP and the day with a server secret, never the IP itself) | Cheap brakes on smurf farms and passkey-guessing, with no raw IP stored. |
+| **Cloudflare D1 instead of the PRD's Postgres** | **A change from the PRD's architecture.** Both free Supabase projects on the account are live products, so a hosted Postgres wasn't available. D1 sits next to the Worker, needs no connection pool, and is free at this size. The SQL in `server/migrations/0001_init.sql` sticks to types and statements Postgres also accepts (`TEXT`, `INTEGER`, `BIGINT`, `DOUBLE PRECISION`, `ON CONFLICT`, `RETURNING`), so moving later is a dump and a connection string. |
+| The rating update is one D1 batch at match end, run only by the match room | D1 runs a batch as one transaction. It writes the match row, both accounts and both history rows together. A unique index on (account, ranked match number) means a replayed result or two results racing for one account can't both commit; the loser retries from the fresh rating. Tested against a real local D1 (`tests/results.test.ts`). No route accepts a rating, score or result from a client. |
+| Glicko-2 with τ = 0.5, each match its own rating period, and an RD floor of 50 | Glickman's method as published. One period per match is how online games run it, so the number moves after every match. The RD floor keeps a settled player's even-match swing near 8 points, like Elo with K = 16, the PRD's settled rate. Without the floor, RD sinks toward 30 and ratings freeze. |
+| After 14 days without ranked, each idle day adds one empty rating period when you return, and you leave the leaderboard until you play | The PRD's "certainty drops", using Glickman's rule for a period with no games. |
+| Placement hides the number everywhere, not only on your own screen | The PRD's "Placement 3/10". The match-found card says "in placement", the rail and the post-match card say "Placement n/10", and the profile chart starts at match 10, so nothing reveals the hidden number. |
+| Ranked is the PRD's format on a random surface; time and weather are scenery | Rain changes the bounce only in casual (PRD). The surface is random so ratings reflect all-court play, and the profile shows W–L by surface. |
+| Repeat quitters: the first quit in 24 hours is free; then 1, 2, 4, 8… minutes out of the ranked queue | Connections drop, so one is forgiven. A forfeit is still a full loss every time (PRD). |
+| Sanity flags: releases under 100 ms after the opponent's shot on 90% of 12+ shots, or Perfect on 85% of 30+ shots | The PRD's "releases faster than human reaction time on every shot". A flag is stored with the match for review; it doesn't block anyone automatically, because a false positive would punish a good player. |
+| Leaderboards: everyone, your region (your continent, as the matchmaker uses) and this week's movers. No friends board | The PRD lists a friends board, but Tinyslam has no friends system in v1. That's a Phase 5 item. |
+| Tiers: Ball Kid, Club, County, Satellite, Challenger, Tour, Centre Court | The PRD's table. |
 
 ### Tuning: changes from the PRD's starting values
 

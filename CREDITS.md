@@ -27,11 +27,17 @@ browser's own speech synthesis voice, so the voice belongs to the player's opera
 - class-variance-authority (Apache-2.0), © Joe Bell.
 - lucide-react (ISC), © Lucide contributors.
 - tw-animate-css (MIT), © Luca Bockmann.
+- SimpleWebAuthn (`@simplewebauthn/server` and `@simplewebauthn/browser`, MIT), © Matthew Miller. Passkey sign-up and sign-in.
+  It bundles @peculiar/asn1-* and @peculiar/x509 (MIT, © PeculiarVentures), asn1js (BSD-3-Clause,
+  © Peculiar Ventures and GMO GlobalSign), @levischuck/tiny-cbor (MIT) and @hexagon/base64 (MIT) in the match server.
 
 The full licence texts ship inside each package under `node_modules/<name>/LICENSE`.
 
 ## Methods and papers
 
+- **Glicko-2:** Mark E. Glickman, "Example of the Glicko-2 system" (Boston University, 2013).
+  Ratings follow its steps 1 to 8, and `tests/rating.test.ts` checks its worked example.
+- **WebAuthn:** W3C Web Authentication Level 2 recommendation, through SimpleWebAuthn.
 - **Mulberry32** (public domain, Tommy Ettinger) for the sim's seeded random numbers.
 - **FNV-1a** (public domain, Fowler, Noll and Vo) for the sim state hash.
 - **Ordered dither** with the 4×4 Bayer matrix: B. E. Bayer, "An optimum method for
