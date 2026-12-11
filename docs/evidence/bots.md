@@ -108,5 +108,25 @@ the golden hash are unchanged.
   opponent hits the ball with him in. His direction check against neutral still passes.
 - **The pair checks** use 20 matches per bot, and the weakest sit at z 2.4–2.5. A small change
   to the sim can push one under 2; re-run the gate after any sim or CPU change.
-- **The live feel check** (one serve-and-volleyer and one clay grinder with real keys in
-  production) is reported separately in the step report.
+- **Rally length barely separates styles.** Against the neutral bot, Sampras averages 3.5
+  shots a point and Nadal 3.8. What sets a grinder apart in this sim is where he stands, his
+  spin and his serve, not longer rallies. Longer rallies overall would mean slowing the
+  shared shot paces that Phase 1 signed off, so that is left for playtesting.
+
+## Live check in production
+
+On 12 Dec, production at 5d0443d, the scripted player in `scripts/browser/bot.js` played
+real key events at 1920×1080 on the GPU (86 W charger), 150 s per match, level 4, short set:
+
+| Opponent | Surface | Opponent at the net when you hit | Fastest serve | Aces | Median rally | Frame time p50 / p95 |
+|---|---|---|---|---|---|---|
+| Pete Sampras | Grass | 14 of 47 (30%) | 179 km/h | 2 in 11 service points | 4 | 16.7 / 16.7 ms |
+| Rafael Nadal | Clay | 5 of 44 (11%) | 156 km/h | 1, with 11 of 12 first serves in | 3 | 16.7 / 16.7 ms |
+
+How each felt: Sampras serves big and follows it in. In the capture he stands on the service
+line, his points are short, and the commentary is aces and clean winners. Nadal waits well
+behind the baseline, comes forward rarely, and serves slower but lands his first serve almost
+every time. The difference is clear from where each player stands. Rallies were short
+against both, because the scripted player hits Perfect on more than half its shots at full
+charge. No console errors. The capture also showed "You wins a 13-shot rally" in the
+commentary; fixed in 52f1226.
