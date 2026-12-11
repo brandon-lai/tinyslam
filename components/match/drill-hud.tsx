@@ -11,7 +11,6 @@ const SHOT_LABEL: Record<DrillShot, string> = { topspin: "Topspin", slice: "Slic
 // The LED board in rally practice: the count where the score would be.
 export function DrillBoard({ d, best, serveKmh }: { d: DrillHud | null; best: number; serveKmh: number }) {
   const serve = d?.cfg.focus === "serve";
-  const unit = serve ? "IN A ROW" : "SHOTS";
   return (
     <div className="pixel pointer-events-none flex items-stretch rounded-[6px] bg-led p-1.5 text-[16px] leading-none text-led-on shadow-led">
       <table className="border-separate border-spacing-x-0 border-spacing-y-0.5" aria-label="Rally count">
@@ -32,7 +31,7 @@ export function DrillBoard({ d, best, serveKmh }: { d: DrillHud | null; best: nu
       </table>
       <div className="ml-1.5 flex w-[4.5rem] flex-col items-center justify-center rounded-[3px] bg-led-cell px-1 text-center" aria-label={serve ? "Last serve speed" : "Last rally"}>
         <span className="text-[16px] tabular-nums">{serve ? serveKmh || "—" : d?.rallies ? d.last : "—"}</span>
-        <span className="mt-1 text-[8px] text-led-dim">{serve ? "KM/H" : `LAST · ${unit}`.slice(0, 11)}</span>
+        <span className="mt-1 text-[8px] text-led-dim">{serve ? "KM/H" : "LAST"}</span>
       </div>
     </div>
   );
