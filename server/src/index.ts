@@ -3,6 +3,9 @@
 import { ARCHETYPE_IDS, SURFACES, type Surface } from "../../sim/constants";
 import type { TimeOfDay, Weather } from "../../sim/match";
 import type { FormatId } from "../../sim/rules";
+import { PLACEMENT_MATCHES } from "../../net/rating";
+import { readRoute } from "./api";
+import { authRoute, checkTicket, quitCooldownMs, type AccountRow } from "./auth";
 import type { Env } from "./env";
 import { Matchmaker, randomId } from "./matchmaker";
 import { Room, type RoomInit } from "./room";
@@ -91,18 +94,40 @@ export default {
 
     if (p === "/queue/ws") {
       if (!isWs) return new Response("expected websocket", { status: 426 });
-      const h = new Headers(req.headers);
-      h.delete("x-ts-account");
-      h.delete("x-ts-rating");
+      const h = new Headers();
+      for (const [k, v] of req.headers) if (!k.toLowerCase().startsWith("x-ts-")) h.set(k, v);
       const cf = (req as unknown as { cf?: { continent?: string } }).cf;
-      h.set("x-ts-region", cf?.continent ?? "XX");
-      // Ranked sessions are checked here (accounts arrive in Phase 4).
-      return env.MM.get(env.MM.idFromName("global")).fetch(new Request(req.url, { headers: h }));
+      const region = cf?.continent ?? "XX";
+      h.set("x-ts-region", region);
+      // Ranked: the ticket (from POST /api/ticket with a session) names the account. The
+      // Matchmaker trusts only these x-ts-* headers, and any a client sent are dropped above.
+      if (url.searchParams.get("ranked") === "1") {
+        const id = env.DB ? await checkTicket(env, url.searchParams.get("ticket")) : null;
+        const a = id ? await env.DB!.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(id).first<AccountRow>() : null;
+        if (a) {
+          if (a.region !== region) await env.DB!.prepare(`UPDATE accounts SET region = ? WHERE id = ?`).bind(region, a.id).run();
+          h.set("x-ts-account", a.id);
+          h.set("x-ts-rating", String(a.rating));
+          h.set("x-ts-placed", a.matches >= PLACEMENT_MATCHES ? "1" : "0");
+          h.set("x-ts-name", encodeURIComponent(a.name));
+          const cd = quitCooldownMs(a.quits, a.last_quit_ms, Date.now());
+          if (cd > 0) h.set("x-ts-cooldown-ms", String(cd));
+        }
+      }
+      const u = new URL(req.url);
+      u.searchParams.delete("ticket");
+      return env.MM.get(env.MM.idFromName("global")).fetch(new Request(u.toString(), { headers: h }));
     }
 
     // Clients only ever send inputs over a room socket. There is no route that accepts a
     // score, a line call or a rating from a client.
     if (/^\/api\/(matches|ratings|admin|scores?|calls?)/.test(p)) return cors(Response.json({ error: "not allowed" }, { status: 403 }), origin);
+
+    if (p.startsWith("/api/")) {
+      if (!env.DB || !env.TICKET_SECRET) return cors(Response.json({ error: "Accounts aren't set up on this server." }, { status: 503 }), origin);
+      const r = (await authRoute(req, env, p, origin)) ?? (await readRoute(req, env, url));
+      if (r) return cors(r, origin);
+    }
     void ARCHETYPE_IDS;
     return cors(Response.json({ error: "not found" }, { status: 404 }), origin);
   },

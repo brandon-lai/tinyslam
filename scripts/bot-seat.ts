@@ -37,6 +37,7 @@ export interface SeatResult {
   finalHash: string;
   rttMs: number;
   ua: string;
+  ratings?: { before: [number, number]; after: [number, number]; matches: [number, number] };
 }
 
 // An ordered link (WebSockets never reorder): a FIFO drained by one timer, so jitter only
@@ -114,6 +115,7 @@ export function playSeat(o: SeatOpts): Promise<SeatResult> {
               finalHash: c.conf ? hashState(c.conf) : "",
               rttMs: Math.round(c.stats.rttMs),
               ua: typeof navigator !== "undefined" ? navigator.userAgent : "node",
+              ratings: m.ratings,
             });
           }, 500);
         }

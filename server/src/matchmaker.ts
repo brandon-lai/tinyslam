@@ -20,7 +20,7 @@ interface Offer {
 
 type MmText =
   | { t: "queued"; since: number; ranked: boolean }
-  | { t: "found"; opp: { name: string; rating?: number }; surface: string; crossRegion: boolean; acceptMs: number }
+  | { t: "found"; opp: { name: string; rating?: number; placement?: boolean }; surface: string; crossRegion: boolean; acceptMs: number }
   | { t: "go"; room: string }
   | { t: "requeued" }
   | { t: "cooldown"; ms: number; reason: string }
@@ -41,6 +41,8 @@ function randomInt(): number {
 export class Matchmaker extends DurableObject<Env> {
   private sockets = new Map<string, WebSocket>();
   private names = new Map<string, string>();
+  // Ranked accounts still in placement show "Placement" instead of a number (PRD).
+  private placed = new Map<string, boolean>();
   private offers = new Map<string, Offer>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private stats = { queued: 0, paired: 0, accepted: 0, declined: 0 };
@@ -69,6 +71,8 @@ export class Matchmaker extends DurableObject<Env> {
     const rating = Number(req.headers.get("x-ts-rating") ?? "1200");
     if (ranked && !accountId) return Response.json({ error: "ranked needs a signed-in account" }, { status: 401 });
     const id = ranked ? `a:${accountId}` : `g:${token}`;
+    const name = ranked ? decodeURIComponent(req.headers.get("x-ts-name") ?? "Player") : sanitizeName(url.searchParams.get("name"));
+    const quitMs = Number(req.headers.get("x-ts-cooldown-ms") ?? "0");
     const region = (req.headers.get("x-ts-region") ?? "XX").slice(0, 8);
     const pair = new WebSocketPair();
     const ws = pair[1];
@@ -76,6 +80,11 @@ export class Matchmaker extends DurableObject<Env> {
     (ws as unknown as { binaryType: string }).binaryType = "arraybuffer";
     const now = Date.now();
     const cd = this.ctx.storage.sql.exec<{ until: number; reason: string }>(`SELECT until, reason FROM cooldowns WHERE id = ?`, id).toArray()[0];
+    if (quitMs > 0) {
+      this.say(ws, { t: "cooldown", ms: quitMs, reason: "left ranked matches early" });
+      ws.close(1000, "cooldown");
+      return new Response(null, { status: 101, webSocket: pair[0] });
+    }
     if (cd && cd.until > now) {
       this.say(ws, { t: "cooldown", ms: cd.until - now, reason: cd.reason });
       ws.close(1000, "cooldown");
@@ -88,7 +97,8 @@ export class Matchmaker extends DurableObject<Env> {
       } catch {}
     }
     this.sockets.set(id, ws);
-    this.names.set(id, sanitizeName(url.searchParams.get("name")));
+    this.names.set(id, name);
+    this.placed.set(id, ranked && req.headers.get("x-ts-placed") === "1");
     (ws as unknown as { token: string }).token = token;
     this.ctx.storage.sql.exec(`INSERT OR REPLACE INTO queue (id, rating, region, ranked, since) VALUES (?, ?, ?, ?, ?)`, id, rating, region, ranked ? 1 : 0, now);
     this.stats.queued++;
@@ -144,7 +154,7 @@ export class Matchmaker extends DurableObject<Env> {
       this.offers.set(o.id, o);
       for (const k of [0, 1]) {
         const opp = o.seekers[1 - k];
-        this.say(this.sockets.get(o.seekers[k].id), { t: "found", opp: { name: o.names[1 - k], rating: ranked ? Math.round(opp.rating) : undefined }, surface: init.surface, crossRegion, acceptMs: ACCEPT_WINDOW_MS });
+        this.say(this.sockets.get(o.seekers[k].id), { t: "found", opp: { name: o.names[1 - k], rating: ranked && this.placed.get(opp.id) ? Math.round(opp.rating) : undefined, placement: ranked && !this.placed.get(opp.id) }, surface: init.surface, crossRegion, acceptMs: ACCEPT_WINDOW_MS });
       }
     }
     if (this.sockets.size === 0 && this.timer) {
@@ -203,8 +213,8 @@ export class Matchmaker extends DurableObject<Env> {
     const init: RoomInit = {
       ...o.init,
       seats: [
-        { token: tok(a), name: o.names[0], accountId: a.ranked ? a.id.slice(2) : undefined, rating: a.ranked ? a.rating : undefined },
-        { token: tok(b), name: o.names[1], accountId: b.ranked ? b.id.slice(2) : undefined, rating: b.ranked ? b.rating : undefined },
+        { token: tok(a), name: o.names[0], accountId: a.ranked ? a.id.slice(2) : undefined, rating: a.ranked && this.placed.get(a.id) ? Math.round(a.rating) : undefined },
+        { token: tok(b), name: o.names[1], accountId: b.ranked ? b.id.slice(2) : undefined, rating: b.ranked && this.placed.get(b.id) ? Math.round(b.rating) : undefined },
       ],
     };
     const stub = this.env.ROOM.get(this.env.ROOM.idFromName(o.room));

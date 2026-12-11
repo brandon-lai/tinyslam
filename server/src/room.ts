@@ -4,7 +4,7 @@ import { DurableObject } from "cloudflare:workers";
 import { RoomCore } from "../../net/room";
 import { decodeClient, encodePong, PROTOCOL, RECONNECT_S, type PlayerInfo, type ServerText } from "../../net/protocol";
 import { ARCHETYPE_IDS, SURFACES, type ArchetypeId, type Surface } from "../../sim/constants";
-import type { MatchConfig, Mode, TimeOfDay, Weather } from "../../sim/match";
+import type { MatchConfig, Mode, PlayerStats, TimeOfDay, Weather } from "../../sim/match";
 import type { FormatId } from "../../sim/rules";
 import type { Env } from "./env";
 import { recordMatch } from "./results";
@@ -176,7 +176,7 @@ export class Room extends DurableObject<Env> {
     };
     this.core = new RoomCore(cfg, {
       send: (seat, data) => this.send(seat, data),
-      onEnd: (winner, reason, s, rec) => void this.end(winner, reason, s.score, rec.log()),
+      onEnd: (winner, reason, s, rec) => void this.end(winner, reason, s.score, rec.log(), s.stats),
     });
     this.core.setConnected(0, true, now);
     this.core.setConnected(1, true, now);
@@ -274,7 +274,7 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private async end(winner: number, reason: "played" | "forfeit", score: unknown, log: unknown): Promise<void> {
+  private async end(winner: number, reason: "played" | "forfeit", score: unknown, log: unknown, stats: PlayerStats[]): Promise<void> {
     if (this.result) return;
     const c = this.core!;
     const res = {
@@ -285,6 +285,7 @@ export class Room extends DurableObject<Env> {
       cfg: c.cfg,
       log, // the input log and seed: enough to replay the whole match later (Phase 5)
       flags: [c.suspicious(0), c.suspicious(1)],
+      stats,
       endedMs: Date.now(),
     };
     this.result = res;
@@ -292,6 +293,10 @@ export class Room extends DurableObject<Env> {
     let ratings: Extract<ServerText, { t: "end" }>["ratings"];
     try {
       ratings = await recordMatch(this.env, this.ctx.id.toString(), this.init!, this.seats as Seat[], res);
+      if (ratings) {
+        this.result = { ...res, ratings };
+        await this.ctx.storage.put("result", this.result);
+      }
     } catch (e) {
       console.error("recordMatch failed", e);
     }

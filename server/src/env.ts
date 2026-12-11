@@ -7,5 +7,5 @@ export interface Env {
   DB?: D1Database;
   VERSION?: string;
   ORIGINS?: string; // comma-separated web origins allowed to call the API and open sockets
-  RP_ID?: string; // passkey relying party (the web app's host)
+  TICKET_SECRET?: string; // signs queue tickets and keys the rate-limit hash (wrangler secret)
 }

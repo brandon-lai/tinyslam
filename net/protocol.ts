@@ -153,5 +153,5 @@ export type ServerText =
   // room's match clock (ms since tick 0; negative before the start).
   | { t: "welcome"; v: number; seat: number; cfg: MatchConfig; log: InputLog; serverMs: number; players: [PlayerInfo, PlayerInfo]; ranked: boolean }
   | { t: "presence"; players: [PlayerInfo, PlayerInfo]; reconnectBy: number | null; startsAtMs: number | null }
-  | { t: "end"; winner: number; reason: "played" | "forfeit"; ratings?: { before: [number, number]; after: [number, number] } }
+  | { t: "end"; winner: number; reason: "played" | "forfeit"; ratings?: { before: [number, number]; after: [number, number]; matches: [number, number] } }
   | { t: "error"; message: string };

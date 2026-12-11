@@ -12,6 +12,8 @@
   },
   // SQLite-backed Durable Objects (the free plan's kind).
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Matchmaker"] }],
+  // Accounts, matches and ratings (the PRD's Postgres; see the README for why D1).
+  "d1_databases": [{ "binding": "DB", "database_name": "tinyslam-db", "database_id": "813c328a-346b-471c-abd8-9eeb8322f7bb", "migrations_dir": "migrations" }],
   "vars": { "VERSION": "dev" },
   "observability": { "enabled": true }
 }
