@@ -179,8 +179,7 @@ export function KeySettings({ onChange }: { onChange?: (k: Keymap) => void }) {
   );
 }
 
-// The pixel pipeline arrives in Phase 2; until then the Picture tab stays hidden.
-const PIXEL_PIPELINE = false;
+const PIXEL_PIPELINE = true;
 
 export function SettingsPanel({ onKeys, defaultTab = "view" }: { onKeys?: (k: Keymap) => void; defaultTab?: string }) {
   const s = useSettings();

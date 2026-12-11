@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   render: "pixel",
   pixelSize: 3,
   palette: true,
-  dither: true,
+  dither: false,
   outlines: true,
   volume: 0.7,
   umpire: true,

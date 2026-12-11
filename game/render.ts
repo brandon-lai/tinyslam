@@ -1,8 +1,16 @@
-// three.js view of the match. Phase 1 draws a grey-box court; Phase 2 swaps in the island
-// and the pixel pipeline behind the same interface. Sim coordinates: x across, y along
+// three.js view of the match: the court and players on the floating club island, drawn
+// through the pixel pipeline (or straight, in Raw 3D). Sim coordinates: x across, y along
 // (net at 0), z up. three.js: x = x, y = z, z = −y.
 import * as THREE from "three";
 import { COURT_HALF_L, COURT_HALF_W, NET_HALF_SPAN, NET_H_CENTRE, NET_H_POST, SERVICE_LINE, type Surface } from "@/sim/constants";
+import { Diorama, FENCE_X, FENCE_Y, NO_OUTLINE, type CrowdMood, type TimeOfDay, type Weather } from "./island";
+import { PixelPipeline, type PixelOptions } from "./pixel";
+
+export interface ViewOptions extends PixelOptions {
+  mode: "pixel" | "raw";
+  pixelSize: number;
+  classic: boolean; // which view the framing is computed for
+}
 
 export interface PlayerView {
   x: number;
@@ -44,8 +52,21 @@ export const SURFACE_COLORS: Record<Surface, { court: number; out: number }> = {
 };
 
 function box(w: number, h: number, d: number, color: number): THREE.Mesh {
-  return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color, flatShading: true }));
+  m.castShadow = true;
+  return m;
 }
+
+// The camera looks down at 30°, which draws ground lines in the Classic diagonal as clean
+// 2:1 pixel steps.
+const ELEV = (30 * Math.PI) / 180;
+// The framing box (sim metres): the fenced court plus the near benches. The camera scale
+// fits it into the free screen, so a 1080p screen shows players about 16 art pixels tall.
+const VIEW_HALF_X = 21;
+const VIEW_HALF_Y = 31;
+// The changeover turn steps in 15° increments in pixel mode, so the pixel grid never
+// swims through a half-turned frame (the PRD's shimmer risk: rotate only in steps).
+const TURN_STEP = Math.PI / 12;
 
 class PlayerModel {
   root = new THREE.Group();
@@ -95,7 +116,8 @@ class PlayerModel {
     this.marker.position.y = 2.45;
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24), new THREE.MeshBasicMaterial({ color: 0xf3efe2, transparent: true, opacity: 0.9 }));
     this.ring.rotation.x = -Math.PI / 2;
-    this.ring.position.y = 0.012;
+    this.ring.position.y = 0.045;
+    this.ring.layers.set(NO_OUTLINE);
     this.root.add(this.marker, this.ring);
     // charge meter: a bar beside the player that faces the camera
     this.meterBg = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.0), new THREE.MeshBasicMaterial({ color: 0x1b241e, depthTest: false }));
@@ -103,6 +125,8 @@ class PlayerModel {
     this.meter.geometry.translate(0, 0.48, 0);
     this.meterBg.renderOrder = 10;
     this.meter.renderOrder = 11;
+    this.meterBg.layers.set(NO_OUTLINE);
+    this.meter.layers.set(NO_OUTLINE);
     this.root.add(this.meterBg, this.meter);
   }
 
@@ -158,8 +182,10 @@ export class CourtRenderer {
   scene = new THREE.Scene();
   camera: THREE.OrthographicCamera;
   world = new THREE.Group();
-  private courtMat = new THREE.MeshLambertMaterial({ color: SURFACE_COLORS.hard.court });
-  private outMat = new THREE.MeshLambertMaterial({ color: SURFACE_COLORS.hard.out });
+  island: Diorama;
+  private pixel = new PixelPipeline();
+  private courtMat = new THREE.MeshPhongMaterial({ color: SURFACE_COLORS.hard.court, flatShading: true, shininess: 0, specular: 0x000000 });
+  private outMat = new THREE.MeshPhongMaterial({ color: SURFACE_COLORS.hard.out, flatShading: true, shininess: 0, specular: 0x000000 });
   private players: [PlayerModel, PlayerModel];
   private ball: THREE.Mesh;
   private shadow: THREE.Mesh;
@@ -167,66 +193,93 @@ export class CourtRenderer {
   private contact: THREE.Group;
   private target: THREE.Mesh;
   private marks: THREE.InstancedMesh;
+  private lineMeshes: { m: THREE.Mesh; alongX: boolean; len: number }[] = [];
   private surface: Surface = "hard";
   private width = 1;
   private height = 1;
+  private dpr = 1;
+  // CSS size the frustum covers: the canvas rounded up to whole art pixels.
+  private extW = 1;
+  private extH = 1;
+  private view: ViewOptions = { mode: "pixel", pixelSize: 3, palette: true, dither: false, outlines: true, classic: false };
   // Screen space the HUD covers, in CSS px: a strip along the top (scoreboard) and a
   // box in the bottom-left corner (key hints). The court is framed around both.
   private reserved = { top: 0, cornerW: 0, cornerH: 0 };
+  // Last framing scale (CSS px per metre at zoom 1), for measurement.
+  scale = 1;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
     this.renderer.setClearColor(0x000000, 0);
-    this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 200);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.BasicShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 140);
+    this.camera.layers.enable(NO_OUTLINE);
     this.scene.add(this.world);
-    const hemi = new THREE.HemisphereLight(0xfff6e0, 0x4a5a40, 1.6);
-    const sun = new THREE.DirectionalLight(0xfff1d6, 1.4);
-    sun.position.set(-8, 20, 6);
-    this.scene.add(hemi, sun);
+    this.island = new Diorama();
+    this.scene.add(this.island.hemi);
+    this.world.add(this.island.group);
 
-    // ground and court
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(COURT_HALF_W * 2 + 8, COURT_HALF_L * 2 + 10), this.outMat);
-    ground.rotation.x = -Math.PI / 2;
+    // run-off inside the fence, court, lines, net
+    const apron = new THREE.Mesh(new THREE.PlaneGeometry(FENCE_X * 2, FENCE_Y * 2), this.outMat);
+    apron.rotation.x = -Math.PI / 2;
+    apron.position.y = 0.01;
+    apron.receiveShadow = true;
+    // Coplanar layers: 1 cm apart plus polygon offset, or the far half flickers in the
+    // pixel pass's depth buffer.
+    this.courtMat.polygonOffset = true;
+    this.courtMat.polygonOffsetFactor = -1;
+    this.courtMat.polygonOffsetUnits = -2;
     const court = new THREE.Mesh(new THREE.PlaneGeometry(COURT_HALF_W * 2 + 2.74, COURT_HALF_L * 2), this.courtMat);
     court.rotation.x = -Math.PI / 2;
-    court.position.y = 0.002;
-    this.world.add(ground, court);
+    court.position.y = 0.02;
+    court.receiveShadow = true;
+    this.world.add(apron, court);
     this.world.add(this.lines());
     this.world.add(this.net());
 
     this.players = [new PlayerModel(0xf2ede0), new PlayerModel(0xb5523b)];
+    for (const p of this.players) p.body.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     this.world.add(this.players[0].root, this.players[1].root);
 
-    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xe5ec4c }));
-    this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), new THREE.MeshBasicMaterial({ color: 0x10180f, transparent: true, opacity: 0.45, depthWrite: false }));
+    // The ball draws 0.14 m in radius (four times life size) so it stays two to three art
+    // pixels across, and it has no outline, which would eat it.
+    this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshBasicMaterial({ color: 0xe5ec4c }));
+    this.ball.layers.set(NO_OUTLINE);
+    this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.16, 16), new THREE.MeshBasicMaterial({ color: 0x10180f, transparent: true, opacity: 0.6, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;
-    this.landing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 28), new THREE.MeshBasicMaterial({ color: 0xf6e86a, transparent: true, opacity: 0.95, depthWrite: false }));
+    this.landing = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 28), new THREE.MeshBasicMaterial({ color: 0xf6e86a, transparent: true, opacity: 0.95, depthWrite: false }));
     this.landing.rotation.x = -Math.PI / 2;
-    this.target = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.48, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
+    this.target = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.5, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
     this.target.rotation.x = -Math.PI / 2;
     this.contact = new THREE.Group();
-    const cdot = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }));
+    const cdot = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.18, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }));
     cdot.rotation.x = -Math.PI / 2;
-    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1, 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
+    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1, 0.04), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
     stem.geometry.translate(0, 0.5, 0);
     stem.name = "stem";
     this.contact.add(cdot, stem);
-    const markGeo = new THREE.CircleGeometry(0.1, 10);
+    const markGeo = new THREE.CircleGeometry(0.12, 10);
     markGeo.rotateX(-Math.PI / 2);
-    this.marks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: 0x8e4a2e, transparent: true, opacity: 0.7, depthWrite: false }), 24);
+    this.marks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: 0x8e4a2e, transparent: true, opacity: 0.75, depthWrite: false }), 24);
     this.marks.count = 0;
+    for (const o of [this.shadow, this.landing, this.target, this.contact, this.marks]) o.traverse((c) => c.layers.set(NO_OUTLINE));
     this.world.add(this.ball, this.shadow, this.landing, this.target, this.contact, this.marks);
   }
 
   private lines(): THREE.Group {
     const g = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color: 0xf4f1e6 });
-    const w = 0.05;
+    // Unlit: painted lines read as the brightest thing on the court in every light, as in
+    // the reference; lit, they fell into the palette's tans under rain and floodlight.
+    const mat = new THREE.MeshBasicMaterial({ color: 0xf4f1e6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const geo = new THREE.PlaneGeometry(1, 1);
     const line = (x0: number, y0: number, x1: number, y1: number) => {
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(x0 === x1 ? w : len + w, x0 === x1 ? len + w : w), mat);
+      const m = new THREE.Mesh(geo, mat);
       m.rotation.x = -Math.PI / 2;
-      m.position.copy(V((x0 + x1) / 2, (y0 + y1) / 2, 0.006));
+      m.position.copy(V((x0 + x1) / 2, (y0 + y1) / 2, 0.03));
+      m.receiveShadow = true;
+      this.lineMeshes.push({ m, alongX: y0 === y1, len: Math.hypot(x1 - x0, y1 - y0) });
       g.add(m);
     };
     const W = COURT_HALF_W;
@@ -259,12 +312,14 @@ export class CourtRenderer {
       shape.lineTo(x, NET_H_CENTRE + (NET_H_POST - NET_H_CENTRE) * t * t);
     }
     shape.lineTo(-NET_HALF_SPAN, 0);
-    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshLambertMaterial({ color: 0x1c241d, transparent: true, opacity: 0.72, side: THREE.DoubleSide }));
-    const tape = new THREE.Mesh(new THREE.BoxGeometry(span, 0.06, 0.03), new THREE.MeshBasicMaterial({ color: 0xf4f1e6 }));
-    tape.position.y = NET_H_CENTRE + 0.03;
+    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshLambertMaterial({ color: 0x1c241d, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }));
+    mesh.layers.set(NO_OUTLINE);
+    const tape = new THREE.Mesh(new THREE.BoxGeometry(span, 0.08, 0.04), new THREE.MeshLambertMaterial({ color: 0xf4f1e6 }));
+    tape.position.y = NET_H_CENTRE + 0.04;
+    tape.castShadow = true;
     for (const sx of [-1, 1]) {
-      const post = box(0.08, NET_H_POST + 0.05, 0.08, 0x2b2f2b);
-      post.position.set(sx * (NET_HALF_SPAN + 0.04), (NET_H_POST + 0.05) / 2, 0);
+      const post = box(0.1, NET_H_POST + 0.05, 0.1, 0x2b2f2b);
+      post.position.set(sx * (NET_HALF_SPAN + 0.05), (NET_H_POST + 0.05) / 2, 0);
       g.add(post);
     }
     g.add(mesh, tape);
@@ -278,101 +333,194 @@ export class CourtRenderer {
     this.outMat.color.setHex(SURFACE_COLORS[s].out);
   }
 
+  setConditions(time: TimeOfDay, weather: Weather): void {
+    this.island.setConditions(time, weather);
+    // wet sheen: the court and run-off pick up a soft highlight in rain
+    const wet = weather === "rain";
+    for (const m of [this.courtMat, this.outMat]) {
+      m.shininess = wet ? 40 : 0;
+      m.specular.setHex(wet ? 0x5a6a78 : 0x000000);
+    }
+  }
+
+  react(kind: CrowdMood, now = performance.now()): void {
+    this.island.react(kind, now);
+  }
+
+  setBoard(top: string, bottom: string): void {
+    this.island.setBoard(top, bottom);
+  }
+
+  setView(v: ViewOptions): void {
+    this.view = v;
+    this.updateExtent();
+  }
+
   resize(w: number, h: number, dpr: number): void {
     this.width = w;
     this.height = h;
+    this.dpr = dpr;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
+    this.updateExtent();
+  }
+
+  // Device pixels per art pixel: always a whole number, so every art pixel is the same size.
+  private get artPx(): number {
+    return this.view.mode === "pixel" ? Math.max(1, Math.round(this.view.pixelSize * this.dpr)) : 1;
+  }
+
+  private updateExtent(): void {
+    const P = this.artPx;
+    const bw = Math.round(this.width * this.dpr);
+    const bh = Math.round(this.height * this.dpr);
+    const lowW = Math.ceil(bw / P);
+    const lowH = Math.ceil(bh / P);
+    this.extW = (lowW * P) / this.dpr;
+    this.extH = (lowH * P) / this.dpr;
+    if (this.view.mode === "pixel") this.pixel.setSize(lowW, lowH);
   }
 
   setReserved(top: number, cornerW: number, cornerH: number): void {
     this.reserved = { top, cornerW, cornerH };
   }
 
-  private placeCamera(f: FrameView): void {
-    // Orthographic, 33° down, looking along the court from the near end (or diagonal).
-    const elev = (33 * Math.PI) / 180;
-    const dist = 60;
-    const yaw = f.yaw;
-    const target = new THREE.Vector3(0, 0.6, 0);
-    if (f.focus) target.copy(V(f.focus.x, f.focus.y, 0.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), f.turn));
-    const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(elev), Math.sin(elev), Math.cos(yaw) * Math.cos(elev));
-    this.camera.position.copy(target).addScaledVector(dir, dist);
-    this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(target);
-    // Fit the ground (every corner, plus head height, at the current yaw and turn) into
-    // the screen the HUD leaves free. The hint box sits in a corner, so try clearing it
-    // from below and from the side, and keep whichever leaves the court bigger.
-    this.camera.updateMatrixWorld();
-    this.world.updateMatrixWorld();
-    const gw = COURT_HALF_W + 4.2;
-    const gl = COURT_HALF_L + 5.2;
+  // Camera-space extents of the framing box at a yaw, with the world unturned.
+  private boxExtents(yaw: number): { w: number; h: number } {
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-ELEV, yaw, 0, "YXZ"));
+    const inv = q.clone().invert();
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const [cx, cy, cz] of [[-gw, -gl, 0], [gw, -gl, 0], [-gw, gl, 0], [gw, gl, 0], [-gw, -gl, 2], [gw, -gl, 2], [-gw, gl, 2], [gw, gl, 2]]) {
-      const v = V(cx, cy, cz).applyMatrix4(this.world.matrixWorld).applyMatrix4(this.camera.matrixWorldInverse);
-      x0 = Math.min(x0, v.x);
-      x1 = Math.max(x1, v.x);
-      y0 = Math.min(y0, v.y);
-      y1 = Math.max(y1, v.y);
-    }
-    const bw = (x1 - x0 + 1) / f.zoom;
-    const bh = (y1 - y0 + 1) / f.zoom;
-    const mx = (x0 + x1) / 2;
-    const my = (y0 + y1) / 2;
+    for (const cx of [-VIEW_HALF_X, VIEW_HALF_X])
+      for (const cy of [-VIEW_HALF_Y, VIEW_HALF_Y])
+        for (const cz of [0, 2.2]) {
+          const v = V(cx, cy, cz).applyQuaternion(inv);
+          x0 = Math.min(x0, v.x);
+          x1 = Math.max(x1, v.x);
+          y0 = Math.min(y0, v.y);
+          y1 = Math.max(y1, v.y);
+        }
+    return { w: x1 - x0, h: y1 - y0 };
+  }
+
+  private placeCamera(f: FrameView): void {
+    // Orthographic, 30° down. The camera itself never moves: it sits on the court's centre
+    // line and every framing change (HUD, zoom, replay focus) shifts the frustum instead,
+    // snapped to whole art pixels, so still things never shimmer.
+    const yaw = f.yaw;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-ELEV, yaw, 0, "YXZ"));
+    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+    this.camera.position.copy(dir.multiplyScalar(60));
+    this.camera.quaternion.copy(q);
+    this.camera.updateMatrixWorld();
+    // Scale: fit the framing box (for this view, not this exact frame, so the scale holds
+    // still through the changeover turn) into the screen the HUD leaves free. The hint box
+    // sits in a corner, so try clearing it from below and from the side and keep whichever
+    // leaves the court bigger.
+    const ext = this.boxExtents(this.view.classic ? -Math.PI / 4 : 0);
     const W = this.width;
     const H = this.height;
     const { top, cornerW, cornerH } = this.reserved;
-    const fitIn = (l: number, t: number, r: number, b: number) => {
-      const u = Math.max(bh / Math.max(1, b - t), bw / Math.max(1, r - l));
-      return { u, cx: (l + r) / 2, cy: (t + b) / 2 };
-    };
+    const fitIn = (l: number, t: number, r: number, b: number) => ({ s: Math.min((b - t) / ext.h, (r - l) / ext.w), cx: (l + r) / 2, cy: (t + b) / 2 });
     let best = fitIn(0, top, W, H);
     if (cornerW > 0 && cornerH > 0) {
       const below = fitIn(0, top, W, H - cornerH);
       const beside = fitIn(cornerW, top, W, H);
-      best = below.u <= beside.u ? below : beside;
+      best = below.s >= beside.s ? below : beside;
     }
-    this.camera.left = mx - best.cx * best.u;
-    this.camera.right = mx + (W - best.cx) * best.u;
-    this.camera.top = my + best.cy * best.u;
-    this.camera.bottom = my - (H - best.cy) * best.u;
-    this.camera.near = 1;
-    this.camera.far = 140;
+    this.scale = best.s;
+    const S = Math.max(1e-3, best.s * f.zoom); // CSS px per metre
+    // the point to centre: the court, or the replay's focus
+    let fx = 0;
+    let fy = 0;
+    if (f.focus) {
+      const p = V(f.focus.x, f.focus.y, 0.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), f.turn).applyMatrix4(this.camera.matrixWorldInverse);
+      fx = p.x;
+      fy = p.y;
+    } else {
+      const p = V(0, 0, 0.6).applyMatrix4(this.camera.matrixWorldInverse);
+      fx = p.x;
+      fy = p.y;
+    }
+    let left = fx - best.cx / S;
+    let topY = fy + best.cy / S;
+    if (this.view.mode === "pixel") {
+      const u = this.artPx / this.dpr / S; // metres per art pixel
+      left = Math.round(left / u) * u;
+      topY = Math.round(topY / u) * u;
+    }
+    this.camera.left = left;
+    this.camera.right = left + this.extW / S;
+    this.camera.top = topY;
+    this.camera.bottom = topY - this.extH / S;
+    this.camera.near = 12;
+    this.camera.far = 110;
     this.camera.updateProjectionMatrix();
+  }
+
+  // Court lines are drawn at whatever ground width covers one art pixel on screen at this
+  // framing (about 1 px, never less), so a line never breaks into dots. Real lines are 5 cm,
+  // a third of an art pixel at 1080p.
+  private sizeLines(): void {
+    const S = Math.max(1e-3, this.camera.right - this.camera.left) / this.extW; // metres per CSS px
+    const u = this.view.mode === "pixel" ? (S * this.artPx) / this.dpr : S; // metres per art (device) pixel
+    const toScreen = (x: number, y: number) => {
+      const v = V(x, y, 0).transformDirection(this.world.matrixWorld).multiplyScalar(1).applyMatrix3(new THREE.Matrix3().setFromMatrix4(this.camera.matrixWorldInverse));
+      return { x: v.x / u, y: v.y / u };
+    };
+    const ax = toScreen(1, 0);
+    const ay = toScreen(0, 1);
+    const need = (A: { x: number; y: number }, N: { x: number; y: number }) => {
+      const k = Math.abs(A.x) >= Math.abs(A.y) ? Math.abs(N.y - (N.x * A.y) / A.x) : Math.abs(N.x - (N.y * A.x) / A.y);
+      return Math.max(0.05, 1.05 / Math.max(1e-6, k));
+    };
+    const tx = need(ax, ay); // thickness (along y) of lines that run along x
+    const ty = need(ay, ax);
+    for (const l of this.lineMeshes) {
+      if (l.alongX) l.m.scale.set(l.len + ty, tx, 1);
+      else l.m.scale.set(ty, l.len + tx, 1);
+    }
   }
 
   // Screen position (CSS px) of a sim-space point, for DOM overlays.
   project(x: number, y: number, z: number): { x: number; y: number } {
     const v = V(x, y, z).applyMatrix4(this.world.matrixWorld).project(this.camera);
-    return { x: ((v.x + 1) / 2) * this.width, y: ((1 - v.y) / 2) * this.height };
+    return { x: ((v.x + 1) / 2) * this.extW, y: ((1 - v.y) / 2) * this.extH };
   }
 
-  render(f: FrameView): void {
+  // Art pixels per metre of height at the current framing (for the player-height gate).
+  get artPixelsPerMetre(): number {
+    return (this.scale * Math.cos(ELEV)) / (this.artPx / this.dpr);
+  }
+
+  render(f: FrameView, now = performance.now()): void {
     this.setSurface(f.surface);
-    this.world.rotation.y = f.turn;
+    const turn = this.view.mode === "pixel" ? Math.round(f.turn / TURN_STEP) * TURN_STEP : f.turn;
+    this.world.rotation.y = turn;
     this.world.updateMatrixWorld();
-    this.placeCamera(f);
+    this.placeCamera({ ...f, turn });
+    this.sizeLines();
+    this.island.update(now);
     const camQuat = this.camera.quaternion;
-    this.players[0].update(f.players[0], camQuat, f.turn);
-    this.players[1].update(f.players[1], camQuat, f.turn);
+    this.players[0].update(f.players[0], camQuat, turn);
+    this.players[1].update(f.players[1], camQuat, turn);
     const b = f.ball;
     this.ball.visible = b.visible;
     this.shadow.visible = b.visible;
-    this.ball.position.copy(V(b.x, b.y, Math.max(0.09, b.z)));
-    this.shadow.position.copy(V(b.x, b.y, 0.008));
-    const sh = Math.max(0.5, 1 - b.z / 6);
+    this.ball.position.copy(V(b.x, b.y, Math.max(0.14, b.z)));
+    this.shadow.position.copy(V(b.x, b.y, 0.04));
+    const sh = Math.max(0.6, 1 - b.z / 6);
     this.shadow.scale.set(sh, sh, sh);
     this.landing.visible = f.landing.show;
-    if (f.landing.show) this.landing.position.copy(V(f.landing.x, f.landing.y, 0.01));
+    if (f.landing.show) this.landing.position.copy(V(f.landing.x, f.landing.y, 0.05));
     this.contact.visible = f.contact.show;
     if (f.contact.show) {
-      this.contact.position.copy(V(f.contact.x, f.contact.y, 0.011));
+      this.contact.position.copy(V(f.contact.x, f.contact.y, 0.05));
       const stem = this.contact.getObjectByName("stem")!;
       stem.scale.y = Math.max(0.05, f.contact.z);
     }
     this.target.visible = f.target.t >= 0;
     if (f.target.t >= 0) {
-      this.target.position.copy(V(f.target.x, f.target.y, 0.013));
+      this.target.position.copy(V(f.target.x, f.target.y, 0.055));
       (this.target.material as THREE.MeshBasicMaterial).opacity = 1 - f.target.t;
       const s = 1 + f.target.t * 0.4;
       this.target.scale.set(s, s, s);
@@ -380,14 +528,21 @@ export class CourtRenderer {
     const m = new THREE.Matrix4();
     this.marks.count = f.marks.length;
     f.marks.forEach((k, i) => {
-      m.makeTranslation(k.x, 0.004, -k.y);
+      m.makeTranslation(k.x, 0.035, -k.y);
       this.marks.setMatrixAt(i, m);
     });
     this.marks.instanceMatrix.needsUpdate = true;
-    this.renderer.render(this.scene, this.camera);
+    if (this.view.mode === "pixel") {
+      this.pixel.render(this.renderer, this.scene, this.camera, this.artPx, Math.round(this.height * this.dpr), this.view);
+    } else {
+      this.renderer.shadowMap.needsUpdate = true;
+      this.renderer.setRenderTarget(null);
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   dispose(): void {
+    this.pixel.dispose();
     this.renderer.dispose();
   }
 }

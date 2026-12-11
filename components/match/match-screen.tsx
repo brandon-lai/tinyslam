@@ -170,9 +170,13 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       });
       kbRef.current = kb;
       const hooks = {
-        onHud: (h: HudState) => hudStore.set(h),
+        onHud: (h: HudState) => {
+          hudStore.set(h);
+          rendererRef.current?.setBoard(`${h.games[0]} ${h.points[0]}`, `${h.games[1]} ${h.points[1]}`);
+        },
         onEvent: (e: SimEvent, st: MatchState) => {
           playSound(sound, e, st);
+          if (e.t === "point") rendererRef.current?.react(e.reason === "winner" || e.reason === "ace" ? "clap" : "groan");
           if (tutorial) tutorialEvent(e, st);
         },
         onOver: (st: MatchState, log: InputLog) => {
@@ -189,9 +193,10 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       engineRef.current = engine;
       engine.reducedMotion = reduced.matches;
       const renderer = new CourtRenderer(canvasRef.current);
+      renderer.setConditions(cfgSetup.time, cfgSetup.weather);
       rendererRef.current = renderer;
       // A handle for the browser checks in scripts/ (latency, scripted play). Only with ?debug=1.
-      if (new URLSearchParams(location.search).get("debug") === "1") Object.assign(window, { __tinyslam: { engine, renderer, kb, contactFor } });
+      if (new URLSearchParams(location.search).get("debug") === "1") Object.assign(window, { __tinyslam: { engine, renderer, kb, contactFor, updateSettings, turn: (d: number) => (yawRef.current.steps += d * 2) } });
       const fit = () => {
         const c = canvasRef.current;
         if (!c) return;
@@ -232,7 +237,7 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       if (!engine || !renderer || !kb) return;
       const st = settings.get();
       const y = yawRef.current;
-      const targetSteps = st.view === "classic" ? (y.steps === 0 ? (y.steps = 1) : y.steps) : 0;
+      const targetSteps = st.view === "classic" ? (y.steps === 0 ? (y.steps = -1) : y.steps) : 0;
       if (st.view !== "classic") y.steps = 0;
       const targetYaw = (targetSteps * Math.PI) / 4;
       y.shown += (targetYaw - y.shown) * (reduced.matches ? 1 : 0.25);
@@ -241,8 +246,9 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       engine.zoom = st.zoom;
       kb.yawSteps = -targetSteps;
       engine.reducedMotion = reduced.matches;
+      renderer.setView({ mode: st.render, pixelSize: st.pixelSize, palette: st.palette, dither: st.dither, outlines: st.outlines, classic: st.view === "classic" });
       const f = engine.frame(now);
-      renderer.render(f);
+      renderer.render(f, now);
       const c = canvasRef.current;
       if (c) c.style.opacity = String(engine.fade);
       overlays(now, engine, renderer);

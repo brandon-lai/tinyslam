@@ -1,0 +1,663 @@
+// The floating club island around the court: rocky underside, fence, bleachers and crowd,
+// clubhouse and terrace, conifers, floodlights, umpire chair, ball kids, benches and a bike.
+// Render-only (never touches the sim), so it may use Math.sin and friends freely.
+// Sim coordinates: x across, y along (net at 0), z up; three.js: (x, z, −y).
+import * as THREE from "three";
+import { COURT_HALF_L, COURT_HALF_W } from "@/sim/constants";
+
+export type TimeOfDay = "day" | "dusk" | "night";
+export type Weather = "dry" | "rain";
+export type CrowdMood = "clap" | "groan";
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, z, -y);
+
+export const DOUBLES_HALF_W = COURT_HALF_W + 1.37;
+export const FENCE_X = DOUBLES_HALF_W + 3.7; // run-off beside the court
+export const FENCE_Y = COURT_HALF_L + 6.7; // run-off behind the baselines
+const PATH_W = 1.6;
+export const ISLAND_HALF_X = 21.5;
+export const ISLAND_HALF_Y = 25;
+
+// Layer 1 holds things that must not draw outlines: translucent fence mesh, rain, rings,
+// blob shadows, glows. The normal/depth pass renders layer 0 only.
+export const NO_OUTLINE = 1;
+
+function rng(seed: number) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const lambert = (color: number, extra: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
+
+function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.copy(V(x, y, z));
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+// A box sitting on the ground at sim (x, y), base at height z.
+function block(w: number, d: number, h: number, mat: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+  const g = new THREE.BoxGeometry(w, h, d);
+  g.translate(0, h / 2, 0);
+  return mesh(g, mat, x, y, z);
+}
+
+function noOutline(o: THREE.Object3D): THREE.Object3D {
+  o.traverse((c) => c.layers.set(NO_OUTLINE));
+  return o;
+}
+
+// Rounded-rectangle outline of the island top (superellipse), in sim (x, y).
+function outline(n: number, hx: number, hy: number, jitter: number, r: () => number): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const k = 1 + (r() - 0.5) * jitter;
+    pts.push([hx * Math.sign(c) * Math.pow(Math.abs(c), 0.35) * k, hy * Math.sign(s) * Math.pow(Math.abs(s), 0.35) * k]);
+  }
+  return pts;
+}
+
+// Side band between two rings of the island (ring b below ring a).
+function band(a: [number, number][], za: number, b: [number, number][], zb: number): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const n = a.length;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const A0 = V(a[i][0], a[i][1], za);
+    const A1 = V(a[j][0], a[j][1], za);
+    const B0 = V(b[i][0], b[i][1], zb);
+    const B1 = V(b[j][0], b[j][1], zb);
+    pos.push(...A0.toArray(), ...B0.toArray(), ...A1.toArray(), ...A1.toArray(), ...B0.toArray(), ...B1.toArray());
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function tip(a: [number, number][], za: number, x: number, y: number, z: number): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const n = a.length;
+  const T = V(x, y, z);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    pos.push(...V(a[i][0], a[i][1], za).toArray(), ...T.toArray(), ...V(a[j][0], a[j][1], za).toArray());
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function shapeOf(pts: [number, number][], holes: [number, number][][] = []): THREE.Shape {
+  const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+  for (const h of holes) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+  return s;
+}
+
+// A flat shape lying on the ground at height z (sim x/y map onto the shape's x/y).
+function flat(shape: THREE.Shape, mat: THREE.Material, z: number): THREE.Mesh {
+  const g = new THREE.ShapeGeometry(shape);
+  g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, mat);
+  m.position.y = z;
+  m.receiveShadow = true;
+  return m;
+}
+
+const rect = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+
+// A small person: body box and head, for the crowd, ball kids, umpire and benches.
+function person(shirt: THREE.Material, skin: THREE.Material, seated: boolean, scale = 1): THREE.Group {
+  const g = new THREE.Group();
+  const legs = block(0.3 * scale, 0.2 * scale, (seated ? 0.25 : 0.7) * scale, lambert(0x2b2f2b));
+  const body = block(0.4 * scale, 0.26 * scale, 0.55 * scale, shirt, 0, 0, (seated ? 0.25 : 0.7) * scale);
+  const head = block(0.24 * scale, 0.24 * scale, 0.24 * scale, skin, 0, 0, (seated ? 0.82 : 1.27) * scale);
+  g.add(legs, body, head);
+  return g;
+}
+
+interface Drop {
+  x: number;
+  y: number;
+  z: number;
+  v: number;
+}
+
+export class Diorama {
+  group = new THREE.Group();
+  hemi = new THREE.HemisphereLight(0xfff6e0, 0x4a5a40, 1.5);
+  sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
+  private floods: THREE.PointLight[] = [];
+  private lampHeads: THREE.MeshLambertMaterial;
+  private windowMat: THREE.MeshLambertMaterial;
+  private glowMat: THREE.MeshBasicMaterial;
+  private glows = new THREE.Group();
+  private floodHeads: THREE.MeshLambertMaterial;
+  private crowd: { body: THREE.InstancedMesh; head: THREE.InstancedMesh; umbrella: THREE.InstancedMesh; base: THREE.Matrix4[]; phase: number[]; hasUmbrella: boolean[] };
+  private moodKind: CrowdMood | null = null;
+  private moodAt = -1e9;
+  private rain: THREE.InstancedMesh;
+  private drops: Drop[] = [];
+  private lastRain = 0;
+  private time: TimeOfDay = "day";
+  private weather: Weather = "dry";
+  private board: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture } | null = null;
+  private puddleMat: THREE.MeshBasicMaterial;
+  private puddles = new THREE.Group();
+
+  constructor() {
+    const r = rng(20251210);
+    const g = this.group;
+
+    // --- island: grass top, soil band, rocky underside -------------------------------
+    const top = outline(40, ISLAND_HALF_X, ISLAND_HALF_Y, 0.025, r);
+    g.add(flat(shapeOf(top), lambert(0x4f7a43), 0));
+    const soil = top.map(([x, y]) => [x * 0.995, y * 0.995] as [number, number]);
+    const rings: { pts: [number, number][]; z: number; mat: THREE.Material }[] = [{ pts: soil, z: -1.1, mat: lambert(0x6b4a33) }];
+    const rockA = lambert(0x57504a);
+    const rockB = lambert(0x3a3532);
+    [
+      // Steep walls: a camera 30° up only sees faces that lean out less than 60°.
+      [0.97, -3.2],
+      [0.93, -6.2],
+      [0.86, -9.4],
+      [0.72, -12.4],
+    ].forEach(([k, z], i) => {
+      const pts = soil.map(([x, y]) => {
+        const j = 0.92 + r() * 0.14;
+        return [x * k * j, y * k * j] as [number, number];
+      });
+      rings.push({ pts, z, mat: i % 2 ? rockB : rockA });
+    });
+    let above = top;
+    let za = 0;
+    for (const ring of rings) {
+      const m = new THREE.Mesh(band(above, za, ring.pts, ring.z), ring.mat);
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+      above = ring.pts;
+      za = ring.z;
+    }
+    g.add(new THREE.Mesh(tip(above, za, 1.5, -2, -17), rockB));
+    // a few hanging rocks under the island
+    for (let i = 0; i < 6; i++) {
+      const rk = new THREE.Mesh(new THREE.TetrahedronGeometry(0.8 + r() * 0.9), rockB);
+      rk.position.copy(V((r() - 0.5) * 18, (r() - 0.5) * 24, -15 - r() * 4));
+      rk.rotation.set(r() * 3, r() * 3, r() * 3);
+      g.add(rk);
+    }
+
+    // --- path ring around the fence, and the end walkways -------------------------------
+    const gravel = lambert(0xb9ad97);
+    const fx = FENCE_X + 0.3;
+    const fy = FENCE_Y + 0.3;
+    g.add(flat(shapeOf(rect(-fx - PATH_W, -fy - PATH_W, fx + PATH_W, fy + PATH_W), [rect(-fx, -fy, fx, fy)]), gravel, 0.01));
+    g.add(flat(shapeOf(rect(-1.1, -ISLAND_HALF_Y + 0.6, 1.1, -fy - PATH_W)), gravel, 0.01));
+
+    // --- fence: posts, rails, translucent chain-link ------------------------------------
+    const post = lambert(0x22302a);
+    const fenceH = 2.6;
+    const meshMat = new THREE.MeshBasicMaterial({ color: 0x1c2e23, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+    const sides: [number, number, number, number][] = [
+      [-FENCE_X, -FENCE_Y, FENCE_X, -FENCE_Y],
+      [FENCE_X, -FENCE_Y, FENCE_X, FENCE_Y],
+      [FENCE_X, FENCE_Y, -FENCE_X, FENCE_Y],
+      [-FENCE_X, FENCE_Y, -FENCE_X, -FENCE_Y],
+    ];
+    for (const [x0, y0, x1, y1] of sides) {
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const n = Math.round(len / 3.1);
+      for (let i = 0; i < n; i++) {
+        const t = i / n;
+        g.add(block(0.12, 0.12, fenceH, post, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t));
+      }
+      const along = x0 === x1;
+      const rail = block(along ? 0.08 : len, along ? len : 0.08, 0.08, post, (x0 + x1) / 2, (y0 + y1) / 2, fenceH - 0.08);
+      g.add(rail);
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(len, fenceH), meshMat);
+      panel.position.copy(V((x0 + x1) / 2, (y0 + y1) / 2, fenceH / 2));
+      panel.rotation.y = along ? Math.PI / 2 : 0;
+      g.add(noOutline(panel));
+    }
+
+    // --- floodlight towers at the fence corners ------------------------------------------
+    this.floodHeads = lambert(0x3a4046, { emissive: 0x000000 });
+    for (const [sx, sy] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ]) {
+      const x = sx * (FENCE_X + 0.9);
+      const y = sy * (FENCE_Y - 4);
+      g.add(block(0.22, 0.22, 9, post, x, y));
+      const head = block(1.3, 0.5, 0.7, this.floodHeads, x - sx * 0.3, y, 9);
+      g.add(head);
+      const light = new THREE.PointLight(0xfff3d0, 0, 44, 1);
+      light.position.copy(V(x - sx * 1.2, y, 9));
+      this.floods.push(light);
+      g.add(light);
+    }
+
+    // --- bleachers with a roof, along the +x side ----------------------------------------
+    const bx0 = FENCE_X + PATH_W + 0.6;
+    const wood = lambert(0x8a6040);
+    const stone = lambert(0x7d7a70);
+    const tiers = 4;
+    const bl = 17;
+    for (let k = 0; k < tiers; k++) g.add(block(1.1, bl, 0.5 * (k + 1), k % 2 ? stone : wood, bx0 + 0.55 + k * 1.1, 0));
+    g.add(block(0.3, bl, 3.6, lambert(0x3a4046), bx0 + tiers * 1.1 + 0.15, 0));
+    // A canopy over the back rows only, so the crowd stays visible from above.
+    const roofMat = lambert(0x4a5258);
+    const roof = block(2.6, bl + 0.8, 0.16, roofMat, bx0 + tiers * 1.1 - 1.0, 0, 4.1);
+    roof.rotation.z = 0.08;
+    g.add(roof);
+    for (const y of [-bl / 2 + 0.3, 0, bl / 2 - 0.3]) g.add(block(0.14, 0.14, 3.9, post, bx0 - 0.2, y));
+
+    // crowd: seated people on each tier, each with a phase for reactions
+    const shirts = [0xb5523b, 0x3d6f9e, 0xe5ec4c, 0xf2ede0, 0x6f9a52, 0xcf8358, 0x263a5c, 0xf2c46a];
+    const seats: THREE.Matrix4[] = [];
+    const cols: number[] = [];
+    for (let k = 0; k < tiers; k++) {
+      for (let y = -bl / 2 + 0.6; y <= bl / 2 - 0.6; y += 0.72) {
+        if (r() < 0.22) continue;
+        const m = new THREE.Matrix4().makeTranslation(V(bx0 + 0.45 + k * 1.1, y + (r() - 0.5) * 0.15, 0.5 * (k + 1)));
+        seats.push(m);
+        cols.push(shirts[Math.floor(r() * shirts.length)]);
+      }
+    }
+    const bodyGeo = new THREE.BoxGeometry(0.26, 0.55, 0.4);
+    bodyGeo.translate(0, 0.28, 0);
+    const headGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+    headGeo.translate(0, 0.68, 0);
+    const umbGeo = new THREE.ConeGeometry(0.5, 0.28, 6);
+    umbGeo.translate(0, 1.15, 0);
+    const body = new THREE.InstancedMesh(bodyGeo, lambert(0xffffff), seats.length);
+    const head = new THREE.InstancedMesh(headGeo, lambert(0xd9a77e), seats.length);
+    const umbrella = new THREE.InstancedMesh(umbGeo, lambert(0xffffff), seats.length);
+    const hasUmbrella: boolean[] = [];
+    const umbCols = [0x3d6f9e, 0xb5523b, 0xf2c46a, 0x245333, 0xf2ede0];
+    seats.forEach((m, i) => {
+      body.setMatrixAt(i, m);
+      head.setMatrixAt(i, m);
+      umbrella.setMatrixAt(i, m);
+      body.setColorAt(i, new THREE.Color(cols[i]));
+      umbrella.setColorAt(i, new THREE.Color(umbCols[i % umbCols.length]));
+      hasUmbrella.push(r() < 0.55);
+    });
+    body.castShadow = head.castShadow = umbrella.castShadow = true;
+    umbrella.visible = false;
+    g.add(body, head, umbrella);
+    this.crowd = { body, head, umbrella, base: seats, phase: seats.map(() => r() * Math.PI * 2), hasUmbrella };
+
+    // --- clubhouse and terrace on the −x side --------------------------------------------
+    const cx0 = -ISLAND_HALF_X + 2.2;
+    const cx1 = -FENCE_X - PATH_W - 1.6;
+    const cy0 = 3;
+    const cy1 = 15;
+    const wall = lambert(0xe9e2cf);
+    const ccx = (cx0 + cx1) / 2;
+    const ccy = (cy0 + cy1) / 2;
+    g.add(block(cx1 - cx0, cy1 - cy0, 3.4, wall, ccx, ccy));
+    const roofGeo = new THREE.CylinderGeometry(1, 1, cy1 - cy0 + 0.8, 3, 1);
+    roofGeo.rotateX(Math.PI / 2);
+    roofGeo.rotateZ(Math.PI / 2);
+    roofGeo.scale((cx1 - cx0 + 0.9) / Math.sqrt(3), 1.25, 1);
+    const roofM = new THREE.Mesh(roofGeo, lambert(0x34404a));
+    roofM.position.copy(V(ccx, ccy, 3.4 + 0.62));
+    roofM.castShadow = true;
+    g.add(roofM);
+    this.windowMat = lambert(0x2e3d4a, { emissive: 0x000000 });
+    for (let y = cy0 + 1.4; y < cy1 - 0.8; y += 2.2) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.2), this.windowMat);
+      w.position.copy(V(cx1 + 0.02, y, 1.9));
+      w.rotation.y = Math.PI / 2;
+      g.add(w);
+    }
+    for (const x of [cx0 + 1.4, ccx, cx1 - 1.4]) {
+      for (const [y, rot] of [
+        [cy0 - 0.02, Math.PI],
+        [cy1 + 0.02, 0],
+      ] as const) {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.2), this.windowMat);
+        w.position.copy(V(x, y, 1.9));
+        w.rotation.y = rot;
+        g.add(w);
+      }
+    }
+    g.add(block(0.08, 1.2, 2.2, lambert(0x245333), cx1 + 0.04, cy0 + 0.9));
+    // terrace: deck, tables, umbrellas, chairs
+    const ty0 = -6;
+    const ty1 = cy0 - 0.4;
+    g.add(block(cx1 - cx0, ty1 - ty0, 0.15, wood, ccx, (ty0 + ty1) / 2));
+    const umbMats = [lambert(0x245333), lambert(0xf2ede0)];
+    [
+      [cx0 + 2, ty0 + 2],
+      [cx1 - 2, ty0 + 2.4],
+      [ccx, ty1 - 2],
+    ].forEach(([x, y], i) => {
+      g.add(block(0.9, 0.9, 0.75, lambert(0xe9e2cf), x, y, 0.15));
+      g.add(block(0.06, 0.06, 2.2, post, x, y, 0.15));
+      const u = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.55, 8), umbMats[i % 2]);
+      u.position.copy(V(x, y, 2.5));
+      u.castShadow = true;
+      g.add(u);
+      for (const [dx, dy] of [
+        [-0.9, 0],
+        [0.9, 0],
+      ])
+        g.add(block(0.4, 0.4, 0.45, wood, x + dx, y + dy, 0.15));
+    });
+    const skin = lambert(0xd9a77e);
+    const sitter = person(lambert(0x3d6f9e), skin, true);
+    sitter.position.copy(V(cx0 + 2 + 0.9, ty0 + 2, 0.6));
+    sitter.rotation.y = Math.PI / 2;
+    g.add(sitter);
+
+    // --- conifers along both long sides (never across the ends, where they'd hide a player)
+    const foliageGeo = (() => {
+      const parts = [
+        [1.5, 2.6, 2.2],
+        [1.15, 2.3, 4.0],
+        [0.8, 2.0, 5.6],
+      ].map(([rad, h, y]) => {
+        const c = new THREE.ConeGeometry(rad, h, 7);
+        c.translate(0, y, 0);
+        return c;
+      });
+      const pos: number[] = [];
+      for (const p of parts) pos.push(...(p.toNonIndexed().getAttribute("position").array as Float32Array));
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.computeVertexNormals();
+      return geo;
+    })();
+    const trunkGeo = new THREE.BoxGeometry(0.3, 1.4, 0.3);
+    trunkGeo.translate(0, 0.7, 0);
+    const spots: [number, number, number][] = [];
+    for (let y = -ISLAND_HALF_Y + 3; y <= ISLAND_HALF_Y - 3; y += 2.6 + r() * 0.8) spots.push([ISLAND_HALF_X - 1.6 - r() * 1.2, y, 1.1 + r() * 0.5]);
+    for (let y = -ISLAND_HALF_Y + 3; y <= ISLAND_HALF_Y - 3; y += 2.8 + r() * 0.8) {
+      // Only beyond the clubhouse: the rest of this side faces the Classic camera.
+      if (y < cy1 + 1.5) continue;
+      spots.push([-ISLAND_HALF_X + 1.6 + r() * 1.2, y, 1.0 + r() * 0.45]);
+    }
+    spots.push([cx0 + 0.6, cy1 + 2.4, 1.2], [cx1 - 0.6, cy1 + 2.6, 1.0]);
+    const fol = new THREE.InstancedMesh(foliageGeo, lambert(0xffffff), spots.length);
+    const trunks = new THREE.InstancedMesh(trunkGeo, wood, spots.length);
+    const tm = new THREE.Matrix4();
+    spots.forEach(([x, y, s], i) => {
+      tm.compose(V(x, y, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(s, s * (1.05 + r() * 0.25), s));
+      fol.setMatrixAt(i, tm);
+      trunks.setMatrixAt(i, tm);
+      fol.setColorAt(i, new THREE.Color(r() < 0.5 ? 0x22392a : 0x2f4f35));
+    });
+    fol.castShadow = trunks.castShadow = true;
+    g.add(fol, trunks);
+    // low round shrubs at the ends
+    const shrubGeo = new THREE.IcosahedronGeometry(0.75, 0);
+    const shrubMat = lambert(0x3b5e37);
+    for (const sy of [-1, 1]) {
+      for (let x = -ISLAND_HALF_X + 4; x < ISLAND_HALF_X - 3; x += 2.2 + r() * 1.5) {
+        if (Math.abs(x) < 2.4) continue;
+        const s = new THREE.Mesh(shrubGeo, shrubMat);
+        s.position.copy(V(x, sy * (ISLAND_HALF_Y - 1.4 - r() * 0.8), 0.45));
+        s.scale.setScalar(0.7 + r() * 0.5);
+        s.castShadow = true;
+        g.add(s);
+      }
+    }
+
+    // --- umpire high chair, player benches, ball kids --------------------------------------
+    const ux = -(DOUBLES_HALF_W + 1.1);
+    g.add(block(0.9, 0.9, 1.8, post, ux, 0));
+    g.add(block(0.9, 0.9, 0.12, wood, ux, 0, 1.8));
+    const ump = person(lambert(0x245333), skin, true, 1);
+    ump.position.copy(V(ux, 0, 1.9));
+    ump.rotation.y = -Math.PI / 2;
+    g.add(ump);
+    for (const sy of [-1.8, 1.8]) {
+      g.add(block(0.6, 1.8, 0.45, wood, ux - 0.6, sy));
+      g.add(block(0.12, 1.8, 0.5, wood, ux - 0.95, sy, 0.45));
+    }
+    const kidShirt = lambert(0x5f704a);
+    for (const [x, y] of [
+      [DOUBLES_HALF_W + 0.9, 0.4],
+      [-COURT_HALF_W - 0.6, FENCE_Y - 1.2],
+    ]) {
+      const kid = person(kidShirt, skin, true, 0.8);
+      kid.position.copy(V(x, y, 0));
+      kid.rotation.y = x > 0 ? Math.PI / 2 : Math.PI;
+      g.add(kid);
+    }
+
+    // --- LED scoreboards on both end fences, facing the court ------------------------------
+    if (typeof document !== "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 20;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.board = { canvas, tex };
+      this.setBoard("0 0", "0 0");
+      // One board, beside the court between the clubhouse and the fence, with a face toward
+      // each end. A board on an end fence would sit across the near court after a changeover.
+      const sbx = -(FENCE_X + PATH_W + 2.2);
+      g.add(block(0.2, 3.6, 1.6, lambert(0x102419), sbx, 0, 2.2));
+      for (const sx of [-1, 1]) {
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.3), new THREE.MeshBasicMaterial({ map: tex }));
+        face.position.copy(V(sbx + sx * 0.11, 0, 3.0));
+        face.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+        g.add(face);
+      }
+      for (const py of [-1.4, 1.4]) g.add(block(0.12, 0.12, 2.2, post, sbx, py));
+    }
+
+    // --- benches, a sitter, a bike, path lamps ---------------------------------------------
+    const by = -(FENCE_Y + PATH_W + 1.6);
+    for (const x of [-7, 6.5]) {
+      g.add(block(1.8, 0.5, 0.45, wood, x, by));
+      g.add(block(1.8, 0.1, 0.5, wood, x, by - 0.3, 0.45));
+    }
+    const benchSitter = person(lambert(0xcf8358), skin, true);
+    benchSitter.position.copy(V(-7.4, by, 0.45));
+    benchSitter.rotation.y = 0;
+    g.add(benchSitter);
+    const bike = new THREE.Group();
+    const tyre = lambert(0x152318);
+    for (const dx of [-0.55, 0.55]) {
+      const w = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.05, 4, 10), tyre);
+      w.position.set(dx, 0.35, 0);
+      bike.add(w);
+    }
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.06), lambert(0xb5523b));
+    frame.position.set(0, 0.62, 0);
+    bike.add(frame);
+    bike.position.copy(V(3.2, by + 0.2, 0));
+    bike.traverse((c) => ((c as THREE.Mesh).castShadow = true));
+    g.add(bike);
+    this.lampHeads = lambert(0xe9e2cf, { emissive: 0x000000 });
+    this.glowMat = new THREE.MeshBasicMaterial({ color: 0xf2c46a, transparent: true, opacity: 0.32, depthWrite: false });
+    const glowGeo = new THREE.CircleGeometry(1.5, 12);
+    glowGeo.rotateX(-Math.PI / 2);
+    const lampAt: [number, number][] = [];
+    for (const x of [-FENCE_X - PATH_W - 0.5, FENCE_X + PATH_W + 0.5]) for (const y of [-FENCE_Y, -FENCE_Y / 2, FENCE_Y / 2, FENCE_Y]) if (!(x > 0 && Math.abs(y) < 9)) lampAt.push([x, y]);
+    for (const x of [-12, -3, 3, 12]) lampAt.push([x, -(FENCE_Y + PATH_W + 0.5)], [x, FENCE_Y + PATH_W + 0.5]);
+    for (const [x, y] of lampAt) {
+      g.add(block(0.1, 0.1, 2.2, post, x, y));
+      g.add(block(0.26, 0.26, 0.26, this.lampHeads, x, y, 2.2));
+      const glow = new THREE.Mesh(glowGeo, this.glowMat);
+      glow.position.copy(V(x, y, 0.02));
+      this.glows.add(glow);
+    }
+    g.add(noOutline(this.glows));
+
+    // rain puddles (shown in rain on the path and surrounds)
+    this.puddleMat = new THREE.MeshBasicMaterial({ color: 0xa9bccb, transparent: true, opacity: 0.35, depthWrite: false });
+    for (let i = 0; i < 14; i++) {
+      const p = new THREE.Mesh(new THREE.CircleGeometry(0.4 + r() * 0.6, 8), this.puddleMat);
+      p.rotation.x = -Math.PI / 2;
+      const onX = r() < 0.5;
+      p.position.copy(V(onX ? (r() < 0.5 ? -1 : 1) * (FENCE_X + 1.1) : (r() - 0.5) * 2 * FENCE_X, onX ? (r() - 0.5) * 2 * FENCE_Y : (r() < 0.5 ? -1 : 1) * (FENCE_Y + 1.1), 0.02));
+      p.scale.set(1, 0.6, 1);
+      this.puddles.add(p);
+    }
+    this.puddles.visible = false;
+    g.add(noOutline(this.puddles));
+
+    // --- rain: falling streaks around the island -------------------------------------------
+    const dropGeo = new THREE.BoxGeometry(0.04, 0.7, 0.04);
+    this.rain = new THREE.InstancedMesh(dropGeo, new THREE.MeshBasicMaterial({ color: 0xd6dde6, transparent: true, opacity: 0.8 }), 900);
+    this.rain.frustumCulled = false;
+    for (let i = 0; i < 900; i++) this.drops.push({ x: (r() - 0.5) * 2 * (ISLAND_HALF_X + 4), y: (r() - 0.5) * 2 * (ISLAND_HALF_Y + 4), z: r() * 22, v: 16 + r() * 6 });
+    this.rain.visible = false;
+    g.add(noOutline(this.rain));
+
+    // --- lights ----------------------------------------------------------------------------
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    const sc = this.sun.shadow.camera;
+    sc.left = -34;
+    sc.right = 34;
+    sc.top = 34;
+    sc.bottom = -34;
+    sc.near = 1;
+    sc.far = 120;
+    this.sun.shadow.bias = -0.0008;
+    this.sun.shadow.normalBias = 0.04;
+    g.add(this.sun, this.sun.target);
+    this.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && m.layers.mask === 1) m.receiveShadow = true;
+    });
+    this.setConditions("day", "dry");
+  }
+
+  setConditions(time: TimeOfDay, weather: Weather): void {
+    this.time = time;
+    this.weather = weather;
+    const wet = weather === "rain";
+    const lit = time !== "day";
+    if (time === "day") {
+      this.hemi.color.setHex(wet ? 0xc9d2d8 : 0xfff6e0);
+      this.hemi.groundColor.setHex(wet ? 0x3a4638 : 0x4a5a40);
+      this.hemi.intensity = wet ? 1.15 : 1.5;
+      this.sun.color.setHex(wet ? 0xdfe6ea : 0xfff1d6);
+      this.sun.intensity = wet ? 0.7 : 2.2;
+      this.sun.position.copy(V(-14, -10, 30));
+    } else if (time === "dusk") {
+      this.hemi.color.setHex(0xf0b890);
+      this.hemi.groundColor.setHex(0x3a3a48);
+      this.hemi.intensity = 0.95;
+      this.sun.color.setHex(0xff9a5a);
+      this.sun.intensity = wet ? 1.0 : 1.9;
+      this.sun.position.copy(V(-34, 6, 9));
+    } else {
+      this.hemi.color.setHex(0x40568a);
+      this.hemi.groundColor.setHex(0x101a14);
+      this.hemi.intensity = 0.55;
+      this.sun.color.setHex(0x8fa6d8);
+      this.sun.intensity = 0.3;
+      this.sun.position.copy(V(18, 20, 30));
+    }
+    this.sun.target.position.set(0, 0, 0);
+    for (const f of this.floods) // Decay 1, not the physical 2: four corner towers then light the court nearly evenly,
+    // so the palette does not band the falloff into a dark stripe across the net.
+    f.intensity = time === "night" ? 20 : time === "dusk" ? 7 : 0;
+    this.floodHeads.emissive.setHex(time === "day" ? 0x000000 : 0xfff3d0);
+    this.windowMat.emissive.setHex(lit ? 0xf2c46a : 0x000000);
+    this.windowMat.color.setHex(lit ? 0xf2c46a : 0x2e3d4a);
+    this.lampHeads.emissive.setHex(lit ? 0xf2c46a : 0x000000);
+    this.glows.visible = lit;
+    this.rain.visible = wet;
+    this.puddles.visible = wet;
+    this.crowd.umbrella.visible = wet;
+    this.crowd.umbrella.count = this.crowd.base.length;
+  }
+
+  get conditions(): { time: TimeOfDay; weather: Weather } {
+    return { time: this.time, weather: this.weather };
+  }
+
+  react(kind: CrowdMood, now: number): void {
+    this.moodKind = kind;
+    this.moodAt = now;
+  }
+
+  private boardText = "";
+
+  setBoard(top: string, bottom: string): void {
+    if (!this.board || this.boardText === top + "|" + bottom) return;
+    this.boardText = top + "|" + bottom;
+    const { canvas, tex } = this.board;
+    const c = canvas.getContext("2d");
+    if (!c) return;
+    c.fillStyle = "#102419";
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = "#dee54c";
+    c.font = "bold 9px monospace";
+    c.textBaseline = "top";
+    c.fillText(top, 4, 1);
+    c.fillText(bottom, 4, 10);
+    tex.needsUpdate = true;
+  }
+
+  update(now: number): void {
+    // crowd: hop on winners, slump on errors, still otherwise
+    const t = (now - this.moodAt) / 1000;
+    const active = this.moodKind && t < 1.8;
+    const { body, head, umbrella, base, phase, hasUmbrella } = this.crowd;
+    if (active || this.crowdDirty) {
+      const m = new THREE.Matrix4();
+      const off = new THREE.Matrix4();
+      const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+      base.forEach((b, i) => {
+        let dy = 0;
+        let lean = 0;
+        if (active && this.moodKind === "clap") dy = Math.abs(Math.sin(t * 11 + phase[i])) * 0.16 * (1 - t / 1.8);
+        if (active && this.moodKind === "groan") {
+          dy = -0.06 * (1 - t / 1.8);
+          lean = 0.25 * (1 - t / 1.8);
+        }
+        off.makeRotationZ(lean).setPosition(0, dy, 0);
+        m.multiplyMatrices(b, off);
+        body.setMatrixAt(i, m);
+        head.setMatrixAt(i, m);
+        umbrella.setMatrixAt(i, hasUmbrella[i] ? m : hidden);
+      });
+      body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = umbrella.instanceMatrix.needsUpdate = true;
+      this.crowdDirty = !!active;
+    }
+    if (this.weather === "rain") {
+      const dt = Math.min(0.05, Math.max(0, (now - this.lastRain) / 1000));
+      this.lastRain = now;
+      const m = new THREE.Matrix4();
+      this.drops.forEach((d, i) => {
+        d.z -= d.v * dt;
+        if (d.z < 0) d.z += 22;
+        m.makeTranslation(V(d.x, d.y, d.z));
+        this.rain.setMatrixAt(i, m);
+      });
+      this.rain.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  private crowdDirty = true;
+}
