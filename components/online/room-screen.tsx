@@ -67,7 +67,7 @@ export function RoomScreen({ id }: { id: string }) {
         if (r.started || r.players.every((p) => p.name !== "Waiting…")) return setStage({ k: "missing", why: "Both seats are taken." });
         setStage({ k: "join" });
       })
-      .catch((e: Error) => !off && setStage({ k: "missing", why: /no such room|404/.test(e.message) ? "There's no match at this link. Check it, or make a new one." : `Couldn't reach the match server: ${e.message}` }));
+      .catch((e: Error) => !off && setStage({ k: "missing", why: /no such room|not found|404/.test(e.message) ? "There's no match at this link. Check it, or make a new one." : `Couldn't reach the match server: ${e.message}` }));
     return () => {
       off = true;
     };
