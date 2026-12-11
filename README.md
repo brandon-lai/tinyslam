@@ -112,15 +112,15 @@ because they are also unrated.
 
 | Decision | Why |
 | --- | --- |
-| Render at 1/3 resolution (pixel size 3, a slider from 2 to 6) and upscale nearest-neighbour | The PRD's pipeline. At 1080p this gives a 640×360 art canvas, close to the reference's pixel density. |
-| A fixed 32-colour palette, sampled from the island's own materials, matched in OKLab | Nearest-colour in OKLab keeps hue under shading (RGB matching turned shadowed clay brown and dusk courts grey). A fixed palette is what makes a frame read as pixel art; the gate counts it. |
+| Render at 1/3 resolution (pixel size 3, a slider from 2 to 6) and upscale nearest-neighbour; the art pixel scales with the framing | The PRD's pipeline. At 1080p this gives a 640×360 art canvas, close to the reference's pixel density. A fixed 3 screen px shrank players to 12 art px at 1440×900, so the pixel size is now "size at 1080p": each screen picks the whole number of device pixels per art pixel that keeps players near 16 art px (and shrinks the island a few percent rather than pass 18). |
+| A fixed 32-colour palette, fitted to the scene by weighted k-means in OKLab, matched in OKLab | Nearest-colour in OKLab keeps hue under shading (RGB matching turned shadowed clay brown and dusk courts grey). The palette is fitted to unquantised frames across seven conditions, with six anchors held fixed (ball, line paint, lamp, skin, two near-blacks); a hand palette snapped the hard court into olive and teal speckle and the cream walls to peach. Mean OKLab error fell from 0.029 to 0.022. A fixed palette is what makes a frame read as pixel art; the gate counts it. |
 | 1 px outlines from depth and normal edges: depth steps (silhouettes) darken hard, normal creases lightly | Silhouettes plus creases (roof ridges, steps) without outlining every texture edge. Court lines and the ball are left unoutlined so they stay crisp. |
 | Optional 4×4 Bayer dither, off by default | It reads as noise on a moving court at pixel size 3; on, it gives gradients in the sky-lit rock. |
-| Players 14–18 px read as art pixels; the default framing puts them at 17.9 | The PRD's number only means something at the art resolution. The close view zooms up to 1.6×. |
-| Orthographic camera at 30° pitch, frustum snapped to the art grid, rotation only in steps | No shimmer while the camera moves (the PRD's risk table). 30° shows the court's depth while keeping the far baseline readable. |
+| Players 14–18 px read as art pixels: 17.5 at 1080p in both views, 14.2 to 17.9 from 1024×700 to 2560×1440 | The PRD's number only means something at the art resolution. The close view zooms up to 1.6×. |
+| Orthographic camera, frustum snapped to the art grid, rotation only in steps; Court view pitched at 42°, Classic at 30° | No shimmer while the camera moves (the PRD's risk table). At 30° the court view foreshortened the 23.8 m court to about its own width, so it read as a square (Brandon: "check the proportions"); 42° gives it back its length, about 1.45:1 on screen. Classic stays at 30°, where diagonal ground lines step cleanly 2:1. |
 | Night is one stepped light pool over the court, with warm lamps, lit windows and a lit stand, and near-black green beyond | Four corner floods made banded rings and a dark band across the net once quantised; one pool with a stepped cookie falls off in clean palette steps, as in the reference. |
-| Chain-link is an alpha-tested diamond texture, with a hedge at its base | You see the court through it from every camera step, and it quantises cleanly (no blending). |
-| Trees only behind the stand and along the island's back edge | Nothing ever stands between the camera and the court. |
+| Chain-link is an alpha-tested diamond texture, near-black, with a 1 m dark windscreen at its base | You see the court through it from every camera step, and it quantises cleanly (no blending). The windscreen replaced a hedge when Brandon moved the look toward the second reference build. |
+| Muted olive island, voxel tiered trees and box shrubs, a cream clubhouse with a brick gable roof, a plank deck with cream umbrellas, mowing stripes on grass | After checkpoint B, Brandon sent two close captures of the second "Love All" build and asked for a look closer to them: muted olive and slate, blocky trees, a club terrace. Trees stand only behind the stand and along the island's edges, so nothing comes between the camera and the court. |
 | Dusk keeps a high, warm sun | A low sun threw the stand's shadow across half the court. |
 | A dead ball past the fence isn't drawn | The sim rolls the ball out until the point ends; drawn, it floated over the island's face. |
 
@@ -153,9 +153,10 @@ The PRD's gate is "a still frame reads as pixel art at 1080p". Full numbers and 
 [docs/evidence/phase2.md](docs/evidence/phase2.md):
 
 - **Colours:** in 1080p frames of day, night, rain, dusk on clay and night on grass, every
-  pixel is one of the 32 palette colours or the page cream (22 to 29 palette colours used,
+  pixel is one of the 32 palette colours or the page cream (27 to 30 palette colours used,
   0 off-palette pixels).
-- **Player height:** 17.9 art pixels (PRD 14–18).
+- **Player height:** 17.5 art pixels at 1080p in both views; 14.2 to 17.9 at every screen
+  size measured (PRD 14–18).
 - **No shimmer:** 12 sub-pixel camera pans each equal the still frame moved by whole art
   pixels (100% of 6,000 sampled pixels per pan).
 - **Checkpoint B:** Brandon compared side-by-sides with the target reference; round 2 was a

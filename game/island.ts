@@ -241,7 +241,7 @@ export class Diorama {
     // Grass top, a thin vertical face (soil over grey rock), then a darker underside that
     // tapers to a point. Lower rings lean in at most ~50°, so a camera 30° up still sees them.
     const top = rectRing(ISLAND_HALF_X, ISLAND_HALF_Y, 12);
-    g.add(flat(shapeOf(top), lambert(0x5a9a48), 0));
+    g.add(flat(shapeOf(top), lambert(0x7d8152), 0));
     // Below the face, one dark rock mass that narrows ring by ring to a blunt point. Rings
     // jitter only ±3% so the silhouette stays one coherent shape, not loose spikes.
     const rockA = lambert(0x4a4540);
@@ -275,17 +275,17 @@ export class Diorama {
     g.add(new THREE.Mesh(tip(above, za, 0.6, -0.8, -15.2), rockB));
 
     // --- path ring around the fence, and the end walkways -------------------------------
-    const gravel = lambert(0xb9ad97);
+    const gravel = lambert(0xb3b39c);
     const fx = FENCE_X + 0.3;
     const fy = FENCE_Y + 0.3;
     g.add(flat(shapeOf(rect(-fx - PATH_W, -fy - PATH_W, fx + PATH_W, fy + PATH_W), [rect(-fx, -fy, fx, fy)]), gravel, 0.01));
     g.add(flat(shapeOf(rect(-1.1, -ISLAND_HALF_Y + 0.6, 1.1, -fy - PATH_W)), gravel, 0.01));
 
     // --- fence: posts, rails, translucent chain-link ------------------------------------
-    const post = lambert(0x22302a);
+    const post = lambert(0x17222a);
     const fenceH = 2.6;
-    const meshMat = new THREE.MeshBasicMaterial({ color: 0x1a2a22, map: chainLink(), alphaTest: 0.5, side: THREE.DoubleSide });
-    const hedge = lambert(0x2f5a35);
+    const meshMat = new THREE.MeshBasicMaterial({ color: 0x17222a, map: chainLink(), alphaTest: 0.5, side: THREE.DoubleSide });
+    const windscreen = lambert(0x1f2b2e);
     const sides: [number, number, number, number][] = [
       [-FENCE_X, -FENCE_Y, FENCE_X, -FENCE_Y],
       [FENCE_X, -FENCE_Y, FENCE_X, FENCE_Y],
@@ -309,10 +309,10 @@ export class Diorama {
       panel.position.copy(V((x0 + x1) / 2, (y0 + y1) / 2, fenceH / 2));
       panel.rotation.y = along ? Math.PI / 2 : 0;
       g.add(noOutline(panel));
-      // a low dark hedge along the outside of the fence base
-      const hx = along ? x0 + Math.sign(x0) * 0.35 : (x0 + x1) / 2;
-      const hy = along ? (y0 + y1) / 2 : y0 + Math.sign(y0) * 0.35;
-      g.add(block(along ? 0.5 : len, along ? len : 0.5, 0.7, hedge, hx, hy));
+      // a solid dark windscreen along the fence base, a metre tall, just outside the mesh
+      const hx = along ? x0 + Math.sign(x0) * 0.06 : (x0 + x1) / 2;
+      const hy = along ? (y0 + y1) / 2 : y0 + Math.sign(y0) * 0.06;
+      g.add(block(along ? 0.05 : len, along ? len : 0.05, 1.0, windscreen, hx, hy));
     }
 
     // --- floodlight towers at the fence corners ------------------------------------------
@@ -334,21 +334,23 @@ export class Diorama {
     // --- bleachers with a roof, along the +x side ----------------------------------------
     const bx0 = FENCE_X + PATH_W + 0.6;
     const wood = lambert(0x8a6040);
-    const stone = lambert(0x7d7a70);
+    const stone = lambert(0x2f4436);
     const tiers = 4;
     const bl = 17;
-    const stoneLight = lambert(0xb9ad97);
+    const stoneLight = lambert(0x3c5442);
     for (let k = 0; k < tiers; k++) g.add(block(1.1, bl, 0.5 * (k + 1), k % 2 ? stone : stoneLight, bx0 + 0.55 + k * 1.1, 0));
     g.add(block(0.3, bl, 3.6, lambert(0x3a4046), bx0 + tiers * 1.1 + 0.15, 0));
     // A canopy over the back rows only, so the crowd stays visible from above.
-    const roofMat = lambert(0xe9e2cf);
+    const roofMat = lambert(0x3d5a45);
     const roof = block(2.6, bl + 0.8, 0.16, roofMat, bx0 + tiers * 1.1 - 1.0, 0, 4.1);
     roof.rotation.z = 0.08;
     g.add(roof);
     for (const y of [-bl / 2 + 0.3, 0, bl / 2 - 0.3]) g.add(block(0.14, 0.14, 3.9, post, bx0 - 0.2, y));
+    // wooden stairs up the near end of the stand
+    for (let k = 0; k < tiers; k++) g.add(block(1.1, 0.9, 0.5 * (k + 1), wood, bx0 + 0.55 + k * 1.1, -bl / 2 - 0.45));
 
     // crowd: seated people on each tier, each with a phase for reactions
-    const shirts = [0xb5523b, 0x3d6f9e, 0xe5ec4c, 0xf2ede0, 0x6f9a52, 0xcf8358, 0x263a5c, 0xf2c46a];
+    const shirts = [0x8f4f40, 0x5a736a, 0xe6d4b0, 0xd8d0b4, 0x6b734b, 0xb07a5a, 0x34474a, 0x6e3c33, 0x7d968c];
     const seats: THREE.Matrix4[] = [];
     const cols: number[] = [];
     for (let k = 0; k < tiers; k++) {
@@ -369,7 +371,7 @@ export class Diorama {
     const head = new THREE.InstancedMesh(headGeo, lambert(0xd9a77e), seats.length);
     const umbrella = new THREE.InstancedMesh(umbGeo, lambert(0xffffff), seats.length);
     const hasUmbrella: boolean[] = [];
-    const umbCols = [0x3d6f9e, 0xb5523b, 0xf2c46a, 0x245333, 0xf2ede0];
+    const umbCols = [0x455d59, 0x8f4f40, 0xd8d0b4, 0x34442f, 0xe6d4b0];
     seats.forEach((m, i) => {
       body.setMatrixAt(i, m);
       head.setMatrixAt(i, m);
@@ -388,23 +390,50 @@ export class Diorama {
     const cx1 = -FENCE_X - PATH_W - 1.6;
     const cy0 = 3;
     const cy1 = 15;
-    const wall = lambert(0xe9e2cf);
+    const wall = lambert(0xe6d4b0);
+    const trim = lambert(0xf4f1e6);
     const ccx = (cx0 + cx1) / 2;
     const ccy = (cy0 + cy1) / 2;
     g.add(block(cx1 - cx0, cy1 - cy0, 3.4, wall, ccx, ccy));
-    const roofGeo = new THREE.CylinderGeometry(1, 1, cy1 - cy0 + 0.8, 3, 1);
-    roofGeo.rotateX(Math.PI / 2);
-    roofGeo.rotateZ(Math.PI / 2);
-    roofGeo.scale((cx1 - cx0 + 0.9) / Math.sqrt(3), 1.7, 1);
-    const roofM = new THREE.Mesh(roofGeo, lambert(0xb03a2e));
-    roofM.position.copy(V(ccx, ccy, 3.4 + 0.84));
+    // A gable roof: a thin chevron extruded along the clubhouse, ridge along y, with eaves
+    // overhanging 0.45 m. Its ends are open, so the cream gables show under the overhang.
+    const hw = (cx1 - cx0) / 2 + 0.45;
+    const rise = 2.2;
+    const roofShape = shapeOf([
+      [-hw, -0.15],
+      [0, rise],
+      [hw, -0.15],
+      [hw - 0.32, -0.15],
+      [0, rise - 0.3],
+      [-hw + 0.32, -0.15],
+    ]);
+    const roofLen = cy1 - cy0 + 0.8;
+    const roofM = new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape, { depth: roofLen, bevelEnabled: false }), lambert(0x8f4f40));
+    roofM.position.copy(V(ccx, cy1 + 0.4, 3.4));
     roofM.castShadow = true;
     g.add(roofM);
+    // Cream gables under the open roof ends, cream eave boards, and a brick chimney.
+    const gableShape = shapeOf([
+      [cx0 - ccx, 3.4],
+      [cx1 - ccx, 3.4],
+      [0, 3.4 + (rise - 0.3) * ((hw - 0.45) / hw)],
+    ]);
+    for (const [y, rot] of [
+      [cy0, 0],
+      [cy1, Math.PI],
+    ]) {
+      const gm = new THREE.Mesh(new THREE.ShapeGeometry(gableShape), wall);
+      gm.position.copy(V(ccx, y, 0));
+      gm.rotation.y = rot;
+      g.add(gm);
+    }
+    for (const x of [cx0 - 0.4, cx1 + 0.4]) g.add(block(0.2, cy1 - cy0 + 0.8, 0.16, trim, x, ccy, 3.3));
+    g.add(block(0.75, 0.75, 1.5, lambert(0x6e3c33), ccx + 1.1, cy1 - 3.2, 4.4));
     // Windows in a row on every wall, each in a wood frame, and doors to the terrace, the
     // court and the island path. At night the panes glow warm (setConditions).
     this.windowMat = lambert(0x2e3d4a, { emissive: 0x000000 });
     const frameMat = lambert(0x6b4a33);
-    const doorMat = lambert(0x245333);
+    const doorMat = lambert(0x243237);
     // rot is the plane's yaw: its outward normal in sim is (sin rot, −cos rot).
     const onWall = (x: number, y: number, rot: number, w: number, h: number, z: number, mat: THREE.Material, out: number) => {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
@@ -412,9 +441,12 @@ export class Diorama {
       p.rotation.y = rot;
       g.add(p);
     };
+    const mullion = trim;
     const pane = (x: number, y: number, rot: number) => {
       onWall(x, y, rot, 1.25, 1.35, 2.05, frameMat, 0.02);
       onWall(x, y, rot, 0.95, 1.05, 2.05, this.windowMat, 0.04);
+      onWall(x, y, rot, 0.09, 1.05, 2.05, mullion, 0.06);
+      onWall(x, y, rot, 0.95, 0.09, 2.05, mullion, 0.06);
     };
     const door = (x: number, y: number, rot: number) => {
       onWall(x, y, rot, 1.35, 2.35, 1.17, frameMat, 0.02);
@@ -435,17 +467,35 @@ export class Diorama {
       else pane(x, cy0, 0);
       pane(x, cy1, Math.PI);
     }
-    // terrace: deck, tables, umbrellas, chairs
+    // a dark green sign band over the terrace door
+    onWall(ccx, cy0, 0, 3.4, 0.5, 2.95, lambert(0x2f4436), 0.05);
+    // terrace: a plank deck, cream umbrellas over white tables, dark chairs, planters
     const ty0 = -6;
     const ty1 = cy0 - 0.4;
-    g.add(block(cx1 - cx0, ty1 - ty0, 0.15, wood, ccx, (ty0 + ty1) / 2));
-    const umbMats = [lambert(0x245333), lambert(0xf2ede0)];
+    const planks = [wood, lambert(0xa07050)];
+    const nPlank = 10;
+    for (let k = 0; k < nPlank; k++) {
+      const w = (cx1 - cx0) / nPlank;
+      g.add(block(w, ty1 - ty0, 0.15, planks[k % 2], cx0 + w * (k + 0.5), (ty0 + ty1) / 2));
+    }
+    const chairMat = lambert(0x243237);
+    const planter = lambert(0x5a3f2e);
+    const leaves = lambert(0x4c5744);
+    for (const [x, y] of [
+      [cx0 + 0.45, ty0 + 0.45],
+      [cx1 - 0.45, ty0 + 0.45],
+    ]) {
+      g.add(block(0.7, 0.7, 0.5, planter, x, y, 0.15));
+      g.add(block(0.6, 0.6, 0.45, leaves, x, y, 0.65));
+    }
+    const umbMats = [lambert(0xd8d0b4), lambert(0xe6d4b0)];
     [
       [cx0 + 2, ty0 + 2],
       [cx1 - 2, ty0 + 2.4],
       [ccx, ty1 - 2],
     ].forEach(([x, y], i) => {
-      g.add(block(0.9, 0.9, 0.75, lambert(0xe9e2cf), x, y, 0.15));
+      g.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 10).translate(0, 0.71, 0), lambert(0xf4f1e6), x, y, 0.15));
+      g.add(block(0.1, 0.1, 0.7, post, x, y, 0.15));
       g.add(block(0.06, 0.06, 2.2, post, x, y, 0.15));
       const u = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.55, 8), umbMats[i % 2]);
       u.position.copy(V(x, y, 2.5));
@@ -455,7 +505,7 @@ export class Diorama {
         [-0.9, 0],
         [0.9, 0],
       ])
-        g.add(block(0.4, 0.4, 0.45, wood, x + dx, y + dy, 0.15));
+        g.add(block(0.4, 0.4, 0.45, chairMat, x + dx, y + dy, 0.15));
     });
     const skin = lambert(0xd9a77e);
     const sitter = person(lambert(0x3d6f9e), skin, true);
@@ -463,32 +513,47 @@ export class Diorama {
     sitter.rotation.y = Math.PI / 2;
     g.add(sitter);
 
-    // --- conifers along both long sides (never across the ends, where they'd hide a player)
-    // Slim cones in a row behind the stand. The other long side stays open: after a turn
-    // it faces the camera, and a pine there would stand in front of the clubhouse.
-    const foliageGeo = new THREE.ConeGeometry(0.85, 5.6, 6);
-    foliageGeo.translate(0, 1.0 + 2.8, 0);
-    const trunkGeo = new THREE.BoxGeometry(0.26, 1.2, 0.26);
-    trunkGeo.translate(0, 0.6, 0);
-    const spots: [number, number, number][] = [];
-    for (let y = -ISLAND_HALF_Y + 1.6; y <= ISLAND_HALF_Y - 1.4; y += 2.15) spots.push([ISLAND_HALF_X - 1.0, y, 0.9 + r() * 0.3]);
-    for (let y = -ISLAND_HALF_Y + 2.6; y <= ISLAND_HALF_Y - 2.4; y += 4.3) spots.push([ISLAND_HALF_X - 2.3, y, 0.75 + r() * 0.2]);
-    const fol = new THREE.InstancedMesh(foliageGeo, lambert(0xffffff), spots.length);
-    const trunks = new THREE.InstancedMesh(trunkGeo, wood, spots.length);
-    const tm = new THREE.Matrix4();
-    spots.forEach(([x, y, s], i) => {
-      tm.compose(V(x, y, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(s, s * (1.0 + r() * 0.2), s));
-      fol.setMatrixAt(i, tm);
-      trunks.setMatrixAt(i, tm);
-      fol.setColorAt(i, new THREE.Color(r() < 0.5 ? 0x3b6b3a : 0x2f4f35));
-    });
-    fol.castShadow = trunks.castShadow = true;
-    g.add(fol, trunks);
-    // low round shrubs at the ends
-    const shrubGeo = new THREE.IcosahedronGeometry(0.75, 0);
-    const shrubMat = lambert(0x3b5e37);
+    // --- voxel trees: a trunk under stacked tiers, sage with dark bands --------------------
+    // Sparse along the long sides and in the corners, never across the ends, where they'd
+    // hide a player. None on the clubhouse side's middle: after a turn it faces the camera.
+    const trunkM = lambert(0x5a3f2e);
+    const dark = lambert(0x34442f);
+    const sage = [lambert(0x6b734b), lambert(0x7d8152)];
+    const tree = (x: number, y: number, s: number, light: THREE.Material) => {
+      const t = new THREE.Group();
+      const tiers: [number, number, THREE.Material][] = [
+        [1.5, 0.35, dark],
+        [2.0, 1.0, light],
+        [1.6, 0.35, dark],
+        [1.35, 0.8, light],
+        [0.85, 0.6, light],
+      ];
+      t.add(block(0.32, 0.32, 1.7, trunkM));
+      let z = 1.7;
+      for (const [w, h, m] of tiers) {
+        t.add(block(w, w, h, m, 0, 0, z));
+        z += h;
+      }
+      t.position.copy(V(x, y, 0));
+      t.scale.setScalar(s);
+      t.rotation.y = r() < 0.5 ? 0 : Math.PI / 4;
+      t.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+      g.add(t);
+    };
+    const spots: [number, number][] = [];
+    for (let y = -ISLAND_HALF_Y + 2.2; y <= ISLAND_HALF_Y - 2; y += 4.2 + r() * 1.4) spots.push([ISLAND_HALF_X - 1.4 - r() * 0.8, y]);
     for (const sy of [-1, 1]) {
-      for (let x = -ISLAND_HALF_X + 4; x < ISLAND_HALF_X - 3; x += 2.2 + r() * 1.5) {
+      spots.push([-ISLAND_HALF_X + 2, sy * (ISLAND_HALF_Y - 2.2)]);
+      spots.push([-ISLAND_HALF_X + 5.2, sy * (ISLAND_HALF_Y - 1.8)]);
+      spots.push([ISLAND_HALF_X - 5, sy * (ISLAND_HALF_Y - 2)]);
+    }
+    spots.push([-ISLAND_HALF_X + 1.6, -9.5], [-ISLAND_HALF_X + 1.6, 18.5]);
+    for (const [x, y] of spots) tree(x, y, 0.85 + r() * 0.35, sage[r() < 0.5 ? 0 : 1]);
+    // low box shrubs at the ends
+    const shrubGeo = new THREE.BoxGeometry(1.1, 0.8, 1.1);
+    const shrubMat = lambert(0x4c5744);
+    for (const sy of [-1, 1]) {
+      for (let x = -ISLAND_HALF_X + 7.5; x < ISLAND_HALF_X - 7; x += 3.2 + r() * 1.8) {
         if (Math.abs(x) < 2.4) continue;
         const s = new THREE.Mesh(shrubGeo, shrubMat);
         s.position.copy(V(x, sy * (ISLAND_HALF_Y - 1.4 - r() * 0.8), 0.45));
@@ -695,7 +760,7 @@ export class Diorama {
       this.hemi.intensity = wet ? 1.75 : 1.9;
       this.sun.color.setHex(wet ? 0xe8eef2 : 0xfff4dc);
       this.sun.intensity = wet ? 1.2 : 2.6;
-      this.sun.position.copy(V(-14, -10, 30));
+      this.sun.position.copy(V(-17, -12, 24));
     } else if (time === "dusk") {
       this.hemi.color.setHex(0xf2dcc8);
       this.hemi.groundColor.setHex(0x4a4048);

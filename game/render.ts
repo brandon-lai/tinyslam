@@ -46,9 +46,9 @@ export interface FrameView {
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, z, -y);
 
 export const SURFACE_COLORS: Record<Surface, { court: number; out: number }> = {
-  clay: { court: 0xb8643f, out: 0xa65a3a },
-  hard: { court: 0x3d6f9e, out: 0x4f8a43 },
-  grass: { court: 0x5e8c43, out: 0x527c3b },
+  clay: { court: 0xb06a4c, out: 0x985a44 },
+  hard: { court: 0x5f7a70, out: 0x48625d },
+  grass: { court: 0x6c7e46, out: 0x687a45 },
 };
 
 function box(w: number, h: number, d: number, color: number): THREE.Mesh {
@@ -57,16 +57,30 @@ function box(w: number, h: number, d: number, color: number): THREE.Mesh {
   return m;
 }
 
-// The camera looks down at 30°, which draws ground lines in the Classic diagonal as clean
-// 2:1 pixel steps.
-const ELEV = (30 * Math.PI) / 180;
-// The framing box (sim metres): the fenced court plus the near benches. The camera scale
-// fits it into the free screen, so a 1080p screen shows players about 16 art pixels tall.
-const VIEW_HALF_X = 20.7;
-const VIEW_HALF_Y = 29.7;
+// Each view has its own pitch and framing box (sim metres; the camera scale fits the box
+// into the free screen). Classic looks down at 30°, which draws ground lines on the diagonal
+// as clean 2:1 pixel steps, as in the reference. The court view looks down at 42°: at 30°
+// the 23.8 m court foreshortened to about its own width and read as a square, so the
+// steeper pitch gives it back its length (about 1.45:1 on screen). Both boxes are set so a
+// 1080p screen shows players about 17 art pixels tall (the PRD's 14–18), and both crop the
+// island at the edges, as the reference frames it.
+// Width of one mowing stripe on grass, metres (eight across the court's length).
+const MOW_M = 23.77 / 8;
+
+const VIEWS = {
+  court: { elev: (42 * Math.PI) / 180, hx: 16, hy: 19 },
+  classic: { elev: (30 * Math.PI) / 180, hx: 14, hy: 21.5 },
+} as const;
 // The changeover turn steps in 15° increments in pixel mode, so the pixel grid never
 // swims through a half-turned frame (the PRD's shimmer risk: rotate only in steps).
 const TURN_STEP = Math.PI / 12;
+// Player height in art pixels at the default pixel size (3). The art pixel scales with the
+// framing rather than staying a fixed 3 screen px, so a laptop screen shows the same picture
+// as a 1080p one (fixed 3 px put players at 12 art px at 1440×900, under the PRD's 14–18).
+// The slider still sets chunkiness: pixel size p gives players PLAYER_ART_PX × 3 / p tall.
+const PLAYER_ART_PX = 16;
+const PLAYER_M = 1.98;
+const PLAYER_MAX_ART_PX = 17.9;
 
 class PlayerModel {
   root = new THREE.Group();
@@ -202,6 +216,9 @@ export class CourtRenderer {
   private marks: THREE.InstancedMesh;
   private lineMeshes: { m: THREE.Mesh; alongX: boolean; len: number }[] = [];
   private surface: Surface = "hard";
+  private speckle!: THREE.Texture;
+  private mowCourt!: THREE.Texture;
+  private mowOut!: THREE.Texture;
   private width = 1;
   private height = 1;
   private dpr = 1;
@@ -214,6 +231,8 @@ export class CourtRenderer {
   private reserved = { top: 0, cornerW: 0, cornerH: 0 };
   // Last framing scale (CSS px per metre at zoom 1), for measurement.
   scale = 1;
+  // Device pixels per art pixel, chosen each frame from the framing (see PLAYER_ART_PX).
+  private curArtPx = 3;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
@@ -251,7 +270,21 @@ export class CourtRenderer {
     speckle.magFilter = speckle.minFilter = THREE.NearestFilter;
     speckle.repeat.set((COURT_HALF_W * 2 + 2.74) / 7.5, (COURT_HALF_L * 2) / 7.5);
     speckle.needsUpdate = true;
+    this.speckle = speckle;
     this.courtMat.map = speckle;
+    // Grass gets mowing stripes about 3 m wide across the court. Court and run-off are
+    // separate planes, so each texture is offset to keep the bands on one world grid.
+    const stripes = (len: number) => {
+      const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255, 212, 212, 212, 255]), 1, 2);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.magFilter = t.minFilter = THREE.NearestFilter;
+      t.repeat.set(1, len / (2 * MOW_M));
+      t.offset.set(0, (((-len / (4 * MOW_M)) % 1) + 1) % 1);
+      t.needsUpdate = true;
+      return t;
+    };
+    this.mowCourt = stripes(COURT_HALF_L * 2);
+    this.mowOut = stripes(FENCE_Y * 2);
     const court = new THREE.Mesh(new THREE.PlaneGeometry(COURT_HALF_W * 2 + 2.74, COURT_HALF_L * 2), this.courtMat);
     court.rotation.x = -Math.PI / 2;
     court.position.y = 0.02;
@@ -260,7 +293,7 @@ export class CourtRenderer {
     this.world.add(this.lines());
     this.world.add(this.net());
 
-    this.players = [new PlayerModel(0xf2ede0), new PlayerModel(0xb5523b)];
+    this.players = [new PlayerModel(0xf2ede0), new PlayerModel(0xa8493a)];
     for (const p of this.players) p.body.traverse((o) => ((o as THREE.Mesh).castShadow = true));
     this.world.add(this.players[0].root, this.players[1].root);
 
@@ -352,6 +385,9 @@ export class CourtRenderer {
     this.surface = s;
     this.courtMat.color.setHex(SURFACE_COLORS[s].court);
     this.outMat.color.setHex(SURFACE_COLORS[s].out);
+    this.courtMat.map = s === "grass" ? this.mowCourt : this.speckle;
+    this.outMat.map = s === "grass" ? this.mowOut : null;
+    this.courtMat.needsUpdate = this.outMat.needsUpdate = true;
   }
 
   setConditions(time: TimeOfDay, weather: Weather): void {
@@ -388,7 +424,17 @@ export class CourtRenderer {
 
   // Device pixels per art pixel: always a whole number, so every art pixel is the same size.
   private get artPx(): number {
-    return this.view.mode === "pixel" ? Math.max(1, Math.round(this.view.pixelSize * this.dpr)) : 1;
+    return this.view.mode === "pixel" ? this.curArtPx : 1;
+  }
+
+  // The whole number of device pixels per art pixel that puts players nearest their target height.
+  private chooseArtPx(): number {
+    const tall = this.fit().s * Math.cos(this.frame.elev) * PLAYER_M * this.dpr; // player height, device px
+    const want = (PLAYER_ART_PX * 3) / this.view.pixelSize;
+    const exact = Math.max(1, tall / want);
+    const lo = Math.max(1, Math.floor(exact));
+    const hi = lo + 1;
+    return Math.abs(tall / lo - want) <= Math.abs(tall / hi - want) ? lo : hi;
   }
 
   private updateExtent(): void {
@@ -407,12 +453,17 @@ export class CourtRenderer {
   }
 
   // Camera-space extents of the framing box at a yaw, with the world unturned.
+  private get frame() {
+    return this.view.classic ? VIEWS.classic : VIEWS.court;
+  }
+
   private boxExtents(yaw: number): { w: number; h: number } {
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-ELEV, yaw, 0, "YXZ"));
+    const { elev, hx, hy } = this.frame;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-elev, yaw, 0, "YXZ"));
     const inv = q.clone().invert();
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const cx of [-VIEW_HALF_X, VIEW_HALF_X])
-      for (const cy of [-VIEW_HALF_Y, VIEW_HALF_Y])
+    for (const cx of [-hx, hx])
+      for (const cy of [-hy, hy])
         for (const cz of [0, 2.2]) {
           const v = V(cx, cy, cz).applyQuaternion(inv);
           x0 = Math.min(x0, v.x);
@@ -423,20 +474,8 @@ export class CourtRenderer {
     return { w: x1 - x0, h: y1 - y0 };
   }
 
-  private placeCamera(f: FrameView): void {
-    // Orthographic, 30° down. The camera itself never moves: it sits on the court's centre
-    // line and every framing change (HUD, zoom, replay focus) shifts the frustum instead,
-    // snapped to whole art pixels, so still things never shimmer.
-    const yaw = f.yaw;
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-ELEV, yaw, 0, "YXZ"));
-    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-    this.camera.position.copy(dir.multiplyScalar(60));
-    this.camera.quaternion.copy(q);
-    this.camera.updateMatrixWorld();
-    // Scale: fit the framing box (for this view, not this exact frame, so the scale holds
-    // still through the changeover turn) into the screen the HUD leaves free. The hint box
-    // sits in a corner, so try clearing it from below and from the side and keep whichever
-    // leaves the court bigger.
+  // Fit the framing box into the screen the HUD leaves free: CSS px per metre and the centre.
+  private fit(): { s: number; cx: number; cy: number } {
     const ext = this.boxExtents(this.view.classic ? -Math.PI / 4 : 0);
     const W = this.width;
     const H = this.height;
@@ -447,6 +486,30 @@ export class CourtRenderer {
       const below = fitIn(0, top, W, H - cornerH);
       const beside = fitIn(cornerW, top, W, H);
       best = below.s >= beside.s ? below : beside;
+    }
+    return best;
+  }
+
+  private placeCamera(f: FrameView): void {
+    // Orthographic, looking down at the view's pitch. The camera itself never moves: it sits on the court's centre
+    // line and every framing change (HUD, zoom, replay focus) shifts the frustum instead,
+    // snapped to whole art pixels, so still things never shimmer.
+    const yaw = f.yaw;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-this.frame.elev, yaw, 0, "YXZ"));
+    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+    this.camera.position.copy(dir.multiplyScalar(60));
+    this.camera.quaternion.copy(q);
+    this.camera.updateMatrixWorld();
+    // Scale: fit the framing box (for this view, not this exact frame, so the scale holds
+    // still through the changeover turn) into the screen the HUD leaves free. The hint box
+    // sits in a corner, so try clearing it from below and from the side and keep whichever
+    // leaves the court bigger.
+    const best = this.fit();
+    // When no whole art-pixel size lands players inside the PRD's 18 px cap, draw the
+    // island a little smaller instead (at most a few percent).
+    if (this.view.mode === "pixel") {
+      const tall = (best.s * Math.cos(this.frame.elev) * PLAYER_M * this.dpr) / this.artPx;
+      if (tall > PLAYER_MAX_ART_PX) best.s *= PLAYER_MAX_ART_PX / tall;
     }
     this.scale = best.s;
     const S = Math.max(1e-3, best.s * f.zoom); // CSS px per metre
@@ -510,7 +573,7 @@ export class CourtRenderer {
 
   // Art pixels per metre of height at the current framing (for the player-height gate).
   get artPixelsPerMetre(): number {
-    return (this.scale * Math.cos(ELEV)) / (this.artPx / this.dpr);
+    return (this.scale * Math.cos(this.frame.elev)) / (this.artPx / this.dpr);
   }
 
   render(f: FrameView, now = performance.now()): void {
@@ -518,6 +581,13 @@ export class CourtRenderer {
     const turn = this.view.mode === "pixel" ? Math.round(f.turn / TURN_STEP) * TURN_STEP : f.turn;
     this.world.rotation.y = turn;
     this.world.updateMatrixWorld();
+    if (this.view.mode === "pixel") {
+      const P = this.chooseArtPx();
+      if (P !== this.curArtPx) {
+        this.curArtPx = P;
+        this.updateExtent();
+      }
+    }
     this.placeCamera({ ...f, turn });
     this.sizeLines();
     this.island.update(now);

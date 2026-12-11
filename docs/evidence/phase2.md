@@ -10,17 +10,33 @@ Every pixel is either one of the 32 palette colours (`game/pixel.ts`) or the pag
 
 | Frame | Distinct colours | Palette colours used | Off-palette pixels |
 | --- | --- | --- | --- |
-| Day, hard court | 30 | 29 | 0 |
-| Night, hard court | 29 | 28 | 0 |
+| Day, hard court | 29 | 28 | 0 |
+| Night, hard court | 30 | 29 | 0 |
 | Rain, hard court | 28 | 27 | 0 |
-| Dusk, clay | 26 | 25 | 0 |
-| Night, grass | 23 | 22 | 0 |
+| Dusk, clay | 31 | 30 | 0 |
+| Day, grass | 30 | 29 | 0 |
+| Night, grass | 31 | 30 | 0 |
+
+Re-measured after the muted-palette refit (k-means in OKLab over seven conditions). The dev
+server's corner badge is excluded; it isn't in production.
 
 ## Player height
 
-Both players measure **17.9 art pixels** from shoe to crown at the default framing
-(`VIEW_HALF_X` 20.7 m, `VIEW_HALF_Y` 29.7 m in `game/render.ts`), inside the PRD's 14–18.
-The first framing measured 19.0 and was widened. The close view zooms to at most 1.6×.
+Both players measure **17.5 art pixels** from shoe to crown at 1920×1080 in both views
+(court: 42° pitch, framing box 32×38 m; Classic: 30° pitch, 28×43 m in `VIEWS`,
+`game/render.ts`), inside the PRD's 14–18. The art pixel scales with the framing, so other
+screens keep the same picture:
+
+| Screen (CSS px, DPR) | Court view | Classic |
+| --- | --- | --- |
+| 1920×1080, 1 | 17.5 | 17.5 |
+| 1440×900, 1 | 17.8 | 17.9 |
+| 1440×900, 2 | 15.8 | 15.2 |
+| 1280×720, 1 | 14.2 | 14.9 |
+| 2560×1440, 1 | 14.4 | 15.1 |
+| 1024×700, 1 | 15.9 | 14.2 |
+
+With a fixed 3 px art pixel, 1440×900 had measured 11.9. The close view zooms to at most 1.6×.
 
 ## No shimmer while the camera moves
 

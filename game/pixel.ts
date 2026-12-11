@@ -5,18 +5,19 @@
 import * as THREE from "three";
 import { NO_OUTLINE } from "./island";
 
-// 32 colours, sampled from the island's own materials and the reference's night and day.
+// 32 colours. Six are fixed (ball, line paint, lamp light, skin, near-black, fence black);
+// the other 26 are a k-means fit (OKLab) to unpaletted frames of the island itself on
+// every surface, time and weather, weighted towards the dry day, after the materials were
+// moved to the reference's muted day: olive grass, slate-teal court, brick roof, cream.
 export const PALETTE = [
-  // greens, near-black to sunlit grass
-  "#0f1a14", "#1a2a22", "#22392a", "#2f4f35", "#3b6b3a", "#4f8a43", "#6fae52", "#9fcf6a",
-  // paper, stone and rock
-  "#f4f1e6", "#e9e2cf", "#d6ccb4", "#b9ad97", "#8a857a", "#57504a", "#3a3532",
-  // wood, clay, roof tile, skin, lamp light, ball
-  "#6b4a33", "#8a6040", "#b8643f", "#b03a2e", "#7a3326", "#cf8358", "#f2c46a", "#d9a77e", "#e5ec4c",
-  // court blues, slate, rain
-  "#263a5c", "#2b5078", "#3d6f9e", "#5b8fc8", "#a9bccb", "#34404a",
-  // gravel tans
-  "#a49373", "#c0ab86",
+  // near-blacks and the dark greens of shade and night
+  "#0f1a14", "#17222a", "#232418", "#2b3224", "#2f393c", "#3c432a", "#3e4c46", "#515432", "#535448",
+  // olive grass, sage foliage, slate-teal court
+  "#666239", "#746f4e", "#82834c", "#66703f", "#51665d", "#697d6f", "#949784", "#bbc0c1",
+  // wood, deck, clay, brick roof
+  "#563523", "#72432c", "#8e4f34", "#926641", "#a95d3d", "#ba714a", "#ae8f60",
+  // cream walls, canvas, gravel, paper, skin, lamp light, ball
+  "#b4a98b", "#c5bc9a", "#dcd2b7", "#f7e0ae", "#f4f1e6", "#d9a77e", "#f2c46a", "#e5ec4c",
 ] as const;
 
 export interface PixelOptions {
