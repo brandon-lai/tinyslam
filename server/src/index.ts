@@ -1,0 +1,107 @@
+// Tinyslam match server: a Cloudflare Worker in front of two Durable Object classes,
+// one Room per match and one Matchmaker.
+import { ARCHETYPE_IDS, SURFACES, type Surface } from "../../sim/constants";
+import type { TimeOfDay, Weather } from "../../sim/match";
+import type { FormatId } from "../../sim/rules";
+import type { Env } from "./env";
+import { Matchmaker, randomId } from "./matchmaker";
+import { Room, type RoomInit } from "./room";
+
+export { Matchmaker, Room };
+
+const DEFAULT_ORIGINS = ["https://tinyslam.vercel.app", "http://localhost:5240", "http://127.0.0.1:5240"];
+
+function allowedOrigin(req: Request, env: Env): string | null {
+  const o = req.headers.get("Origin");
+  if (!o) return null;
+  const list = env.ORIGINS ? env.ORIGINS.split(",").map((s) => s.trim()) : DEFAULT_ORIGINS;
+  return list.includes(o) ? o : null;
+}
+
+function cors(res: Response, origin: string | null): Response {
+  if (!origin) return res;
+  const h = new Headers(res.headers);
+  h.set("Access-Control-Allow-Origin", origin);
+  h.set("Access-Control-Allow-Credentials", "true");
+  h.set("Access-Control-Allow-Headers", "content-type, authorization");
+  h.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  h.set("Vary", "Origin");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h, webSocket: (res as unknown as { webSocket?: WebSocket }).webSocket ?? null } as ResponseInit);
+}
+
+function pick<T extends string>(v: unknown, opts: readonly T[], dflt: T): T {
+  return opts.includes(v as T) ? (v as T) : dflt;
+}
+
+const ROOM_ID = /^[a-z0-9]{8,24}$/;
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    const origin = allowedOrigin(req, env);
+    const p = url.pathname;
+    if (req.method === "OPTIONS") return cors(new Response(null, { status: origin ? 204 : 403 }), origin);
+
+    if (p === "/version") return cors(Response.json({ sha: env.VERSION ?? "dev" }), origin);
+    if (p === "/health") {
+      const room = url.searchParams.get("room");
+      if (room && ROOM_ID.test(room)) return cors(await env.ROOM.get(env.ROOM.idFromName(room)).fetch(`https://room/room/${room}/health`), origin);
+      const mm = (await (await env.MM.get(env.MM.idFromName("global")).fetch("https://mm/health")).json()) as object;
+      return cors(Response.json({ ok: true, sha: env.VERSION ?? "dev", matchmaker: mm, rooms: "per-room counters at /health?room=<id>" }), origin);
+    }
+
+    // Browsers send Origin on WebSocket upgrades and cross-site fetches; only the web app
+    // may open rooms or sockets. (Headless bots set Origin explicitly.)
+    const isWs = req.headers.get("Upgrade") === "websocket";
+    if ((isWs || req.method === "POST") && !origin) return Response.json({ error: "origin not allowed" }, { status: 403 });
+
+    if (p === "/api/rooms" && req.method === "POST") {
+      let body: Record<string, unknown> = {};
+      try {
+        body = (await req.json()) as Record<string, unknown>;
+      } catch {}
+      const seed = crypto.getRandomValues(new Uint32Array(1))[0] | 0;
+      const init: RoomInit = {
+        mode: "private",
+        format: pick<FormatId>(body.format, ["ranked", "short", "full"], "short"),
+        surface: pick<Surface>(body.surface, SURFACES, "hard"),
+        time: pick<TimeOfDay>(body.time, ["day", "dusk", "night"], "day"),
+        weather: pick<Weather>(body.weather, ["dry", "rain"], "dry"),
+        seed,
+        createdMs: Date.now(),
+      };
+      const id = randomId(6);
+      const r = await env.ROOM.get(env.ROOM.idFromName(id)).fetch(`https://room/room/${id}/init`, { method: "POST", body: JSON.stringify(init) });
+      if (!r.ok) return cors(Response.json({ error: "couldn't create the room" }, { status: 500 }), origin);
+      return cors(Response.json({ id, ...init, seed: undefined }), origin);
+    }
+
+    const m = p.match(/^\/(?:api\/)?rooms?\/([a-z0-9]+)(\/ws)?$/);
+    if (m && ROOM_ID.test(m[1])) {
+      const stub = env.ROOM.get(env.ROOM.idFromName(m[1]));
+      if (m[2]) {
+        if (!isWs) return new Response("expected websocket", { status: 426 });
+        return stub.fetch(new Request(`https://room/room/${m[1]}/ws${url.search}`, req));
+      }
+      if (req.method !== "GET") return cors(Response.json({ error: "method not allowed" }, { status: 405 }), origin);
+      return cors(await stub.fetch(`https://room/room/${m[1]}`), origin);
+    }
+
+    if (p === "/queue/ws") {
+      if (!isWs) return new Response("expected websocket", { status: 426 });
+      const h = new Headers(req.headers);
+      h.delete("x-ts-account");
+      h.delete("x-ts-rating");
+      const cf = (req as unknown as { cf?: { continent?: string } }).cf;
+      h.set("x-ts-region", cf?.continent ?? "XX");
+      // Ranked sessions are checked here (accounts arrive in Phase 4).
+      return env.MM.get(env.MM.idFromName("global")).fetch(new Request(req.url, { headers: h }));
+    }
+
+    // Clients only ever send inputs over a room socket. There is no route that accepts a
+    // score, a line call or a rating from a client.
+    if (/^\/api\/(matches|ratings|admin|scores?|calls?)/.test(p)) return cors(Response.json({ error: "not allowed" }, { status: 403 }), origin);
+    void ARCHETYPE_IDS;
+    return cors(Response.json({ error: "not found" }, { status: 404 }), origin);
+  },
+} satisfies ExportedHandler<Env>;

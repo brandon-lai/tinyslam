@@ -22,6 +22,8 @@ export interface SeatStats {
   applied: number;
   late: number; // arrived after the rewind window and moved to a later tick
   merged: number;
+  // how old inputs are on arrival, in ticks behind the room clock: <0, 0-2, 3-5, 6-8, 9+
+  age: [number, number, number, number, number];
 }
 
 export interface Flags {
@@ -60,8 +62,8 @@ export class RoomCore {
   awaySince: [number | null, number | null] = [null, null];
   private pausedAt: number | null = null;
   stats: [SeatStats, SeatStats] = [
-    { received: 0, rejected: 0, applied: 0, late: 0, merged: 0 },
-    { received: 0, rejected: 0, applied: 0, late: 0, merged: 0 },
+    { received: 0, rejected: 0, applied: 0, late: 0, merged: 0, age: [0, 0, 0, 0, 0] },
+    { received: 0, rejected: 0, applied: 0, late: 0, merged: 0, age: [0, 0, 0, 0, 0] },
   ];
   flags: [Flags, Flags] = [
     { fastReactions: 0, shots: 0, perfect: 0 },
@@ -118,6 +120,8 @@ export class RoomCore {
       st.rejected++;
       return;
     }
+    const age = this.nowTick(nowMs) - tick;
+    st.age[age < 0 ? 0 : age < 3 ? 1 : age < 6 ? 2 : age < 9 ? 3 : 4]++;
     const q = this.q[seat];
     const floor = Math.max(this.lastQueued[seat] + 1, this.s.tick + 1);
     let t = tick;

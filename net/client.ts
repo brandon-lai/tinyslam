@@ -9,7 +9,7 @@
 // - Hits arrive at once as their own message (position, velocity, spin, seed), so both
 //   clients run the ball's whole flight locally, before the batch that settles it.
 import { TICK_MS } from "../sim/constants";
-import { inputsOf, type InputLog } from "../sim/log";
+import { inputsOf, Recorder, type InputLog } from "../sim/log";
 import { hashState, newMatch, step, type Input, type MatchConfig, type MatchState, type SimEvent } from "../sim/match";
 import { decodeServer, encodeInput, encodePing, type HitMsg, type PlayerInfo, type ServerText } from "./protocol";
 
@@ -39,6 +39,8 @@ export interface NetHooks {
   onSettled?(e: SimEvent, s: MatchState): void;
   onText?(m: ServerText): void;
   onWelcome?(c: NetClient): void;
+  // after every settled tick
+  onTick?(s: MatchState): void;
 }
 
 export class NetClient {
@@ -51,9 +53,10 @@ export class NetClient {
   ended: Extract<ServerText, { t: "end" }> | null = null;
   presence: Extract<ServerText, { t: "presence" }> | null = null;
   hits: HitRecord[] = [];
+  rec: Recorder | null = null; // every settled input: the match's log for the post-match screen
   stats: NetStats = { batches: 0, hashChecks: 0, desyncs: 0, hitChecks: 0, hitMismatches: 0, rttMs: 0, lagMs: 100, inputsSent: 0 };
   // clock: server match ms ≈ local now + offset
-  private offset = 0;
+  offset = 0;
   private haveClock = false;
   private samples: { rtt: number; off: number }[] = [];
   private lastPing = -1e9;
@@ -69,7 +72,7 @@ export class NetClient {
 
   constructor(
     private send: (d: ArrayBuffer | string) => void,
-    private hooks: NetHooks = {},
+    public hooks: NetHooks = {},
   ) {}
 
   get started(): boolean {
@@ -114,10 +117,6 @@ export class NetClient {
         return;
       }
       this.fastHits.set(m.h.tick, m.h);
-      if (!this.hits.some((h) => h.hitTick === m.h.tick)) {
-        const b = m.h.ball;
-        this.addHit({ hitTick: m.h.tick, hitBall: { ...b, side: 0, bounces: 0, netTouch: false, stopped: false }, cond: this.conf.cond, ballVersion: ++this.vers, p: m.h.p, settled: false });
-      }
       return;
     }
     const b = m.b;
@@ -125,12 +124,14 @@ export class NetClient {
     if (b.from !== s.tick + 1) return; // a gap can't happen on an ordered socket
     for (const pair of b.inputs) {
       step(s, pair);
+      this.rec?.push(pair[0], pair[1]);
       this.oppLast = { b: pair[1 - this.seat].b, r: 0 };
       this.own.delete(s.tick);
       for (const e of s.events) {
         if (e.t === "hit" || e.t === "serve") this.settleHit(s);
         this.hooks.onSettled?.(e, s);
       }
+      this.hooks.onTick?.(s);
     }
     this.stats.batches++;
     this.stats.hashChecks++;
@@ -175,12 +176,14 @@ export class NetClient {
     this.players = m.players;
     this.ranked = m.ranked;
     const s = newMatch(m.cfg);
+    this.rec = new Recorder(m.cfg);
     let last: [Input, Input] = [
       { b: 0, r: 0 },
       { b: 0, r: 0 },
     ];
     for (const pair of inputsOf(m.log as InputLog)) {
       step(s, pair);
+      this.rec.push(pair[0], pair[1]);
       last = pair;
     }
     this.conf = s;

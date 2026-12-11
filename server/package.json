@@ -1,0 +1,16 @@
+{
+  "name": "tinyslam-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8790 --ip 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "deploy": "node deploy.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261209.1",
+    "typescript": "5.9.3",
+    "wrangler": "4.173.1"
+  }
+}

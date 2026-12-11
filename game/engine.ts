@@ -77,7 +77,7 @@ export function hudOf(s: MatchState, you: number, extra: { paused: boolean; comm
   };
 }
 
-interface Snap {
+export interface Snap {
   px: [number, number];
   py: [number, number];
   bx: number;
@@ -85,7 +85,7 @@ interface Snap {
   bz: number;
 }
 
-function snap(s: MatchState): Snap {
+export function snap(s: MatchState): Snap {
   return { px: [s.players[0].x, s.players[1].x], py: [s.players[0].y, s.players[1].y], bx: s.ball.x, by: s.ball.y, bz: s.ball.z };
 }
 
@@ -129,16 +129,16 @@ export class OfflineEngine {
   you: number;
   cpu: Cpu;
   rec: Recorder;
-  private input: LocalInput;
-  private hooks: EngineHooks;
-  private origin = 0;
-  private prev: Snap;
-  private cur: Snap;
-  private pausedAt: number | null = null;
-  private raf = 0;
-  private lastHud = 0;
-  private commentary: HudState["commentary"] = [];
-  private cid = 0;
+  protected input: LocalInput;
+  protected hooks: EngineHooks;
+  protected origin = 0;
+  protected prev: Snap;
+  protected cur: Snap;
+  protected pausedAt: number | null = null;
+  protected raf = 0;
+  protected lastHud = 0;
+  protected commentary: HudState["commentary"] = [];
+  protected cid = 0;
   // Animation state keyed by wall time.
   swingStart: [number, number] = [-1e9, -1e9];
   swingFh: [boolean, boolean] = [true, true];
@@ -226,7 +226,7 @@ export class OfflineEngine {
     return n;
   }
 
-  private tick(now: number): void {
+  protected tick(now: number): void {
     const s = this.s;
     const me: Input = this.input.sample(s.tick + 1, TICK_MS);
     const cpu = cpuInput(s, 1 - this.you, this.cpu);
@@ -245,7 +245,7 @@ export class OfflineEngine {
     }
   }
 
-  private say(text: string): void {
+  protected say(text: string): void {
     this.commentary = [{ id: ++this.cid, text }, ...this.commentary].slice(0, 6);
   }
 
@@ -253,7 +253,7 @@ export class OfflineEngine {
     this.popups = [...this.popups.filter((p) => born - p.born < 900), { id: ++this.popId, text, kind, x, y, born }];
   }
 
-  private handle(e: SimEvent, wall: number, now: number): void {
+  protected handle(e: SimEvent, wall: number, now: number): void {
     const s = this.s;
     if (e.t === "swing" && e.p !== this.you) {
       this.swingStart[e.p] = wall;
@@ -293,13 +293,13 @@ export class OfflineEngine {
     this.hooks.onEvent?.(e, s);
   }
 
-  private startTurn(now: number): void {
+  protected startTurn(now: number): void {
     this.turnFrom = this.turn;
     this.turnTarget += Math.PI;
     this.turnStart = now;
   }
 
-  private pushHud(now: number, force: boolean): void {
+  protected pushHud(now: number, force: boolean): void {
     if (!force && now - this.lastHud < 66) return;
     this.lastHud = now;
     this.hooks.onHud?.(hudOf(this.s, this.you, { paused: this.paused, commentary: this.commentary, replay: !!this.replay && now >= this.replay.start }));
@@ -360,7 +360,7 @@ export class OfflineEngine {
     return f;
   }
 
-  private landingSpot(shown: number): { x: number; y: number } | null {
+  protected landingSpot(shown: number): { x: number; y: number } | null {
     const s = this.s;
     const start = s.hitTick - 1;
     const k0 = Math.max(0, Math.floor(shown / TICK_MS) - start);
@@ -372,7 +372,7 @@ export class OfflineEngine {
     return null;
   }
 
-  private updateTurn(now: number): void {
+  protected updateTurn(now: number): void {
     const dur = 1500;
     const t = (now - this.turnStart) / dur;
     if (this.reducedMotion) {
@@ -396,7 +396,7 @@ export class OfflineEngine {
     this.turn = this.turnFrom + (this.turnTarget - this.turnFrom) * e;
   }
 
-  private playerView(i: number, now: number, x: number, y: number): PlayerView {
+  protected playerView(i: number, now: number, x: number, y: number): PlayerView {
     const s = this.s;
     const p = s.players[i];
     const st = (now - this.swingStart[i]) / SWING_MS;
