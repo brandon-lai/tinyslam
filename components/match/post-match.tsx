@@ -19,12 +19,23 @@ export interface MatchResult {
 
 const FORMAT_LABEL: Record<FormatId, string> = { ranked: "Best of three short sets", short: "One short set", full: "One full set" };
 
+function signed(n: number): string {
+  const r = Math.round(n);
+  return r > 0 ? `+${r}` : r < 0 ? `−${-r}` : "±0";
+}
+
 function pct(a: number, b: number): string {
   return b > 0 ? `${Math.round((a / b) * 100)}%` : "–";
 }
 
 // The post-match card: serif and muted greens, after the reference build's menus.
-export function PostMatch({ result, you, onRematch }: { result: MatchResult; you: number; onRematch: () => void }) {
+export interface OnlineEnd {
+  reason: "played" | "forfeit";
+  ratings?: { before: [number, number]; after: [number, number] };
+  again: { href: string; label: string };
+}
+
+export function PostMatch({ result, you, onRematch, online }: { result: MatchResult; you: number; onRematch: () => void; online?: OnlineEnd }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus(), []);
   const won = result.winner === you;
@@ -47,8 +58,21 @@ export function PostMatch({ result, you, onRematch }: { result: MatchResult; you
           {won ? "Game, set and match to you." : `${result.names[result.winner]} takes it.`}
         </h2>
         <p className="mt-1 text-lg text-muted-foreground tabular-nums">
-          {result.sets.map((s) => `${s[you]}–${s[1 - you]}`).join(", ")}
+          {[
+            result.sets.map((s) => `${s[you]}–${s[1 - you]}`).join(", "),
+            online?.reason === "forfeit" ? (won ? "Your opponent didn't come back within 30 seconds." : "You were away for more than 30 seconds, so the match was forfeited.") : "",
+          ]
+            .filter(Boolean)
+            .join(". ")}
         </p>
+        {online?.ratings ? (
+          <p className="mt-3 rounded-[8px] bg-card px-3 py-2 text-[15px] tabular-nums">
+            Rating {Math.round(online.ratings.before[you])} → <strong className="font-semibold">{Math.round(online.ratings.after[you])}</strong> ({signed(online.ratings.after[you] - online.ratings.before[you])}).{" "}
+            <span className="text-muted-foreground">
+              {result.names[1 - you]}: {Math.round(online.ratings.before[1 - you])} → {Math.round(online.ratings.after[1 - you])}.
+            </span>
+          </p>
+        ) : null}
         <table className="mt-5 w-full text-[15px] tabular-nums">
           <caption className="sr-only">Match statistics</caption>
           <thead>
@@ -68,14 +92,20 @@ export function PostMatch({ result, you, onRematch }: { result: MatchResult; you
             ))}
           </tbody>
         </table>
-        <p className="mt-4 text-sm text-muted-foreground">Saved on this device: seed {result.seed >>> 0} and a {Math.max(1, Math.round(result.logBytes / 1024))} KB input log, so this match can be replayed later.</p>
+        <p className="mt-4 text-sm text-muted-foreground">{online ? "Kept by the match server and on this device" : "Saved on this device"}: seed {result.seed >>> 0} and a {Math.max(1, Math.round(result.logBytes / 1024))} KB input log, so this match can be replayed later.</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2 font-sans">
           <Button variant="outline" className="h-11" render={<Link href="/" />}>
             Clubhouse
           </Button>
-          <Button ref={ref} className="h-11" onClick={onRematch}>
-            Play again
-          </Button>
+          {online ? (
+            <Button ref={ref} className="h-11" render={<Link href={online.again.href} />}>
+              {online.again.label}
+            </Button>
+          ) : (
+            <Button ref={ref} className="h-11" onClick={onRematch}>
+              Play again
+            </Button>
+          )}
         </div>
       </section>
     </div>

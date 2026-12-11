@@ -15,7 +15,9 @@ function allowedOrigin(req: Request, env: Env): string | null {
   const o = req.headers.get("Origin");
   if (!o) return null;
   const list = env.ORIGINS ? env.ORIGINS.split(",").map((s) => s.trim()) : DEFAULT_ORIGINS;
-  return list.includes(o) ? o : null;
+  // Preview deploys of this project only: the team slug is Vercel's, nobody else can take it.
+  const preview = /^https:\/\/tinyslam-[a-z0-9-]+-brandon-lais-projects\.vercel\.app$/.test(o);
+  return list.includes(o) || preview ? o : null;
 }
 
 function cors(res: Response, origin: string | null): Response {

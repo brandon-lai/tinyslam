@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sound, spokenCall } from "@/game/audio";
 import { OfflineEngine, type HudState } from "@/game/engine";
+import type { RoomLink } from "@/lib/online";
 import { Keyboard, loadKeys, loadLayoutMap, type Action, type Keymap } from "@/game/input";
 import type { CourtRenderer } from "@/game/render";
 import type { InputLog } from "@/sim/log";
@@ -45,11 +46,29 @@ const EMPTY_HUD: HudState = {
   matchTiebreak: false,
 };
 
+// An online match: the room link (with its NetClient, already welcomed) and what the
+// room screen hears about presence and the end.
+export interface OnlineMatch {
+  link: RoomLink;
+  mode: "private" | "casual" | "ranked";
+  players: { name: string; rating?: number; connected: boolean }[];
+  reconnectBy: number | null; // ms from `heardAt`
+  heardAt: number;
+  connection: "open" | "retrying" | "gone";
+  end: { winner: number; reason: "played" | "forfeit"; ratings?: { before: [number, number]; after: [number, number] } } | null;
+}
+
+function setupOf(o: OnlineMatch): Setup {
+  const c = o.link.net.cfg!;
+  const me = c.players[o.link.net.seat];
+  return { level: 1, archetype: me.archetype, lefty: me.lefty, surface: c.surface, time: c.time, weather: c.weather, format: c.format, name: me.name };
+}
+
 function seedNow(): number {
   return (Date.now() ^ (Math.random() * 0x7fffffff)) | 0;
 }
 
-export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutorial?: boolean }) {
+export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup; tutorial?: boolean; online?: OnlineMatch }) {
   const [stage, setStage] = useState<Stage>("loading");
   const [round, setRound] = useState(0); // bump to rematch
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,13 +96,18 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
   const tStepRef = useRef(0);
   const moveRef = useRef({ x: NaN, y: NaN, dist: 0 });
   const tutServeRef = useRef(false);
+  const countRef = useRef<HTMLDivElement>(null);
+  const [pingMs, setPingMs] = useState(0);
+  const onlineRef = useRef(online);
+  const link = online?.link;
   useLayoutEffect(() => {
     stageRef.current = stage;
     menuRef.current = menuOpen;
     tStepRef.current = tStep;
+    onlineRef.current = online;
   });
 
-  const cfgSetup = useMemo<Setup>(() => (tutorial ? { ...setup, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup), [setup, tutorial]);
+  const cfgSetup = useMemo<Setup>(() => (link ? setupOf({ link } as OnlineMatch) : tutorial ? { ...setup!, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup!), [setup, tutorial, link]);
   const opponent = CLUB[cfgSetup.level - 1];
 
   const openMenu = useCallback((open: boolean) => {
@@ -141,14 +165,13 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
     const sound = (soundRef.current ??= new Sound());
     void loadLayoutMap().then(() => setKeys(loadKeys()));
     setKeys(loadKeys());
-    const cfg = matchConfig(cfgSetup, seedNow(), tutorial ? "tutorial" : "practice");
+    const cfg = link ? structuredClone(link.net.cfg!) : matchConfig(cfgSetup, seedNow(), tutorial ? "tutorial" : "practice");
     if (tutorial) cfg.firstServer = 1;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    void import("@/game/render").then(({ CourtRenderer }) => {
+    void import("@/game/render").then(async ({ CourtRenderer }) => {
       if (disposed || !canvasRef.current) return;
       // Declared before the keyboard it is built from; the callbacks read it later.
-      // eslint-disable-next-line prefer-const
       let engine: OfflineEngine;
       const kb = new Keyboard({
         shownSimMs: (w) => engine.shownSimMs(w),
@@ -175,7 +198,7 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
           rendererRef.current?.setBoard(`${h.games[0]} ${h.points[0]}`, `${h.games[1]} ${h.points[1]}`);
         },
         onEvent: (e: SimEvent, st: MatchState) => {
-          playSound(sound, e, st);
+          playSound(sound, e, st, link ? link.net.seat : 0);
           if (e.t === "point") rendererRef.current?.react(e.reason === "winner" || e.reason === "ace" ? "clap" : "groan");
           if (tutorial) tutorialEvent(e, st);
         },
@@ -189,7 +212,11 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
           }, 1600);
         },
       };
-      engine = new OfflineEngine(cfg, cfgSetup.level, kb, hooks, 0);
+      if (link) {
+        const { OnlineEngine } = await import("@/game/online");
+        if (disposed || !canvasRef.current) return;
+        engine = new OnlineEngine(link.net, kb, hooks);
+      } else engine = new OfflineEngine(cfg, cfgSetup.level, kb, hooks, 0);
       engineRef.current = engine;
       engine.reducedMotion = reduced.matches;
       const renderer = new CourtRenderer(canvasRef.current);
@@ -218,11 +245,22 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       };
       fitRef.current();
       detachKeys = kb.attach(window);
-      hudStore.set({ ...EMPTY_HUD, names: [cfg.players[0].name, cfg.players[1].name], server: cfg.firstServer });
-      // Draw the court once so the ready screen shows the island.
-      engine.start(performance.now());
-      engine.pause();
-      setStage("ready");
+      if (link) {
+        // Online there is no ready screen: the room counts both players in.
+        const c = link.net.cfg!;
+        hudStore.set({ ...EMPTY_HUD, you: link.net.seat, names: [c.players[0].name, c.players[1].name], server: c.firstServer });
+        sound.unlock();
+        sound.apply({ volume: settings.get().volume, umpire: settings.get().umpire, crowd: settings.get().crowd });
+        sound.startBed();
+        sound.setRain(c.weather === "rain");
+        setStage("playing");
+      } else {
+        hudStore.set({ ...EMPTY_HUD, names: [cfg.players[0].name, cfg.players[1].name], server: cfg.firstServer });
+        // Draw the court once so the ready screen shows the island.
+        engine.start(performance.now());
+        engine.pause();
+        setStage("ready");
+      }
       stopLoop = engine.loop((now) => draw(now));
     });
 
@@ -283,6 +321,12 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
           meter.style.setProperty("--band", `${Math.min(40, m.band * 100)}%`);
         } else meter.style.display = "none";
       }
+      const cd = countRef.current;
+      if (cd && link) {
+        const left = -link.net.serverMs(now);
+        const txt = left > 0 ? String(Math.ceil(left / 1000)) : "";
+        if (cd.textContent !== txt) cd.textContent = txt;
+      }
       const pw = powerRef.current;
       if (pw) {
         const armed = me.powerArmed;
@@ -308,7 +352,8 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
     };
 
     const onVis = () => {
-      if (document.hidden && stageRef.current === "playing" && !menuRef.current) openMenu(true);
+      // Online the match can't pause, so hiding the tab changes nothing.
+      if (document.hidden && !link && stageRef.current === "playing" && !menuRef.current) openMenu(true);
     };
     document.addEventListener("visibilitychange", onVis);
 
@@ -323,7 +368,14 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       engineRef.current = null;
       kbRef.current = null;
     };
-  }, [round, cfgSetup, tutorial, hudStore, openMenu, tutorialEvent]);
+  }, [round, cfgSetup, tutorial, hudStore, openMenu, tutorialEvent, link]);
+
+  // Ping, for the rail and the high-ping warning.
+  useEffect(() => {
+    if (!link) return;
+    const id = window.setInterval(() => setPingMs(link.net.stats.rttMs), 1000);
+    return () => window.clearInterval(id);
+  }, [link]);
 
   // Sound settings follow the store.
   useEffect(() => {
@@ -395,31 +447,72 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
         <p className="sr-only" aria-live="polite">
           {hud.winner >= 0 ? "" : hud.call}
         </p>
-        {stage === "ready" || stage === "loading" ? <ReadyCard stage={stage} opponent={opponent.name} level={opponent.level} tutorial={tutorial} onStart={() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }))} /> : null}
+        {link ? <div ref={countRef} className="pixel pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[48px] text-primary empty:hidden" aria-live="assertive" /> : null}
+        {online ? <OnlineBanner online={online} pingMs={pingMs} /> : null}
+        {!link && (stage === "ready" || stage === "loading") ? <ReadyCard stage={stage} opponent={opponent.name} level={opponent.level} tutorial={tutorial} onStart={() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }))} /> : null}
         {tutorial && stage === "playing" ? <TutorialCoach step={tStep} keys={keys} onFinish={() => updateSettings({ tutorialDone: true })} /> : null}
-        {stage === "over" && result ? <PostMatch result={result} you={0} onRematch={rematch} /> : null}
+        {stage === "over" && result ? (
+          <PostMatch
+            result={online?.end ? { ...result, winner: online.end.winner } : result}
+            you={hud.you}
+            onRematch={rematch}
+            online={online ? { reason: online.end?.reason ?? "played", ratings: online.end?.ratings, again: { href: `/online/${online.mode}`, label: online.mode === "private" ? "Make another link" : "Queue again" } } : undefined}
+          />
+        ) : null}
       </div>
       <div className="hidden min-h-0 min-[1100px]:block">
-        <Rail hud={hud} opponentLevel={opponent.level} surface={cfgSetup.surface} time={cfgSetup.time} weather={cfgSetup.weather} rainCounts settings={s} onRotate={(d) => (yawRef.current.steps += d * 2)} />
+        <Rail
+          hud={hud}
+          opponentLevel={opponent.level}
+          surface={cfgSetup.surface}
+          time={cfgSetup.time}
+          weather={cfgSetup.weather}
+          rainCounts={online?.mode !== "ranked"}
+          settings={s}
+          onRotate={(d) => (yawRef.current.steps += d * 2)}
+          match={online ? { players: online.players, you: hud.you, pingMs, mode: online.mode } : undefined}
+        />
       </div>
       <Dialog open={menuOpen} onOpenChange={(o) => openMenu(o)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-xl">Paused</DialogTitle>
-            <DialogDescription>Practice against the CPU pauses while this is open.</DialogDescription>
+            <DialogTitle className="text-xl">{link ? "Settings" : "Paused"}</DialogTitle>
+            <DialogDescription>{link ? "The match keeps going while this is open: online play never pauses." : "Practice against the CPU pauses while this is open."}</DialogDescription>
           </DialogHeader>
           <SettingsPanel onKeys={(k) => (kbRef.current?.setKeys(k), setKeys(k))} />
           <div className="flex flex-wrap justify-end gap-2 pt-2">
             <Button variant="outline" className="h-11" render={<Link href="/" />}>
-              Leave match
+              {link ? "Leave (forfeit after 30 s)" : "Leave match"}
             </Button>
             <Button className="h-11" onClick={() => openMenu(false)} autoFocus>
-              Resume
+              {link ? "Back to the match" : "Resume"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
     </main>
+  );
+}
+
+function OnlineBanner({ online, pingMs }: { online: OnlineMatch; pingMs: number }) {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(performance.now()), 500);
+    return () => window.clearInterval(id);
+  }, []);
+  let text = "";
+  if (online.end) text = "";
+  else if (online.connection === "gone") text = "Lost the connection to the match.";
+  else if (online.connection === "retrying") text = "Reconnecting… you have 30 seconds before the match is forfeited.";
+  else if (online.reconnectBy !== null) {
+    const left = Math.max(0, Math.ceil((online.reconnectBy - (now - online.heardAt)) / 1000));
+    text = `Your opponent dropped out. They have ${left} s to come back before they forfeit.`;
+  } else if (pingMs > 150) text = `High ping: ${Math.round(pingMs)} ms. Lag above 150 ms counts against you.`;
+  if (!text) return null;
+  return (
+    <p role="status" className="pointer-events-none absolute top-24 left-1/2 max-w-[90%] -translate-x-1/2 rounded-[6px] bg-led px-3 py-2 text-center text-[15px] text-led-on">
+      {text}
+    </p>
   );
 }
 
@@ -478,7 +571,7 @@ function resultOf(s: MatchState, log: InputLog): MatchResult {
   };
 }
 
-function playSound(sound: Sound, e: SimEvent, s: MatchState): void {
+function playSound(sound: Sound, e: SimEvent, s: MatchState, you: number): void {
   const name = (p: number) => s.cfg.players[p].name;
   switch (e.t) {
     case "hit":
@@ -488,7 +581,7 @@ function playSound(sound: Sound, e: SimEvent, s: MatchState): void {
       sound.hit(e.kmh / 3.6 / 1.4, e.grade);
       break;
     case "swing":
-      if (e.p !== 0) sound.swish();
+      if (e.p !== you) sound.swish();
       break;
     case "bounce":
       sound.bounce(s.cfg.surface, 1);
