@@ -2,7 +2,8 @@
 // one tick behind with interpolation. Offline it steps the sim itself against a CPU; the
 // online client (game/net.ts) feeds it confirmed state instead.
 import { IN, TICK_MS, TARGET_FLASH_MS, type Surface } from "@/sim/constants";
-import { cpuInput, newCpu, type Cpu } from "@/sim/cpu";
+import { cpuInput, newCpu, type Cpu, type CpuProfile } from "@/sim/cpu";
+import { newDrillState, type DrillConfig, type DrillShot } from "@/sim/drill";
 import { Recorder, type InputLog } from "@/sim/log";
 import { chargeFraction, contactFor, hashState, newMatch, pathAt, step, tossApexMs, type Input, type MatchConfig, type MatchState, type SimEvent } from "@/sim/match";
 import { pointCall } from "@/sim/rules";
@@ -27,6 +28,20 @@ export interface HudState {
   replay: boolean;
   tiebreak: boolean;
   matchTiebreak: boolean;
+  drill: DrillHud | null;
+}
+
+// Rally practice HUD: the count replaces the score.
+export interface DrillHud {
+  cfg: DrillConfig;
+  count: number;
+  best: number; // this session (the screen adds the saved best per setup)
+  last: number;
+  rallies: number;
+  avg: number;
+  ended: string;
+  grades: { perfect: number; good: number; early: number; late: number; miss: number };
+  shots: Partial<Record<DrillShot, number>>;
 }
 
 export interface Popup {
@@ -74,6 +89,19 @@ export function hudOf(s: MatchState, you: number, extra: { paused: boolean; comm
     replay: extra.replay,
     tiebreak: sc.tiebreak,
     matchTiebreak: sc.matchTiebreak,
+    drill: s.drill
+      ? {
+          cfg: s.cfg.drill!,
+          count: s.drill.count,
+          best: s.drill.best,
+          last: s.drill.last,
+          rallies: s.drill.rallies,
+          avg: s.drill.rallies ? s.drill.sum / s.drill.rallies : 0,
+          ended: s.drill.ended,
+          grades: { ...s.drill.grades },
+          shots: { ...s.drill.shots },
+        }
+      : null,
   };
 }
 
@@ -119,6 +147,12 @@ export function commentaryFor(e: SimEvent, s: MatchState): string | null {
       return `Game, set and match: ${n(e.w)}`;
     case "clockWarning":
       return `Serve clock warning, ${n(e.p)}`;
+    case "rallyEnd": {
+      if (e.count === 0) return null;
+      const serve = s.cfg.drill?.focus === "serve";
+      const why = e.reason === "net" ? "the net" : e.reason.startsWith("out") ? (serve ? "a serve out" : "a ball out") : e.reason === "winner" ? (e.by === 0 ? "a ball the partner couldn't reach" : "a ball you didn't reach") : e.reason;
+      return e.best && e.count >= 5 ? `New best: ${e.count}, ended by ${why}` : `${e.count} in a row, ended by ${why}`;
+    }
     default:
       return null;
   }
@@ -160,7 +194,7 @@ export class OfflineEngine {
   private replay: { at: number; start: number; focus: { x: number; y: number }; frames: { t: number; f: FrameView }[] | null } | null = null;
   over = false;
 
-  constructor(cfg: MatchConfig, cpuLevel: number, input: LocalInput, hooks: EngineHooks, you = 0) {
+  constructor(cfg: MatchConfig, cpuLevel: number | CpuProfile, input: LocalInput, hooks: EngineHooks, you = 0) {
     this.s = newMatch(cfg);
     this.you = you;
     this.cpu = newCpu(cpuLevel, (cfg.seed ^ 0x5bd1e995) | 0);
@@ -424,6 +458,7 @@ export class OfflineEngine {
       shirt: i === this.you ? 0x2f4f35 : 0xb5523b,
       moving: Math.min(1, speed / 4),
       runPhase: this.runPhase[i],
+      machine: i !== this.you && s.cfg.drill?.feeder === "machine",
     };
   }
 
@@ -434,6 +469,18 @@ export class OfflineEngine {
     const t = (this.shownSimMs(now) - s.tossTick * TICK_MS) / tossApexMs();
     const band = (55 * (s.serveNum === 2 && s.serveKind === "kick" ? 1.5 : 1)) / tossApexMs();
     return { t, band };
+  }
+
+  // Rally practice: the reset key. It zeroes the count and the session's split and tally;
+  // the ball in play carries on. Only the offline drill, which keeps no replay log.
+  resetDrill(): void {
+    const d = this.s.drill;
+    if (!d) return;
+    const fresh = newDrillState();
+    Object.assign(d, { count: 0, best: 0, last: 0, rallies: 0, sum: 0, ended: "", grades: fresh.grades, shots: fresh.shots });
+    this.commentary = [];
+    this.say("Count reset");
+    this.pushHud(performance.now(), true);
   }
 
   hash(): string {

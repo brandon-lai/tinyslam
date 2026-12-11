@@ -52,6 +52,8 @@ export function Rail({
   settings,
   onRotate,
   match,
+  top,
+  quiet = "Quiet on court. First serve coming.",
 }: {
   hud: HudState
   opponentLevel: number
@@ -62,13 +64,17 @@ export function Rail({
   settings: Settings
   onRotate: (d: number) => void
   match?: RailMatch
+  top?: React.ReactNode // replaces the ladder (rally practice)
+  quiet?: string
 }) {
   return (
     <aside
       className="flex h-full flex-col overflow-hidden rounded-[10px] bg-rail/90 text-[15px] shadow-[0_0_0_1px_var(--rule)]"
       aria-label="Match details"
     >
-      {match ? (
+      {top ? (
+        top
+      ) : match ? (
         <Section title={`${match.mode.toUpperCase()} MATCH`}>
           <ol className="space-y-0.5">
             {match.players.map((p, i) => (
@@ -159,7 +165,7 @@ export function Rail({
         >
           {hud.commentary.length === 0 ? (
             <li className="text-muted-foreground not-italic">
-              Quiet on court. First serve coming.
+              {quiet}
             </li>
           ) : null}
           {hud.commentary.map((c, i) => (

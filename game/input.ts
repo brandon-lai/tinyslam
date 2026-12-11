@@ -3,7 +3,7 @@
 // camera, A moves left on screen. Every action is rebindable.
 import { IN } from "@/sim/constants";
 
-export type Action = "up" | "down" | "left" | "right" | "topspin" | "slice" | "lob" | "drop" | "power" | "menu" | "turnLeft" | "turnRight" | "zoomIn" | "zoomOut";
+export type Action = "up" | "down" | "left" | "right" | "topspin" | "slice" | "lob" | "drop" | "power" | "menu" | "turnLeft" | "turnRight" | "zoomIn" | "zoomOut" | "reset";
 
 export const ACTIONS: { id: Action; label: string; hint: string }[] = [
   { id: "up", label: "Move up", hint: "Toward the net. Held at release: deeper" },
@@ -20,6 +20,7 @@ export const ACTIONS: { id: Action; label: string; hint: string }[] = [
   { id: "turnRight", label: "Turn view right", hint: "Classic view only" },
   { id: "zoomIn", label: "Zoom in", hint: "" },
   { id: "zoomOut", label: "Zoom out", hint: "" },
+  { id: "reset", label: "Reset rally count", hint: "Rally practice only" },
 ];
 
 export type Keymap = Record<Action, string[]>;
@@ -39,6 +40,7 @@ export const DEFAULT_KEYS: Keymap = {
   turnRight: ["KeyE"],
   zoomIn: ["Equal", "NumpadAdd"],
   zoomOut: ["Minus", "NumpadSubtract"],
+  reset: ["KeyR"],
 };
 
 // PRD "Alternatives": arrows to move, Z X C V for the shots, right Shift for power.
@@ -184,6 +186,8 @@ export class Keyboard {
   private keyDown(e: KeyboardEvent): void {
     const a = this.byCode.get(e.code);
     if (!a || this.typing(e)) return;
+    // Browser shortcuts (Cmd/Ctrl+R, +W, +L) stay the browser's.
+    if (e.metaKey || e.ctrlKey) return;
     if (!this.enabled && a !== "menu") return;
     // Keep game keys from scrolling the page or toggling browser features.
     if (a !== "menu") e.preventDefault();

@@ -26,6 +26,7 @@ export interface PlayerView {
   shirt: number;
   moving: number; // 0..1 run cycle weight
   runPhase: number;
+  machine?: boolean; // rally practice: draw a ball machine instead of a player
 }
 
 export interface FrameView {
@@ -92,6 +93,7 @@ class PlayerModel {
   ring: THREE.Mesh;
   meter: THREE.Mesh;
   meterBg: THREE.Mesh;
+  machine = new THREE.Group();
 
   constructor(shirt: number) {
     const skin = 0xd9a77e;
@@ -149,12 +151,34 @@ class PlayerModel {
     this.meterBg.layers.set(NO_OUTLINE);
     this.meter.layers.set(NO_OUTLINE);
     this.root.add(this.meterBg, this.meter);
+    // Ball machine for rally practice: a squat green box on legs, a hopper of balls on top,
+    // and the launch chute facing the net.
+    const base = box(0.7, 0.5, 0.6, 0x2f4f35);
+    base.position.y = 0.45;
+    const chute = box(0.16, 0.16, 0.36, 0x1b241e);
+    chute.position.set(0, 0.62, -0.42);
+    const hopper = box(0.82, 0.3, 0.72, 0xc9c6b6);
+    hopper.position.y = 0.86;
+    const fill = box(0.7, 0.06, 0.6, 0xd8e05a);
+    fill.position.y = 1.02;
+    for (const [lx, lz] of [[-0.28, -0.22], [0.28, -0.22], [-0.28, 0.22], [0.28, 0.22]]) {
+      const leg = box(0.06, 0.22, 0.06, 0x1b241e);
+      leg.position.set(lx, 0.11, lz);
+      this.machine.add(leg);
+    }
+    base.castShadow = hopper.castShadow = true;
+    this.machine.add(base, chute, hopper, fill);
+    this.machine.visible = false;
+    this.root.add(this.machine);
   }
 
   update(p: PlayerView, camQuat: THREE.Quaternion, worldTurn: number): void {
     this.root.position.copy(V(p.x, p.y, 0));
     // face the net: near player (side −1) looks toward +y (three −z)
     this.body.rotation.y = p.side < 0 ? 0 : Math.PI;
+    this.machine.rotation.y = this.body.rotation.y;
+    this.machine.visible = !!p.machine;
+    this.body.visible = !p.machine;
     this.shirtMat.color.setHex(p.shirt);
     const hand = p.hand;
     this.racketPivot.position.x = 0.3 * hand;

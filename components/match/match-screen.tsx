@@ -5,18 +5,21 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Sound, spokenCall } from "@/game/audio";
 import { OfflineEngine, type HudState } from "@/game/engine";
 import type { RoomLink } from "@/lib/online";
-import { Keyboard, loadKeys, loadLayoutMap, type Action, type Keymap } from "@/game/input";
+import { Keyboard, keyLabel, loadKeys, loadLayoutMap, type Action, type Keymap } from "@/game/input";
 import type { CourtRenderer } from "@/game/render";
 import type { InputLog } from "@/sim/log";
 import { contactFor, type MatchState, type SimEvent } from "@/sim/match";
 import { pointCall } from "@/sim/rules";
-import { CLUB, matchConfig, type Setup } from "@/lib/club";
+import { CLUB, drillMatchConfig, matchConfig, PARTNER_NAME, type Practice, type Setup } from "@/lib/club";
+import { bestKey, loadBest, saveBest } from "@/lib/rally-best";
+import { PARTNER } from "@/sim/cpu";
 import { saveMatch } from "@/lib/history";
 import { initSettings, settings, updateSettings, useSettings } from "@/lib/settings";
 import { createStore, useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SettingsPanel } from "@/components/settings-panel";
+import { DrillBoard, DrillRailTop } from "./drill-hud";
 import { Keycaps } from "./keycaps";
 import { PostMatch, type MatchResult } from "./post-match";
 import { Rail } from "./rail";
@@ -44,6 +47,7 @@ const EMPTY_HUD: HudState = {
   replay: false,
   tiebreak: false,
   matchTiebreak: false,
+  drill: null,
 };
 
 // An online match: the room link (with its NetClient, already welcomed) and what the
@@ -68,7 +72,7 @@ function seedNow(): number {
   return (Date.now() ^ (Math.random() * 0x7fffffff)) | 0;
 }
 
-export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup; tutorial?: boolean; online?: OnlineMatch }) {
+export function MatchScreen({ setup, tutorial = false, online, practice }: { setup?: Setup; tutorial?: boolean; online?: OnlineMatch; practice?: Practice }) {
   const [stage, setStage] = useState<Stage>("loading");
   const [round, setRound] = useState(0); // bump to rematch
   const [menuOpen, setMenuOpen] = useState(false);
@@ -98,6 +102,8 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
   const tutServeRef = useRef(false);
   const countRef = useRef<HTMLDivElement>(null);
   const [pingMs, setPingMs] = useState(0);
+  const bestId = useMemo(() => (practice ? bestKey(practice) : ""), [practice]);
+  const [savedBest, setSavedBest] = useState(0);
   const onlineRef = useRef(online);
   const link = online?.link;
   useLayoutEffect(() => {
@@ -107,7 +113,7 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
     onlineRef.current = online;
   });
 
-  const cfgSetup = useMemo<Setup>(() => (link ? setupOf({ link } as OnlineMatch) : tutorial ? { ...setup!, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup!), [setup, tutorial, link]);
+  const cfgSetup = useMemo<Setup>(() => (link ? setupOf({ link } as OnlineMatch) : practice ? practice.setup : tutorial ? { ...setup!, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup!), [setup, tutorial, link, practice]);
   const opponent = CLUB[cfgSetup.level - 1];
 
   const openMenu = useCallback((open: boolean) => {
@@ -165,7 +171,9 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
     const sound = (soundRef.current ??= new Sound());
     void loadLayoutMap().then(() => setKeys(loadKeys()));
     setKeys(loadKeys());
-    const cfg = link ? structuredClone(link.net.cfg!) : matchConfig(cfgSetup, seedNow(), tutorial ? "tutorial" : "practice");
+    const cfg = link ? structuredClone(link.net.cfg!) : practice ? drillMatchConfig(practice, seedNow()) : matchConfig(cfgSetup, seedNow(), tutorial ? "tutorial" : "practice");
+    // The saved best per setup lives in localStorage, readable only after mount.
+    if (practice) setSavedBest(loadBest(bestId));
     if (tutorial) cfg.firstServer = 1;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -185,6 +193,7 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
           if (a === "zoomIn") updateSettings({ zoom: Math.min(1.6, +(settings.get().zoom + 0.1).toFixed(2)) });
           if (a === "zoomOut") updateSettings({ zoom: Math.max(0.8, +(settings.get().zoom - 0.1).toFixed(2)) });
           if ((a === "turnLeft" || a === "turnRight") && settings.get().view === "classic") rotate(a === "turnLeft" ? -1 : 1);
+          if (a === "reset" && practice && stageRef.current === "playing") engine.resetDrill();
         },
         onSwingKeyUp: (w) => {
           engine?.localSwing(w);
@@ -195,12 +204,18 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
       const hooks = {
         onHud: (h: HudState) => {
           hudStore.set(h);
-          rendererRef.current?.setBoard(`${h.games[0]} ${h.points[0]}`, `${h.games[1]} ${h.points[1]}`);
+          if (h.drill) rendererRef.current?.setBoard(`RALLY ${h.drill.count}`, `BEST ${h.drill.best}`);
+          else rendererRef.current?.setBoard(`${h.games[0]} ${h.points[0]}`, `${h.games[1]} ${h.points[1]}`);
         },
         onEvent: (e: SimEvent, st: MatchState) => {
           playSound(sound, e, st, link ? link.net.seat : 0);
           if (e.t === "point") rendererRef.current?.react(e.reason === "winner" || e.reason === "ace" ? "clap" : "groan");
           if (tutorial) tutorialEvent(e, st);
+          if (e.t === "rallyEnd" && practice) {
+            saveBest(bestId, e.count);
+            setSavedBest((b) => Math.max(b, e.count));
+            if (e.best && e.count >= 10) rendererRef.current?.react("clap");
+          }
         },
         onOver: (st: MatchState, log: InputLog) => {
           const r = resultOf(st, log);
@@ -216,7 +231,7 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
         const { OnlineEngine } = await import("@/game/online");
         if (disposed || !canvasRef.current) return;
         engine = new OnlineEngine(link.net, kb, hooks);
-      } else engine = new OfflineEngine(cfg, cfgSetup.level, kb, hooks, 0);
+      } else engine = new OfflineEngine(cfg, practice ? PARTNER : cfgSetup.level, kb, hooks, 0);
       engineRef.current = engine;
       engine.reducedMotion = reduced.matches;
       const renderer = new CourtRenderer(canvasRef.current);
@@ -368,7 +383,7 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
       engineRef.current = null;
       kbRef.current = null;
     };
-  }, [round, cfgSetup, tutorial, hudStore, openMenu, tutorialEvent, link]);
+  }, [round, cfgSetup, tutorial, hudStore, openMenu, tutorialEvent, link, practice, bestId]);
 
   // Ping, for the rail and the high-ping warning.
   useEffect(() => {
@@ -434,22 +449,20 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
-          <div ref={scoreRef}>
-            <Scoreboard hud={hud} />
-          </div>
+          <div ref={scoreRef}>{practice ? <DrillBoard d={hud.drill} best={Math.max(savedBest, hud.drill?.best ?? 0)} serveKmh={hud.serveKmh} /> : <Scoreboard hud={hud} />}</div>
         </div>
         {hud.replay ? <div className="pixel pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 rounded-[4px] bg-led px-3 py-2 text-[16px] text-led-on">CLOSE CALL · REPLAY</div> : null}
         {s.hints && keys ? (
           <div ref={hintsRef} className="absolute bottom-0 left-0">
-            <Keycaps keys={keys} powerArmed={hud.powerArmed} serving={serving} />
+            <Keycaps keys={keys} powerArmed={hud.powerArmed} serving={serving} drill={!!practice} />
           </div>
         ) : null}
         <p className="sr-only" aria-live="polite">
-          {hud.winner >= 0 ? "" : hud.call}
+          {practice ? "" : hud.winner >= 0 ? "" : hud.call}
         </p>
         {link ? <div ref={countRef} className="pixel pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[48px] text-primary empty:hidden" aria-live="assertive" /> : null}
         {online ? <OnlineBanner online={online} pingMs={pingMs} /> : null}
-        {!link && (stage === "ready" || stage === "loading") ? <ReadyCard stage={stage} opponent={opponent.name} level={opponent.level} tutorial={tutorial} onStart={() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }))} /> : null}
+        {!link && (stage === "ready" || stage === "loading") ? <ReadyCard stage={stage} opponent={opponent.name} level={opponent.level} tutorial={tutorial} practice={practice} resetKey={keys?.reset[0]} onStart={() => window.dispatchEvent(new KeyboardEvent("keydown", { code: "Enter" }))} /> : null}
         {tutorial && stage === "playing" ? <TutorialCoach step={tStep} keys={keys} onFinish={() => updateSettings({ tutorialDone: true })} /> : null}
         {stage === "over" && result ? (
           <PostMatch
@@ -471,18 +484,25 @@ export function MatchScreen({ setup, tutorial = false, online }: { setup?: Setup
           settings={s}
           onRotate={(d) => (yawRef.current.steps += d * 2)}
           match={online ? { players: online.players, you: hud.you, pingMs, mode: online.mode } : undefined}
+          top={practice ? <DrillRailTop d={hud.drill} partner={PARTNER_NAME} /> : undefined}
+          quiet={practice ? (practice.drill.focus === "serve" ? "Serve when you're ready." : "First ball coming.") : undefined}
         />
       </div>
       <Dialog open={menuOpen} onOpenChange={(o) => openMenu(o)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-xl">{link ? "Settings" : "Paused"}</DialogTitle>
-            <DialogDescription>{link ? "The match keeps going while this is open: online play never pauses." : "Practice against the CPU pauses while this is open."}</DialogDescription>
+            <DialogDescription>{link ? "The match keeps going while this is open: online play never pauses." : practice ? "Rally practice pauses while this is open." : "Practice against the CPU pauses while this is open."}</DialogDescription>
           </DialogHeader>
           <SettingsPanel onKeys={(k) => (kbRef.current?.setKeys(k), setKeys(k))} />
           <div className="flex flex-wrap justify-end gap-2 pt-2">
+            {practice ? (
+              <Button variant="outline" className="h-11" render={<Link href="/practice" />}>
+                Change the drill
+              </Button>
+            ) : null}
             <Button variant="outline" className="h-11" render={<Link href="/" />}>
-              {link ? "Leave (forfeit after 30 s)" : "Leave match"}
+              {link ? "Leave (forfeit after 30 s)" : practice ? "Leave practice" : "Leave match"}
             </Button>
             <Button className="h-11" onClick={() => openMenu(false)} autoFocus>
               {link ? "Back to the match" : "Resume"}
@@ -516,13 +536,18 @@ function OnlineBanner({ online, pingMs }: { online: OnlineMatch; pingMs: number 
   );
 }
 
-function ReadyCard({ stage, opponent, level, tutorial, onStart }: { stage: Stage; opponent: string; level: number; tutorial: boolean; onStart: () => void }) {
+function ReadyCard({ stage, opponent, level, tutorial, practice, resetKey, onStart }: { stage: Stage; opponent: string; level: number; tutorial: boolean; practice?: Practice; resetKey?: string; onStart: () => void }) {
+  const d = practice?.drill;
+  const kicker = tutorial ? "LEARN TO PLAY" : d ? "RALLY PRACTICE" : `PRACTICE · LEVEL ${level}`;
+  const title = tutorial ? "Two minutes to your first rally" : d ? (d.focus === "serve" ? "Serve practice" : d.feeder === "machine" ? "The ball machine" : `Rally with ${PARTNER_NAME}`) : `You against ${opponent}`;
+  const reset = resetKey ? `, ${keyLabel(resetKey)} resets the count` : "";
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       <div className="w-[22rem] rounded-[12px] bg-card/95 p-5 text-center shadow-[0_0_0_1px_var(--rule),0_12px_32px_-16px_var(--scrim)]">
-        <p className="pixel text-[8px] text-ink-2">{tutorial ? "LEARN TO PLAY" : `PRACTICE · LEVEL ${level}`}</p>
-        <h2 className="mt-2 text-2xl">{tutorial ? "Two minutes to your first rally" : `You against ${opponent}`}</h2>
-        <p className="mt-2 text-[15px] text-muted-foreground">{stage === "loading" ? "Setting up the court…" : "Press any key to start. Esc pauses."}</p>
+        <p className="pixel text-[8px] text-ink-2">{kicker}</p>
+        <h2 className="mt-2 text-2xl">{title}</h2>
+        {d ? <p className="mt-2 text-[15px]">No score. Keep the ball going; a miss brings a new ball after a second.</p> : null}
+        <p className="mt-2 text-[15px] text-muted-foreground">{stage === "loading" ? "Setting up the court…" : `Press any key to start. Esc pauses${d ? reset : ""}.`}</p>
         <Button className="mt-4 h-11 w-full" onClick={onStart} disabled={stage === "loading"}>
           Start
         </Button>
@@ -582,6 +607,13 @@ function playSound(sound: Sound, e: SimEvent, s: MatchState, you: number): void 
       break;
     case "dash":
       sound.dash(s.cfg.surface);
+      break;
+    case "feed":
+      if (s.cfg.drill?.feeder === "machine") sound.thunk();
+      else sound.hit(e.kmh / 3.6, "good");
+      break;
+    case "rallyEnd":
+      if (e.best && e.count >= 10) sound.applause(Math.min(1, 0.3 + e.count / 60));
       break;
     case "swing":
       if (e.p !== you) sound.swish();

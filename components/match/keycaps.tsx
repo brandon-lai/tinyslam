@@ -19,7 +19,7 @@ function Swap({ on, a, b }: { on: boolean; a: string; b: string }) {
 }
 
 // Control hints as keycaps, bottom left (PRD interface).
-export function Keycaps({ keys, powerArmed, serving }: { keys: Keymap; powerArmed: boolean; serving: boolean }) {
+export function Keycaps({ keys, powerArmed, serving, drill = false }: { keys: Keymap; powerArmed: boolean; serving: boolean; drill?: boolean }) {
   return (
     <div className="pixel pointer-events-none grid grid-cols-[auto_auto] items-center gap-x-3 gap-y-1.5 rounded-[10px] bg-background p-2 text-[8px] leading-none text-ink-2">
       <span className="flex gap-1">
@@ -40,10 +40,18 @@ export function Keycaps({ keys, powerArmed, serving }: { keys: Keymap; powerArme
         <Cap code={keys.power[0]} wide lit={powerArmed} />
       </span>
       <Swap on={powerArmed} a="POWER ARMED" b="TAP FOR POWER" />
+      {drill && keys.reset[0] ? (
+        <>
+          <span className="flex gap-1">
+            <Cap code={keys.reset[0]} />
+          </span>
+          <span>RESET COUNT</span>
+        </>
+      ) : null}
       <span className="flex gap-1">
         <Cap code={keys.menu[0]} />
       </span>
-      <span>SETTINGS</span>
+      <span>{drill ? "PAUSE · SETTINGS" : "SETTINGS"}</span>
     </div>
   );
 }

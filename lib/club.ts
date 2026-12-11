@@ -3,6 +3,7 @@
 import type { ArchetypeId, Surface } from "@/sim/constants";
 import type { FormatId } from "@/sim/rules";
 import type { MatchConfig, Mode, TimeOfDay, Weather } from "@/sim/match";
+import { drillFromParams, drillToQuery, type DrillConfig } from "@/sim/drill";
 
 export interface Member {
   level: number;
@@ -73,5 +74,42 @@ export function matchConfig(s: Setup, seed: number, mode: Mode = "practice"): Ma
       { name: m.name, archetype: m.archetype, lefty: m.lefty },
     ],
     firstServer: seed & 1,
+  };
+}
+
+// Rally practice: your setup (style, hand, court, time, weather) plus the drill.
+export interface Practice {
+  setup: Setup;
+  drill: DrillConfig;
+}
+
+export function practiceFromParams(p: URLSearchParams): Practice {
+  return { setup: setupFromParams(p), drill: drillFromParams(p) };
+}
+
+export function practiceToQuery(s: Setup, d: DrillConfig): string {
+  const q = new URLSearchParams({ arch: s.archetype, surface: s.surface, time: s.time, weather: s.weather });
+  if (s.lefty) q.set("lefty", "1");
+  for (const [k, v] of drillToQuery(d)) q.set(k, v);
+  return q.toString();
+}
+
+// The partner plays as an invented club coach; the machine has no name worth printing.
+export const PARTNER_NAME = "Coach Moss";
+
+export function drillMatchConfig(p: Practice, seed: number): MatchConfig {
+  return {
+    seed,
+    format: "full",
+    surface: p.setup.surface,
+    time: p.setup.time,
+    weather: p.setup.weather,
+    mode: "drill",
+    drill: p.drill,
+    players: [
+      { name: p.setup.name, archetype: p.setup.archetype, lefty: p.setup.lefty },
+      { name: p.drill.feeder === "machine" ? "Ball machine" : PARTNER_NAME, archetype: "baseliner", lefty: false },
+    ],
+    firstServer: 0,
   };
 }

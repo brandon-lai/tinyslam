@@ -98,6 +98,14 @@ export class Sound {
     this.tone(t, 0.07, 420 + 260 * clean, 180, 0.35 * clean);
   }
 
+  // The ball machine's launch: a pneumatic thump, lower and duller than a racket.
+  thunk(): void {
+    if (!this.ok()) return;
+    const t = this.ctx!.currentTime;
+    this.noiseBurst(t, 0.09, 600, 1, 0.4, "lowpass");
+    this.tone(t, 0.09, 170, 70, 0.3);
+  }
+
   swish(): void {
     if (!this.ok()) return;
     this.noiseBurst(this.ctx!.currentTime, 0.16, 900, 0.8, 0.12, "bandpass");

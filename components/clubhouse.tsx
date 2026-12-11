@@ -132,9 +132,14 @@ export function Clubhouse({ online }: { online: boolean }) {
         <Choice label="Time" value={setup.time} options={[["day", "Day"], ["dusk", "Dusk"], ["night", "Night"]]} onChange={(v) => set({ time: v })} />
         <Choice label="Weather" value={setup.weather} options={[["dry", "Dry"], ["rain", "Rain"]]} onChange={(v) => set({ weather: v })} />
         <Choice label="Match" value={setup.format} options={[["short", "Short set"], ["ranked", "Best of 3"], ["full", "Full set"]]} onChange={(v) => set({ format: v })} />
-        <Button type="submit" className="h-11 text-[15px]">
-          Play {CLUB[setup.level - 1].name}
-        </Button>
+        <div className="grid gap-2 min-[420px]:grid-cols-[1fr_auto]">
+          <Button type="submit" className="h-11 text-[15px]">
+            Play {CLUB[setup.level - 1].name}
+          </Button>
+          <Button variant="outline" className="h-11 bg-card px-4 text-[15px]" render={<Link href="/practice" />}>
+            Rally practice
+          </Button>
+        </div>
       </form>
 
       <section aria-labelledby="online" className="lg:col-span-2">

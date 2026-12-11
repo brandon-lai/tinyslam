@@ -15,10 +15,11 @@ Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PR
 | --- | --- |
 | 1. Offline prototype: court, movement, hold-and-release, serving, shared sim, CPU 1–5 | Done. Tests and gate evidence below. |
 | 2. Pixel diorama: low-res pipeline, palette, outlines, dither; the floating club, crowd, surfaces, time and weather | Done. Gate evidence below; Brandon approved the look at checkpoint B. |
-| 3. Online alpha | Not started. The clubhouse says plainly that online play is unavailable. |
+| 3. Online alpha | Built and passing locally (10 rooms, 420 points, 0 desyncs). The Worker isn't deployed yet, so the live clubhouse says plainly that online play is unavailable. |
 | 4. Ranked beta | Not started. |
 
-Out of scope, per the PRD: seasons as a running system, cosmetics and XP, drills, spectating,
+Rally practice (Brandon's addition, below) is in. Out of scope, per the PRD: seasons as a
+running system, cosmetics and XP, the other drills, spectating,
 whole-match replays, doubles, gamepad, touch, monetisation. Two cheap exceptions are in: the
 2 s close-call replay, and every finished match stores its seed and input log (a few KB) so
 Phase 5 replays can rebuild it exactly.
@@ -28,7 +29,7 @@ Phase 5 replays can rebuild it exactly.
 ```bash
 npm install
 npm run dev -- -p 5240      # http://localhost:5240
-npx vitest run              # 68 tests: rules, hitting, serving, surfaces, players, determinism, gate
+npx vitest run              # 84 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode
 ```
 
 With nothing configured the site plays fully offline against the CPU.
@@ -99,6 +100,36 @@ direction bits it already gets.
   make: levels 3, 4 and 5 at 30%, 60% and 85% of those balls. Its steering used to make
   accidental short taps, so it now holds back any re-press that would complete a double tap.
 - The values are ours, starting points for playtesting like the PRD's own.
+
+### Rally practice
+
+Brandon asked for a rally practice mode on 11 Dec, so "training drills" left the out-of-scope
+list for this one mode. It's at `/practice`, next to Play in the clubhouse. There's no score.
+A missed ball brings a new feed after about a second, with no menu. **R** resets the count
+(rebindable), and Esc pauses.
+
+- **Who feeds you:** Coach Moss, a partner (an invented club coach), or a ball machine. Coach
+  Moss is the CPU with a cooperative profile: it reaches every ball it can, never goes for a
+  winner, and sends a safe ball to the side and depth you picked, at Gentle, Steady or Brisk
+  pace. The ball machine is the PRD's Timing trainer: it stands still at the far baseline and
+  feeds on a fixed rhythm.
+- **Focus:** any shot, or one of topspin, slice, lob, drop, volleys (the feeds come to you at
+  the net), or serves (alternating boxes; every serve in counts, and a fault ends the run).
+- **HUD:** the LED board shows your rally and your best for this setup, saved in localStorage.
+  The rail shows the grade split and a tally of shot types. Stamina doesn't drain unless you
+  switch "Tire as in a match" on.
+- **Counting:** with the partner, every shot that lands in counts, yours and Coach Moss's. With
+  the machine, it's your in-returns in a row.
+- **Gate:** at Steady, a scripted player with our human timing noise rallies a median of
+  **23** (176 rallies over 30 seeds; Gentle 23, Brisk 20). Coach Moss returned **3352 of 3352**
+  reachable balls. Real-key play on the GPU at 1920×1080 had no console errors and a p95 frame
+  time of 16.7 ms, with both the partner and the machine.
+- **A rally player's habit:** the scripted player winds up for only 60–180 ms and mixes topspin
+  and slice. At a full charge, a Good-timed topspin floats long often enough to cap the median
+  near 15, and holding back is what a player grooving a rally does anyway.
+- **Not built:** the PRD's other two drills (serve targets, aim ladder).
+- Cmd and Ctrl chords now pass through to the browser in every mode, so Cmd+R and Ctrl+W are
+  never read as game keys.
 
 ### Tuning: changes from the PRD's starting values
 
