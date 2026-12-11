@@ -1,0 +1,3978 @@
+{
+ "rankingDate": "2026-12-07",
+ "useFallbackNames": false,
+ "groups": {
+  "legends": [
+   "novak-djokovic",
+   "roger-federer",
+   "rafael-nadal",
+   "pete-sampras",
+   "andre-agassi",
+   "john-mcenroe",
+   "bjorn-borg",
+   "rod-laver",
+   "carlos-alcaraz",
+   "andy-murray",
+   "serena-williams",
+   "steffi-graf",
+   "martina-navratilova",
+   "chris-evert",
+   "venus-williams",
+   "billie-jean-king",
+   "monica-seles",
+   "maria-sharapova",
+   "margaret-court",
+   "martina-hingis"
+  ],
+  "men": [
+   {
+    "rank": 1,
+    "id": "alexander-zverev"
+   },
+   {
+    "rank": 2,
+    "id": "jannik-sinner"
+   },
+   {
+    "rank": 3,
+    "id": "carlos-alcaraz"
+   },
+   {
+    "rank": 4,
+    "id": "ben-shelton"
+   },
+   {
+    "rank": 5,
+    "id": "daniil-medvedev"
+   },
+   {
+    "rank": 6,
+    "id": "arthur-fils"
+   },
+   {
+    "rank": 7,
+    "id": "flavio-cobolli"
+   },
+   {
+    "rank": 8,
+    "id": "frances-tiafoe"
+   },
+   {
+    "rank": 9,
+    "id": "taylor-fritz"
+   },
+   {
+    "rank": 10,
+    "id": "rafael-jodar"
+   },
+   {
+    "rank": 11,
+    "id": "alex-de-minaur"
+   },
+   {
+    "rank": 12,
+    "id": "novak-djokovic"
+   },
+   {
+    "rank": 13,
+    "id": "tommy-paul"
+   },
+   {
+    "rank": 14,
+    "id": "jiri-lehecka"
+   },
+   {
+    "rank": 15,
+    "id": "jakub-mensik"
+   },
+   {
+    "rank": 16,
+    "id": "alejandro-davidovich-fokina"
+   },
+   {
+    "rank": 17,
+    "id": "felix-auger-aliassime"
+   },
+   {
+    "rank": 18,
+    "id": "casper-ruud"
+   },
+   {
+    "rank": 19,
+    "id": "brandon-nakashima"
+   },
+   {
+    "rank": 20,
+    "id": "francisco-cerundolo"
+   }
+  ],
+  "women": [
+   {
+    "rank": 1,
+    "id": "elena-rybakina"
+   },
+   {
+    "rank": 2,
+    "id": "mirra-andreeva"
+   },
+   {
+    "rank": 3,
+    "id": "aryna-sabalenka"
+   },
+   {
+    "rank": 4,
+    "id": "coco-gauff"
+   },
+   {
+    "rank": 5,
+    "id": "jessica-pegula"
+   },
+   {
+    "rank": 6,
+    "id": "elina-svitolina"
+   },
+   {
+    "rank": 7,
+    "id": "linda-noskova"
+   },
+   {
+    "rank": 8,
+    "id": "karolina-muchova"
+   },
+   {
+    "rank": 9,
+    "id": "iga-swiatek"
+   },
+   {
+    "rank": 10,
+    "id": "marta-kostyuk"
+   },
+   {
+    "rank": 11,
+    "id": "diana-shnaider"
+   },
+   {
+    "rank": 12,
+    "id": "maja-chwalinska"
+   },
+   {
+    "rank": 13,
+    "id": "iva-jovic"
+   },
+   {
+    "rank": 14,
+    "id": "elise-mertens"
+   },
+   {
+    "rank": 15,
+    "id": "alexandra-eala"
+   },
+   {
+    "rank": 16,
+    "id": "sorana-cirstea"
+   },
+   {
+    "rank": 17,
+    "id": "naomi-osaka"
+   },
+   {
+    "rank": 18,
+    "id": "leylah-fernandez"
+   },
+   {
+    "rank": 19,
+    "id": "madison-keys"
+   },
+   {
+    "rank": 20,
+    "id": "belinda-bencic"
+   }
+  ]
+ },
+ "bots": [
+  {
+   "id": "novak-djokovic",
+   "name": "Novak Djokovic",
+   "fallbackName": "Finch",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    18,
+    19,
+    19,
+    26,
+    18
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    68,
+    8,
+    20,
+    2,
+    2
+   ],
+   "net": 0.13,
+   "depth": "line",
+   "patience": 0.75,
+   "risk": 0.35,
+   "defence": 0.9,
+   "dash": 0.8,
+   "surface": "hard",
+   "style": "A deep returner who absorbs pace and changes direction with exceptional balance. Speed and defence lead the allocation; the serve supports rather than defines him.",
+   "patterns": [
+    "Return deep through the middle",
+    "trade backhands crosscourt, then redirect down the line",
+    "slide into a stretched defensive shot"
+   ],
+   "source": "https://www.tennisabstract.com/charting/NovakDjokovic.html",
+   "evidence": {
+    "aces": 7,
+    "q3": 33,
+    "n": 69581
+   },
+   "sigs": [
+    "returnMiddle",
+    "redirect",
+    "retriever"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#3f6f8f",
+    "hair": "#9a9590",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.953,
+    0.94,
+    0.853,
+    1.104,
+    1.546
+   ]
+  },
+  {
+   "id": "roger-federer",
+   "name": "Roger Federer",
+   "fallbackName": "Cove",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    23,
+    18,
+    16,
+    19,
+    24
+   ],
+   "serveMix": [
+    60,
+    15,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    44,
+    25,
+    24,
+    3,
+    4
+   ],
+   "net": 0.22,
+   "depth": "inside",
+   "patience": 0.4,
+   "risk": 0.65,
+   "defence": 0.65,
+   "dash": 0.55,
+   "surface": "grass",
+   "style": "An attacking all-court player who takes time away rather than simply hitting harder. Serve and touch outrank spin.",
+   "patterns": [
+    "Serve wide then hit into open court",
+    "run around the backhand for an inside-out forehand",
+    "slice an approach and finish at net"
+   ],
+   "source": "https://www.tennisabstract.com/charting/RogerFederer.html",
+   "evidence": {
+    "aces": 10,
+    "q3": 43,
+    "n": 80151
+   },
+   "sigs": [
+    "servePlus1",
+    "insideOut",
+    "sliceApproach"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#7a4e8c",
+    "hair": "#2a1d16",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.184,
+    1.149,
+    1.407,
+    1.394,
+    1.602
+   ]
+  },
+  {
+   "id": "rafael-nadal",
+   "name": "Rafael Nadal",
+   "fallbackName": "Koa",
+   "era": "legend",
+   "hand": "L",
+   "stats": [
+    15,
+    18,
+    27,
+    22,
+    18
+   ],
+   "serveMix": [
+    35,
+    25,
+    40
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    75,
+    8,
+    14,
+    2,
+    1
+   ],
+   "net": 0.12,
+   "depth": "deep",
+   "patience": 0.8,
+   "risk": 0.35,
+   "defence": 0.9,
+   "dash": 0.8,
+   "surface": "clay",
+   "style": "A relentless, heavy-spinning lefty who turns defensive depth into attack. Spin and recovery dominate his shape.",
+   "patterns": [
+    "High crosscourt forehand to a right-hander’s backhand",
+    "loop defensively, then accelerate down the line",
+    "slice serve wide on the ad side"
+   ],
+   "source": "https://www.tennisabstract.com/charting/RafaelNadal.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 30,
+    "n": 48276
+   },
+   "sigs": [
+    "crossFh",
+    "moonball",
+    "redirect"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f7d6d",
+    "hair": "#6e4a2c",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.054,
+    1.081,
+    1.02,
+    1.064,
+    1.221
+   ]
+  },
+  {
+   "id": "pete-sampras",
+   "name": "Pete Sampras",
+   "fallbackName": "Dock",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    29,
+    23,
+    14,
+    14,
+    20
+   ],
+   "serveMix": [
+    65,
+    20,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    35,
+    23,
+    37,
+    3,
+    2
+   ],
+   "net": 0.48,
+   "depth": "inside",
+   "patience": 0.25,
+   "risk": 0.75,
+   "defence": 0.45,
+   "dash": 0.45,
+   "surface": "grass",
+   "style": "His serve creates short points, followed by an explosive forehand or volley. The allocation favours serve over movement and spin.",
+   "patterns": [
+    "Flat serve to the T and follow forward",
+    "kick serve then first volley",
+    "run around the backhand to attack with forehand"
+   ],
+   "source": "https://www.tennisabstract.com/charting/PeteSampras.html",
+   "evidence": {
+    "aces": 14,
+    "q3": 50,
+    "n": 29095
+   },
+   "sigs": [
+    "serveVolley",
+    "servePlus1",
+    "insideOut"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#a0663a",
+    "hair": "#4a3222",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.891,
+    0.871,
+    0.705,
+    0.563,
+    0.25
+   ]
+  },
+  {
+   "id": "andre-agassi",
+   "name": "Andre Agassi",
+   "fallbackName": "Ash",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    18,
+    26,
+    15,
+    20,
+    21
+   ],
+   "serveMix": [
+    70,
+    10,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    45,
+    8,
+    44,
+    2,
+    1
+   ],
+   "net": 0.12,
+   "depth": "inside",
+   "patience": 0.4,
+   "risk": 0.7,
+   "defence": 0.65,
+   "dash": 0.55,
+   "surface": "hard",
+   "style": "A baseline attacker who takes the ball early and strikes cleanly off both wings. Groundstroke power is the leading stat, not the serve.",
+   "patterns": [
+    "Stand close to return and drive deep",
+    "take rising backhands early",
+    "redirect a crosscourt rally sharply down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/AndreAgassi.html",
+   "evidence": {
+    "aces": 5,
+    "q3": 31,
+    "n": 25589
+   },
+   "sigs": [
+    "standIn",
+    "redirect",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#5b6b2f",
+    "hair": "#4a3222",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.798,
+    0.801,
+    1.083,
+    1.131,
+    1.231
+   ]
+  },
+  {
+   "id": "john-mcenroe",
+   "name": "John McEnroe",
+   "fallbackName": "Tern",
+   "era": "legend",
+   "hand": "L",
+   "stats": [
+    22,
+    14,
+    15,
+    20,
+    29
+   ],
+   "serveMix": [
+    30,
+    20,
+    50
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    25,
+    42,
+    22,
+    5,
+    6
+   ],
+   "net": 0.48,
+   "depth": "inside",
+   "patience": 0.25,
+   "risk": 0.7,
+   "defence": 0.6,
+   "dash": 0.55,
+   "surface": "grass",
+   "style": "An inventive net attacker who uses spin and placement to make the next volley easy. Touch is the clear priority; power is deliberately modest.",
+   "patterns": [
+    "Slice serve wide and charge",
+    "chip a return and approach",
+    "angle a soft volley away from the opponent"
+   ],
+   "source": "https://www.tennisabstract.com/charting/JohnMcenroe.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 41,
+    "n": 8210
+   },
+   "sigs": [
+    "serveVolley",
+    "chipCharge",
+    "angle"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#8f3f5a",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.323,
+    1.277,
+    1.425,
+    1.289,
+    0.836
+   ]
+  },
+  {
+   "id": "bjorn-borg",
+   "name": "Björn Borg",
+   "fallbackName": "Dune",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    15,
+    16,
+    28,
+    25,
+    16
+   ],
+   "serveMix": [
+    45,
+    25,
+    30
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    76,
+    12,
+    10,
+    1,
+    1
+   ],
+   "net": 0.18,
+   "depth": "deep",
+   "patience": 0.9,
+   "risk": 0.2,
+   "defence": 0.9,
+   "dash": 0.75,
+   "surface": "clay",
+   "style": "A patient, fast baseline player with unusually heavy spin for his era. Spin and speed lead; on grass, permit more approaches than on clay.",
+   "patterns": [
+    "Loop crosscourt repeatedly with margin",
+    "chase down a wide ball and recover deep",
+    "approach behind a strong serve more often on grass"
+   ],
+   "source": "https://www.tennisabstract.com/charting/BjornBorg.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 23,
+    "n": 4558
+   },
+   "sigs": [
+    "moonball",
+    "retriever",
+    "grassNet"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#3d5a99",
+    "hair": "#2a1d16",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.078,
+    1.111,
+    1.141,
+    1.176,
+    1.443
+   ]
+  },
+  {
+   "id": "rod-laver",
+   "name": "Rod Laver",
+   "fallbackName": "Bay",
+   "era": "legend",
+   "hand": "L",
+   "stats": [
+    22,
+    19,
+    21,
+    17,
+    21
+   ],
+   "serveMix": [
+    40,
+    25,
+    35
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    45,
+    28,
+    21,
+    3,
+    3
+   ],
+   "net": 0.45,
+   "depth": "inside",
+   "patience": 0.4,
+   "risk": 0.65,
+   "defence": 0.6,
+   "dash": 0.5,
+   "surface": "grass",
+   "style": "A versatile attacking lefty who combined spin with forward play. His balanced allocation keeps serve, spin and touch relevant.",
+   "patterns": [
+    "Slice serve wide and follow in",
+    "loop a lefty forehand crosscourt",
+    "approach behind a low backhand slice"
+   ],
+   "source": "https://www.tennisabstract.com/charting/RodLaver.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 32,
+    "n": 851
+   },
+   "sigs": [
+    "serveVolley",
+    "crossFh",
+    "sliceApproach"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#9a7b2d",
+    "hair": "#6e4a2c",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.191,
+    1.149,
+    1.208,
+    1.177,
+    0.653
+   ]
+  },
+  {
+   "id": "carlos-alcaraz",
+   "name": "Carlos Alcaraz",
+   "fallbackName": "Miso",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    17,
+    21,
+    20,
+    23,
+    19
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    52,
+    8,
+    29,
+    3,
+    8
+   ],
+   "net": 0.24,
+   "depth": "line",
+   "patience": 0.4,
+   "risk": 0.75,
+   "defence": 0.8,
+   "dash": 0.85,
+   "surface": "clay",
+   "style": "A fast, aggressive all-court player who mixes heavy drives with sudden touch. Speed, power and touch all matter; no single stat dominates.",
+   "patterns": [
+    "Heavy forehand followed by a drop when the opponent is deep",
+    "chase forward after the drop",
+    "sprint wide and counterattack into open court"
+   ],
+   "source": "https://www.tennisabstract.com/charting/CarlosAlcaraz.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 36,
+    "n": 26033
+   },
+   "sigs": [
+    "dropShot",
+    "retriever",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#4f7f3f",
+    "hair": "#9a9590",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.081,
+    1.111,
+    1.152,
+    1.155,
+    1.258
+   ]
+  },
+  {
+   "id": "andy-murray",
+   "name": "Andy Murray",
+   "fallbackName": "Reed",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    16,
+    17,
+    18,
+    28,
+    21
+   ],
+   "serveMix": [
+    60,
+    20,
+    20
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    55,
+    20,
+    18,
+    5,
+    2
+   ],
+   "net": 0.14,
+   "depth": "deep",
+   "patience": 0.8,
+   "risk": 0.3,
+   "defence": 0.95,
+   "dash": 0.85,
+   "surface": "grass",
+   "style": "A resourceful counterpuncher who extends rallies and uses changes of pace. Speed and touch outrank raw power.",
+   "patterns": [
+    "Block a deep return",
+    "defend with a backhand slice or lob",
+    "turn a stretched retrieval into a passing shot"
+   ],
+   "source": "https://www.tennisabstract.com/charting/AndyMurray.html",
+   "evidence": {
+    "aces": 8,
+    "q3": 32,
+    "n": 45851
+   },
+   "sigs": [
+    "returnMiddle",
+    "moonball",
+    "passing"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#6b4a3a",
+    "hair": "#1d1d22",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.13,
+    1.137,
+    1.066,
+    1.134,
+    1.45
+   ]
+  },
+  {
+   "id": "serena-williams",
+   "name": "Serena Williams",
+   "fallbackName": "Juno",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    28,
+    28,
+    12,
+    16,
+    16
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    40,
+    7,
+    50,
+    2,
+    1
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.3,
+   "risk": 0.75,
+   "defence": 0.55,
+   "dash": 0.5,
+   "surface": "hard",
+   "style": "A dominant serve and explosive first groundstroke produce quick pressure. Serve and power are joint priorities; lower spin is a relative choice.",
+   "patterns": [
+    "Flat serve to the T",
+    "attack a short return with a flat drive",
+    "step in and hit an aggressive return"
+   ],
+   "source": "https://www.tennisabstract.com/charting/SerenaWilliams.html",
+   "evidence": {
+    "aces": 12,
+    "q3": 39,
+    "n": 18939
+   },
+   "sigs": [
+    "servePlus1",
+    "attackShort",
+    "standIn"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f6f9f",
+    "hair": "#8a4a2a",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.811,
+    0.813,
+    0.812,
+    0.793,
+    0.663
+   ]
+  },
+  {
+   "id": "steffi-graf",
+   "name": "Steffi Graf",
+   "fallbackName": "Fern",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    20,
+    25,
+    15,
+    22,
+    18
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    40,
+    35,
+    22,
+    2,
+    1
+   ],
+   "net": 0.14,
+   "depth": "line",
+   "patience": 0.45,
+   "risk": 0.65,
+   "defence": 0.7,
+   "dash": 0.75,
+   "surface": "grass",
+   "style": "A quick forehand-led attacker with a distinctive low backhand slice. Power and speed carry the shape; slice supplies variation.",
+   "patterns": [
+    "Slice the backhand low and deep",
+    "run around it for an inside-out forehand",
+    "accelerate around the court to protect the forehand setup"
+   ],
+   "source": "https://www.tennisabstract.com/charting/SteffiGraf.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 26,
+    "n": 18621
+   },
+   "sigs": [
+    "slice",
+    "insideOut",
+    "retriever"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#8a5a7a",
+    "hair": "#4a3222",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.103,
+    1.085,
+    1.184,
+    1.332,
+    1.629
+   ]
+  },
+  {
+   "id": "martina-navratilova",
+   "name": "Martina Navratilova",
+   "fallbackName": "Fizz",
+   "era": "legend",
+   "hand": "L",
+   "stats": [
+    23,
+    15,
+    16,
+    19,
+    27
+   ],
+   "serveMix": [
+    40,
+    20,
+    40
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    32,
+    30,
+    30,
+    4,
+    4
+   ],
+   "net": 0.5,
+   "depth": "inside",
+   "patience": 0.2,
+   "risk": 0.65,
+   "defence": 0.6,
+   "dash": 0.6,
+   "surface": "grass",
+   "style": "A committed serve-and-volley attacker, equipped to close the net quickly. Touch and serve lead; her lower power value does not imply a weak volley.",
+   "patterns": [
+    "Slice serve wide and follow it",
+    "chip a return and advance",
+    "finish with an angled volley"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MartinaNavratilova.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 34,
+    "n": 8105
+   },
+   "sigs": [
+    "serveVolley",
+    "chipCharge",
+    "angle"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#3f6f8f",
+    "hair": "#1d1d22",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.276,
+    1.221,
+    1.372,
+    1.178,
+    1.018
+   ]
+  },
+  {
+   "id": "chris-evert",
+   "name": "Chris Evert",
+   "fallbackName": "Wisp",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    13,
+    16,
+    18,
+    26,
+    27
+   ],
+   "serveMix": [
+    40,
+    25,
+    35
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    65,
+    14,
+    16,
+    3,
+    2
+   ],
+   "net": 0.1,
+   "depth": "deep",
+   "patience": 0.95,
+   "risk": 0.2,
+   "defence": 0.9,
+   "dash": 0.65,
+   "surface": "clay",
+   "style": "A precise, patient baseline player who wins by depth and consistency. Touch here represents placement and defensive feel; serve is deliberately low.",
+   "patterns": [
+    "Rally deep crosscourt until the opponent is displaced",
+    "pass an approaching player",
+    "reset a difficult ball rather than forcing"
+   ],
+   "source": "https://www.tennisabstract.com/charting/ChrisEvert.html",
+   "evidence": {
+    "aces": 0,
+    "q3": 14,
+    "n": 5120
+   },
+   "sigs": [
+    "redirect",
+    "passing",
+    "moonball"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#7a4e8c",
+    "hair": "#2a1d16",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.235,
+    1.278,
+    1.166,
+    1.418,
+    2.148
+   ]
+  },
+  {
+   "id": "venus-williams",
+   "name": "Venus Williams",
+   "fallbackName": "Pebble",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    25,
+    26,
+    12,
+    22,
+    15
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    42,
+    8,
+    47,
+    2,
+    1
+   ],
+   "net": 0.17,
+   "depth": "line",
+   "patience": 0.35,
+   "risk": 0.7,
+   "defence": 0.65,
+   "dash": 0.7,
+   "surface": "grass",
+   "style": "A powerful, athletic attacker with a huge first serve and long reach. Power and serve lead, with more movement emphasis than Serena’s shape.",
+   "patterns": [
+    "Flat serve to the body",
+    "take a short ball early and drive it deep",
+    "follow a strong approach to finish with a volley"
+   ],
+   "source": "https://www.tennisabstract.com/charting/VenusWilliams.html",
+   "evidence": {
+    "aces": 5,
+    "q3": 30,
+    "n": 17757
+   },
+   "sigs": [
+    "attackShort",
+    "retriever"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f7d6d",
+    "hair": "#6e4a2c",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.866,
+    0.887,
+    0.769,
+    0.81,
+    1.03
+   ]
+  },
+  {
+   "id": "billie-jean-king",
+   "name": "Billie Jean King",
+   "fallbackName": "Skiff",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    21,
+    16,
+    16,
+    19,
+    28
+   ],
+   "serveMix": [
+    40,
+    20,
+    40
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    32,
+    30,
+    30,
+    4,
+    4
+   ],
+   "net": 0.52,
+   "depth": "inside",
+   "patience": 0.2,
+   "risk": 0.7,
+   "defence": 0.55,
+   "dash": 0.6,
+   "surface": "grass",
+   "style": "An assertive net player who uses placement and volleys to finish points. Touch and forward intent lead over baseline power.",
+   "patterns": [
+    "Serve and charge",
+    "chip a return low and follow it",
+    "volley into the open angle"
+   ],
+   "source": "https://www.tennisabstract.com/charting/BillieJeanKing.html",
+   "evidence": {
+    "aces": 1,
+    "q3": 30,
+    "n": 1067
+   },
+   "sigs": [
+    "serveVolley",
+    "chipCharge",
+    "angle"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#a0663a",
+    "hair": "#b08a52",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.297,
+    1.265,
+    1.367,
+    1.261,
+    1.065
+   ]
+  },
+  {
+   "id": "monica-seles",
+   "name": "Monica Seles",
+   "fallbackName": "Pogo",
+   "era": "legend",
+   "hand": "L",
+   "stats": [
+    18,
+    29,
+    15,
+    19,
+    19
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    45,
+    5,
+    47,
+    2,
+    1
+   ],
+   "net": 0.08,
+   "depth": "inside",
+   "patience": 0.35,
+   "risk": 0.75,
+   "defence": 0.6,
+   "dash": 0.55,
+   "surface": "clay",
+   "style": "An early-striking baseline attacker who makes sharp angles with two hands on both sides. Power dominates; the game cannot separately animate her two-handed forehand without extra art.",
+   "patterns": [
+    "Step inside the line to take a return early",
+    "alternate hard crosscourt drives",
+    "redirect a two-handed backhand sharply down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MonicaSeles.html",
+   "evidence": {
+    "aces": 2,
+    "q3": 24,
+    "n": 7726
+   },
+   "sigs": [
+    "standIn",
+    "crossFh",
+    "redirect"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#5b6b2f",
+    "hair": "#6e4a2c",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    0.856,
+    0.856,
+    0.759,
+    0.672,
+    0.447
+   ]
+  },
+  {
+   "id": "maria-sharapova",
+   "name": "Maria Sharapova",
+   "fallbackName": "Plover",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    23,
+    29,
+    14,
+    15,
+    19
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    35,
+    7,
+    55,
+    2,
+    1
+   ],
+   "net": 0.08,
+   "depth": "inside",
+   "patience": 0.25,
+   "risk": 0.85,
+   "defence": 0.45,
+   "dash": 0.4,
+   "surface": "clay",
+   "style": "A direct, high-risk baseline hitter who looks to take control early. Power is highest, with comparatively limited movement emphasis.",
+   "patterns": [
+    "Attack a second serve from near the line",
+    "hit successive flat drives deep",
+    "step forward to finish a short ball"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MariaSharapova.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 30,
+    "n": 13949
+   },
+   "sigs": [
+    "attackShort",
+    "servePlus1"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#8f3f5a",
+    "hair": "#1d1d22",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.866,
+    0.887,
+    0.767,
+    0.763,
+    0.776
+   ]
+  },
+  {
+   "id": "margaret-court",
+   "name": "Margaret Court",
+   "fallbackName": "Shell",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    23,
+    21,
+    16,
+    17,
+    23
+   ],
+   "serveMix": [
+    55,
+    15,
+    30
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    38,
+    23,
+    34,
+    3,
+    2
+   ],
+   "net": 0.42,
+   "depth": "inside",
+   "patience": 0.35,
+   "risk": 0.65,
+   "defence": 0.55,
+   "dash": 0.5,
+   "surface": "grass",
+   "style": "A strong all-court attacker who could move forward behind her serve and groundstrokes. Serve, power and touch share the emphasis.",
+   "patterns": [
+    "Serve to the body and advance",
+    "drive an approach deep",
+    "finish with a volley or smash"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MargaretCourt.html",
+   "evidence": {
+    "aces": 2,
+    "q3": 25,
+    "n": 581
+   },
+   "sigs": [
+    "serveVolley",
+    "attackShort"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#3d5a99",
+    "hair": "#6e4a2c",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    1.155,
+    1.147,
+    0.983,
+    0.957,
+    0.889
+   ]
+  },
+  {
+   "id": "martina-hingis",
+   "name": "Martina Hingis",
+   "fallbackName": "Ripple",
+   "era": "legend",
+   "hand": "R",
+   "stats": [
+    14,
+    15,
+    17,
+    24,
+    30
+   ],
+   "serveMix": [
+    40,
+    20,
+    40
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    47,
+    22,
+    18,
+    6,
+    7
+   ],
+   "net": 0.19,
+   "depth": "line",
+   "patience": 0.7,
+   "risk": 0.4,
+   "defence": 0.85,
+   "dash": 0.65,
+   "surface": "hard",
+   "style": "A tactical player who changes direction and pace rather than relying on force. Touch and court coverage are the main priorities.",
+   "patterns": [
+    "Pull the opponent wide with an angle",
+    "disguise a drop after a deep rally",
+    "lob an advancing opponent and recover"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MartinaHingis.html",
+   "evidence": {
+    "aces": 2,
+    "q3": 23,
+    "n": 6486
+   },
+   "sigs": [
+    "angle",
+    "dropShot",
+    "lobPass"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#9a7b2d",
+    "hair": "#9a9590",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.469,
+    1.549,
+    1.572,
+    1.628,
+    2.242
+   ]
+  },
+  {
+   "id": "alexander-zverev",
+   "name": "Alexander Zverev",
+   "fallbackName": "Beryl",
+   "era": "current",
+   "country": "Germany",
+   "hand": "R",
+   "stats": [
+    25,
+    21,
+    18,
+    20,
+    16
+   ],
+   "serveMix": [
+    70,
+    15,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    56,
+    8,
+    32,
+    2,
+    2
+   ],
+   "net": 0.12,
+   "depth": "deep",
+   "patience": 0.6,
+   "risk": 0.45,
+   "defence": 0.75,
+   "dash": 0.5,
+   "surface": "hard",
+   "style": "Big serve, powerful backhand and patient deep rallies.",
+   "patterns": [
+    "serve T",
+    "trade deep backhands",
+    "redirect down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/AlexanderZverev.html",
+   "evidence": {
+    "aces": 11,
+    "q3": 39,
+    "n": 32112
+   },
+   "sigs": [
+    "returnMiddle",
+    "crossFh"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#4f7f3f",
+    "hair": "#9a9590",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.869,
+    0.819,
+    0.671,
+    0.566,
+    0.365
+   ]
+  },
+  {
+   "id": "jannik-sinner",
+   "name": "Jannik Sinner",
+   "fallbackName": "Nori",
+   "era": "current",
+   "country": "Italy",
+   "hand": "R",
+   "stats": [
+    22,
+    27,
+    16,
+    21,
+    14
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    50,
+    6,
+    40,
+    2,
+    2
+   ],
+   "net": 0.1,
+   "depth": "line",
+   "patience": 0.55,
+   "risk": 0.65,
+   "defence": 0.8,
+   "dash": 0.7,
+   "surface": "hard",
+   "style": "Early, clean power from both wings.",
+   "patterns": [
+    "take returns early",
+    "drive deep crosscourt",
+    "change direction with the backhand"
+   ],
+   "source": "https://www.tennisabstract.com/charting/JannikSinner.html",
+   "evidence": {
+    "aces": 9,
+    "q3": 36,
+    "n": 43897
+   },
+   "sigs": [
+    "standIn",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#6b4a3a",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.873,
+    0.892,
+    0.761,
+    0.716,
+    0.631
+   ]
+  },
+  {
+   "id": "ben-shelton",
+   "name": "Ben Shelton",
+   "fallbackName": "Palu",
+   "era": "current",
+   "country": "USA",
+   "hand": "L",
+   "stats": [
+    29,
+    24,
+    17,
+    18,
+    12
+   ],
+   "serveMix": [
+    70,
+    15,
+    15
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    50,
+    8,
+    38,
+    2,
+    2
+   ],
+   "net": 0.24,
+   "depth": "line",
+   "patience": 0.35,
+   "risk": 0.75,
+   "defence": 0.6,
+   "dash": 0.65,
+   "surface": "hard",
+   "style": "Explosive lefty serve and forehand, with forward intent.",
+   "patterns": [
+    "slice serve wide",
+    "attack the next forehand",
+    "follow an approach to net"
+   ],
+   "source": "https://www.tennisabstract.com/charting/BenShelton.html",
+   "evidence": {
+    "aces": 11,
+    "q3": 43,
+    "n": 9192
+   },
+   "sigs": [
+    "servePlus1",
+    "crossFh",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f6f9f",
+    "hair": "#d0b070",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.828,
+    0.829,
+    0.935,
+    0.853,
+    0.621
+   ]
+  },
+  {
+   "id": "daniil-medvedev",
+   "name": "Daniil Medvedev",
+   "fallbackName": "Thistle",
+   "era": "current",
+   "country": "Russia",
+   "hand": "R",
+   "stats": [
+    23,
+    17,
+    15,
+    25,
+    20
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    50,
+    14,
+    31,
+    3,
+    2
+   ],
+   "net": 0.08,
+   "depth": "deep",
+   "patience": 0.85,
+   "risk": 0.3,
+   "defence": 0.95,
+   "dash": 0.8,
+   "surface": "hard",
+   "style": "A big server who also defends from unusually deep court position.",
+   "patterns": [
+    "return from deep",
+    "absorb pace with flat drives",
+    "extend the rally before redirecting"
+   ],
+   "source": "https://www.tennisabstract.com/charting/DaniilMedvedev.html",
+   "evidence": {
+    "aces": 10,
+    "q3": 36,
+    "n": 31322
+   },
+   "sigs": [
+    "standDeep",
+    "retriever",
+    "redirect"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#8a5a7a",
+    "hair": "#2a1d16",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.029,
+    0.995,
+    1.308,
+    1.553,
+    2.04
+   ]
+  },
+  {
+   "id": "arthur-fils",
+   "name": "Arthur Fils",
+   "fallbackName": "Yarrow",
+   "era": "current",
+   "country": "France",
+   "hand": "R",
+   "stats": [
+    21,
+    25,
+    23,
+    18,
+    13
+   ],
+   "serveMix": [
+    60,
+    20,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    65,
+    7,
+    25,
+    1,
+    2
+   ],
+   "net": 0.13,
+   "depth": "line",
+   "patience": 0.45,
+   "risk": 0.7,
+   "defence": 0.65,
+   "dash": 0.7,
+   "surface": "clay",
+   "style": "Athletic baseline attacker with a heavy forehand.",
+   "patterns": [
+    "run around the backhand",
+    "hit a high-spinning forehand",
+    "accelerate on the next short ball"
+   ],
+   "source": "https://www.tennisabstract.com/charting/ArthurFils.html",
+   "evidence": {
+    "aces": 7,
+    "q3": 37,
+    "n": 7497
+   },
+   "sigs": [
+    "insideOut",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#3f6f8f",
+    "hair": "#6e4a2c",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.96,
+    0.95,
+    1.011,
+    1.015,
+    0.921
+   ]
+  },
+  {
+   "id": "flavio-cobolli",
+   "name": "Flavio Cobolli",
+   "fallbackName": "Lotus",
+   "era": "current",
+   "country": "Italy",
+   "hand": "R",
+   "stats": [
+    16,
+    20,
+    24,
+    24,
+    16
+   ],
+   "serveMix": [
+    50,
+    25,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    70,
+    8,
+    18,
+    2,
+    2
+   ],
+   "net": 0.11,
+   "depth": "deep",
+   "patience": 0.7,
+   "risk": 0.42,
+   "defence": 0.85,
+   "dash": 0.78,
+   "surface": "clay",
+   "style": "A mobile, energetic baseliner who builds with spin.",
+   "patterns": [
+    "rally crosscourt with margin",
+    "chase wide",
+    "step in when the reply lands short"
+   ],
+   "source": "https://www.tennisabstract.com/charting/FlavioCobolli.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 32,
+    "n": 5247
+   },
+   "sigs": [
+    "crossFh",
+    "retriever",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#7a4e8c",
+    "hair": "#1d1d22",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.074,
+    1.08,
+    1.14,
+    1.11,
+    1.287
+   ]
+  },
+  {
+   "id": "frances-tiafoe",
+   "name": "Frances Tiafoe",
+   "fallbackName": "Tiki",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    21,
+    22,
+    17,
+    20,
+    20
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    48,
+    12,
+    33,
+    3,
+    4
+   ],
+   "net": 0.22,
+   "depth": "line",
+   "patience": 0.45,
+   "risk": 0.7,
+   "defence": 0.7,
+   "dash": 0.75,
+   "surface": "hard",
+   "style": "An athletic attacker comfortable changing pace and coming forward.",
+   "patterns": [
+    "serve wide and attack open court",
+    "sprint to counter",
+    "finish a short ball at net"
+   ],
+   "source": "https://www.tennisabstract.com/charting/FrancesTiafoe.html",
+   "evidence": {
+    "aces": 8,
+    "q3": 34,
+    "n": 9139
+   },
+   "sigs": [
+    "servePlus1",
+    "retriever",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f7d6d",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.024,
+    1.091,
+    1.21,
+    1.294,
+    1.685
+   ]
+  },
+  {
+   "id": "taylor-fritz",
+   "name": "Taylor Fritz",
+   "fallbackName": "Alder",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    27,
+    25,
+    14,
+    17,
+    17
+   ],
+   "serveMix": [
+    70,
+    15,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    43,
+    7,
+    47,
+    2,
+    1
+   ],
+   "net": 0.1,
+   "depth": "line",
+   "patience": 0.4,
+   "risk": 0.7,
+   "defence": 0.5,
+   "dash": 0.45,
+   "surface": "hard",
+   "style": "A big-serving, direct baseliner.",
+   "patterns": [
+    "flat serve T",
+    "hit the first forehand hard",
+    "take a short return early"
+   ],
+   "source": "https://www.tennisabstract.com/charting/TaylorFritz.html",
+   "evidence": {
+    "aces": 12,
+    "q3": 41,
+    "n": 17056
+   },
+   "sigs": [
+    "servePlus1",
+    "standIn"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#a0663a",
+    "hair": "#9a9590",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.866,
+    0.854,
+    0.807,
+    0.736,
+    0.72
+   ]
+  },
+  {
+   "id": "rafael-jodar",
+   "name": "Rafael Jódar",
+   "fallbackName": "Brine",
+   "era": "current",
+   "country": "Spain",
+   "hand": "R",
+   "stats": [
+    22,
+    24,
+    19,
+    18,
+    17
+   ],
+   "serveMix": [
+    60,
+    20,
+    20
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    49,
+    10,
+    35,
+    2,
+    4
+   ],
+   "net": 0.18,
+   "depth": "line",
+   "patience": 0.4,
+   "risk": 0.7,
+   "defence": 0.6,
+   "dash": 0.55,
+   "surface": "clay",
+   "style": "An emerging aggressive baseliner who can finish forward; his evolving style merits later review.",
+   "patterns": [
+    "drive the forehand deep",
+    "approach a short reply",
+    "use a drop volley"
+   ],
+   "source": "https://www.tennisabstract.com/charting/RafaelJodar.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 34,
+    "n": 3407
+   },
+   "sigs": [
+    "attackShort",
+    "dropVolley"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#5b6b2f",
+    "hair": "#4a3222",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.019,
+    1.029,
+    0.833,
+    0.824,
+    0.743
+   ]
+  },
+  {
+   "id": "alex-de-minaur",
+   "name": "Alex de Minaur",
+   "fallbackName": "Taro",
+   "era": "current",
+   "country": "Australia",
+   "hand": "R",
+   "stats": [
+    15,
+    16,
+    18,
+    31,
+    20
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    60,
+    12,
+    23,
+    3,
+    2
+   ],
+   "net": 0.13,
+   "depth": "line",
+   "patience": 0.8,
+   "risk": 0.3,
+   "defence": 0.95,
+   "dash": 0.95,
+   "surface": "hard",
+   "style": "A speed-first counterpuncher who makes opponents play another shot.",
+   "patterns": [
+    "dash to retrieve wide",
+    "redirect low and deep",
+    "recover immediately"
+   ],
+   "source": "https://www.tennisabstract.com/charting/AlexDeMinaur.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 28,
+    "n": 15837
+   },
+   "sigs": [
+    "retriever",
+    "redirect"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#8f3f5a",
+    "hair": "#9a9590",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.092,
+    1.152,
+    1.015,
+    1.263,
+    1.867
+   ]
+  },
+  {
+   "id": "tommy-paul",
+   "name": "Tommy Paul",
+   "fallbackName": "Quill",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    18,
+    19,
+    20,
+    25,
+    18
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    61,
+    12,
+    22,
+    3,
+    2
+   ],
+   "net": 0.18,
+   "depth": "line",
+   "patience": 0.65,
+   "risk": 0.45,
+   "defence": 0.85,
+   "dash": 0.8,
+   "surface": "hard",
+   "style": "A quick all-court mover who mixes defence and acceleration.",
+   "patterns": [
+    "change direction after a long exchange",
+    "dash into a forehand",
+    "approach behind a deep drive"
+   ],
+   "source": "https://www.tennisabstract.com/charting/TommyPaul.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 33,
+    "n": 12086
+   },
+   "sigs": [
+    "redirect",
+    "retriever",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#3d5a99",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.074,
+    1.103,
+    1.244,
+    1.316,
+    1.762
+   ]
+  },
+  {
+   "id": "jiri-lehecka",
+   "name": "Jiří Lehečka",
+   "fallbackName": "Juniper",
+   "era": "current",
+   "country": "Czechia",
+   "hand": "R",
+   "stats": [
+    23,
+    25,
+    16,
+    19,
+    17
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    50,
+    8,
+    38,
+    2,
+    2
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.45,
+   "risk": 0.65,
+   "defence": 0.65,
+   "dash": 0.6,
+   "surface": "hard",
+   "style": "An assertive server and baseline hitter.",
+   "patterns": [
+    "serve wide",
+    "drive the next ball into open court",
+    "attack with a flat backhand"
+   ],
+   "source": "https://www.tennisabstract.com/charting/JiriLehecka.html",
+   "evidence": {
+    "aces": 9,
+    "q3": 39,
+    "n": 6646
+   },
+   "sigs": [
+    "servePlus1",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#9a7b2d",
+    "hair": "#4a3222",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.945,
+    0.96,
+    1.174,
+    1.223,
+    1.556
+   ]
+  },
+  {
+   "id": "jakub-mensik",
+   "name": "Jakub Menšík",
+   "fallbackName": "Clove",
+   "era": "current",
+   "country": "Czechia",
+   "hand": "R",
+   "stats": [
+    29,
+    24,
+    15,
+    16,
+    16
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    44,
+    8,
+    45,
+    2,
+    1
+   ],
+   "net": 0.11,
+   "depth": "line",
+   "patience": 0.35,
+   "risk": 0.75,
+   "defence": 0.5,
+   "dash": 0.4,
+   "surface": "hard",
+   "style": "A serve-led power player looking for short points.",
+   "patterns": [
+    "flat serve wide",
+    "attack the return with a flat drive",
+    "use a strong backhand from the baseline"
+   ],
+   "source": "https://www.tennisabstract.com/charting/JakubMensik.html",
+   "evidence": {
+    "aces": 13,
+    "q3": 41,
+    "n": 4354
+   },
+   "sigs": [
+    "servePlus1",
+    "standIn"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#4f7f3f",
+    "hair": "#1d1d22",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.876,
+    0.846,
+    1.239,
+    1.197,
+    1.202
+   ]
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "name": "Alejandro Davidovich Fokina",
+   "fallbackName": "Sprig",
+   "era": "current",
+   "country": "Spain",
+   "hand": "R",
+   "stats": [
+    15,
+    20,
+    22,
+    24,
+    19
+   ],
+   "serveMix": [
+    45,
+    25,
+    30
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    60,
+    12,
+    19,
+    3,
+    6
+   ],
+   "net": 0.17,
+   "depth": "deep",
+   "patience": 0.55,
+   "risk": 0.7,
+   "defence": 0.85,
+   "dash": 0.9,
+   "surface": "clay",
+   "style": "A quick, inventive defender who will abruptly change pace.",
+   "patterns": [
+    "dash into a retrieval",
+    "drop when the opponent is deep",
+    "follow forward"
+   ],
+   "source": "https://www.tennisabstract.com/charting/AlejandroDavidovichFokina.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 28,
+    "n": 8902
+   },
+   "sigs": [
+    "retriever",
+    "dropShot"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#6b4a3a",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.087,
+    1.109,
+    0.894,
+    0.928,
+    0.938
+   ]
+  },
+  {
+   "id": "felix-auger-aliassime",
+   "name": "Félix Auger-Aliassime",
+   "fallbackName": "Sedge",
+   "era": "current",
+   "country": "Canada",
+   "hand": "R",
+   "stats": [
+    27,
+    24,
+    17,
+    17,
+    15
+   ],
+   "serveMix": [
+    70,
+    15,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    52,
+    8,
+    37,
+    1,
+    2
+   ],
+   "net": 0.15,
+   "depth": "line",
+   "patience": 0.4,
+   "risk": 0.7,
+   "defence": 0.6,
+   "dash": 0.55,
+   "surface": "hard",
+   "style": "A strong server and forehand-led attacker.",
+   "patterns": [
+    "serve T",
+    "run around the backhand",
+    "follow a heavy forehand toward net"
+   ],
+   "source": "https://www.tennisabstract.com/charting/FelixAugerAliassime.html",
+   "evidence": {
+    "aces": 13,
+    "q3": 41,
+    "n": 13645
+   },
+   "sigs": [
+    "servePlus1",
+    "insideOut",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f6f9f",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.861,
+    0.862,
+    0.707,
+    0.649,
+    0.531
+   ]
+  },
+  {
+   "id": "casper-ruud",
+   "name": "Casper Ruud",
+   "fallbackName": "Lichen",
+   "era": "current",
+   "country": "Norway",
+   "hand": "R",
+   "stats": [
+    18,
+    20,
+    28,
+    20,
+    14
+   ],
+   "serveMix": [
+    55,
+    25,
+    20
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    75,
+    7,
+    15,
+    1,
+    2
+   ],
+   "net": 0.11,
+   "depth": "deep",
+   "patience": 0.75,
+   "risk": 0.4,
+   "defence": 0.75,
+   "dash": 0.65,
+   "surface": "clay",
+   "style": "A spin-heavy forehand player who patiently constructs points.",
+   "patterns": [
+    "loop forehands crosscourt",
+    "run around the backhand",
+    "accelerate inside-out"
+   ],
+   "source": "https://www.tennisabstract.com/charting/CasperRuud.html",
+   "evidence": {
+    "aces": 7,
+    "q3": 35,
+    "n": 27353
+   },
+   "sigs": [
+    "crossFh",
+    "insideOut"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#8a5a7a",
+    "hair": "#4a3222",
+    "hairStyle": "short"
+   },
+   "balance": [
+    1.019,
+    1.058,
+    0.769,
+    0.684,
+    0.476
+   ]
+  },
+  {
+   "id": "brandon-nakashima",
+   "name": "Brandon Nakashima",
+   "fallbackName": "Mallow",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    23,
+    22,
+    16,
+    20,
+    19
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    55,
+    8,
+    34,
+    2,
+    1
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.65,
+   "risk": 0.45,
+   "defence": 0.7,
+   "dash": 0.6,
+   "surface": "hard",
+   "style": "A measured baseliner with a reliable backhand and strong serve.",
+   "patterns": [
+    "serve wide",
+    "exchange deep backhands",
+    "redirect a short ball down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/BrandonNakashima.html",
+   "evidence": {
+    "aces": 10,
+    "q3": 37,
+    "n": 5816
+   },
+   "sigs": [
+    "redirect",
+    "returnMiddle"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#3f6f8f",
+    "hair": "#9a9590",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.863,
+    0.789,
+    1.098,
+    1.212,
+    1.542
+   ]
+  },
+  {
+   "id": "francisco-cerundolo",
+   "name": "Francisco Cerúndolo",
+   "fallbackName": "Sorrel",
+   "era": "current",
+   "country": "Argentina",
+   "hand": "R",
+   "stats": [
+    16,
+    24,
+    27,
+    19,
+    14
+   ],
+   "serveMix": [
+    50,
+    25,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    70,
+    7,
+    20,
+    1,
+    2
+   ],
+   "net": 0.12,
+   "depth": "deep",
+   "patience": 0.55,
+   "risk": 0.65,
+   "defence": 0.65,
+   "dash": 0.6,
+   "surface": "clay",
+   "style": "A forehand-led clay attacker with heavy spin and pace.",
+   "patterns": [
+    "run around the backhand",
+    "hit heavy inside-out forehands",
+    "finish a short reply flat"
+   ],
+   "source": "https://www.tennisabstract.com/charting/FranciscoCerundolo.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 27,
+    "n": 8033
+   },
+   "sigs": [
+    "insideOut",
+    "attackShort"
+   ],
+   "tour": "ATP",
+   "useFallback": false,
+   "look": {
+    "accent": "#7a4e8c",
+    "hair": "#b08a52",
+    "hairStyle": "short"
+   },
+   "balance": [
+    0.987,
+    1.017,
+    0.964,
+    0.921,
+    0.804
+   ]
+  },
+  {
+   "id": "elena-rybakina",
+   "name": "Elena Rybakina",
+   "fallbackName": "Aster",
+   "era": "current",
+   "country": "Kazakhstan",
+   "hand": "R",
+   "stats": [
+    28,
+    27,
+    12,
+    16,
+    17
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    40,
+    7,
+    50,
+    2,
+    1
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.35,
+   "risk": 0.75,
+   "defence": 0.55,
+   "dash": 0.45,
+   "surface": "hard",
+   "style": "Big serve and flat, penetrating baseline shots.",
+   "patterns": [
+    "serve wide",
+    "attack the return",
+    "drive deep through the court"
+   ],
+   "source": "https://www.tennisabstract.com/charting/ElenaRybakina.html",
+   "evidence": {
+    "aces": 9,
+    "q3": 39,
+    "n": 26502
+   },
+   "sigs": [
+    "servePlus1",
+    "standIn"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f7d6d",
+    "hair": "#6e4a2c",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    0.818,
+    0.86,
+    1.236,
+    1.223,
+    1.293
+   ]
+  },
+  {
+   "id": "mirra-andreeva",
+   "name": "Mirra Andreeva",
+   "fallbackName": "Willow",
+   "era": "current",
+   "country": "Russia",
+   "hand": "R",
+   "stats": [
+    16,
+    18,
+    19,
+    24,
+    23
+   ],
+   "serveMix": [
+    50,
+    20,
+    30
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    58,
+    12,
+    23,
+    3,
+    4
+   ],
+   "net": 0.15,
+   "depth": "line",
+   "patience": 0.7,
+   "risk": 0.4,
+   "defence": 0.8,
+   "dash": 0.7,
+   "surface": "clay",
+   "style": "A tactically flexible mover who can defend and change direction.",
+   "patterns": [
+    "absorb a drive",
+    "redirect down the line",
+    "use a drop when the opponent retreats"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MirraAndreeva.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 28,
+    "n": 16064
+   },
+   "sigs": [
+    "redirect",
+    "dropShot"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#a0663a",
+    "hair": "#8a4a2a",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.19,
+    1.229,
+    1.062,
+    1.21,
+    1.833
+   ]
+  },
+  {
+   "id": "aryna-sabalenka",
+   "name": "Aryna Sabalenka",
+   "fallbackName": "Caper",
+   "era": "current",
+   "country": "Belarus",
+   "hand": "R",
+   "stats": [
+    25,
+    30,
+    14,
+    17,
+    14
+   ],
+   "serveMix": [
+    70,
+    15,
+    15
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    45,
+    5,
+    47,
+    1,
+    2
+   ],
+   "net": 0.1,
+   "depth": "line",
+   "patience": 0.3,
+   "risk": 0.85,
+   "defence": 0.55,
+   "dash": 0.55,
+   "surface": "hard",
+   "style": "A powerful first-striker who presses from both wings.",
+   "patterns": [
+    "serve wide",
+    "drive hard into open court",
+    "attack second serves early"
+   ],
+   "source": "https://www.tennisabstract.com/charting/ArynaSabalenka.html",
+   "evidence": {
+    "aces": 7,
+    "q3": 37,
+    "n": 63153
+   },
+   "sigs": [
+    "servePlus1",
+    "standIn",
+    "redirect"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#5b6b2f",
+    "hair": "#b08a52",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.577,
+    0.516,
+    0.777,
+    0.652,
+    0.25
+   ]
+  },
+  {
+   "id": "coco-gauff",
+   "name": "Coco Gauff",
+   "fallbackName": "Zuzu",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    20,
+    18,
+    19,
+    28,
+    15
+   ],
+   "serveMix": [
+    60,
+    20,
+    20
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    60,
+    8,
+    28,
+    2,
+    2
+   ],
+   "net": 0.16,
+   "depth": "line",
+   "patience": 0.65,
+   "risk": 0.45,
+   "defence": 0.9,
+   "dash": 0.9,
+   "surface": "hard",
+   "style": "A fast defender with an aggressive backhand and strong forward ability.",
+   "patterns": [
+    "dash into defence",
+    "redirect a backhand",
+    "approach behind a deep shot"
+   ],
+   "source": "https://www.tennisabstract.com/charting/CocoGauff.html",
+   "evidence": {
+    "aces": 5,
+    "q3": 29,
+    "n": 17479
+   },
+   "sigs": [
+    "retriever",
+    "redirect",
+    "attackShort"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#8f3f5a",
+    "hair": "#1d1d22",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.961,
+    0.941,
+    0.817,
+    0.936,
+    1.315
+   ]
+  },
+  {
+   "id": "jessica-pegula",
+   "name": "Jessica Pegula",
+   "fallbackName": "Cress",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    18,
+    24,
+    15,
+    21,
+    22
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    48,
+    8,
+    40,
+    2,
+    2
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.55,
+   "risk": 0.55,
+   "defence": 0.7,
+   "dash": 0.6,
+   "surface": "hard",
+   "style": "A compact, early-hitting baseliner who keeps the ball deep.",
+   "patterns": [
+    "block a return deep",
+    "take backhands early",
+    "redirect to the open side"
+   ],
+   "source": "https://www.tennisabstract.com/charting/JessicaPegula.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 28,
+    "n": 13841
+   },
+   "sigs": [
+    "returnMiddle",
+    "standIn",
+    "redirect"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#3d5a99",
+    "hair": "#4a3222",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    0.904,
+    0.915,
+    0.792,
+    0.902,
+    1.212
+   ]
+  },
+  {
+   "id": "elina-svitolina",
+   "name": "Elina Svitolina",
+   "fallbackName": "Myrtle",
+   "era": "current",
+   "country": "Ukraine",
+   "hand": "R",
+   "stats": [
+    16,
+    18,
+    20,
+    27,
+    19
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    62,
+    10,
+    24,
+    2,
+    2
+   ],
+   "net": 0.1,
+   "depth": "deep",
+   "patience": 0.8,
+   "risk": 0.35,
+   "defence": 0.9,
+   "dash": 0.8,
+   "surface": "hard",
+   "style": "A quick counterpuncher who turns defence into depth.",
+   "patterns": [
+    "chase wide",
+    "return deep through the middle",
+    "wait before redirecting"
+   ],
+   "source": "https://www.tennisabstract.com/charting/ElinaSvitolina.html",
+   "evidence": {
+    "aces": 5,
+    "q3": 28,
+    "n": 32107
+   },
+   "sigs": [
+    "retriever",
+    "returnMiddle"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#9a7b2d",
+    "hair": "#2a1d16",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    1.057,
+    1.044,
+    0.927,
+    1.013,
+    1.353
+   ]
+  },
+  {
+   "id": "linda-noskova",
+   "name": "Linda Nosková",
+   "fallbackName": "Cricket",
+   "era": "current",
+   "country": "Czechia",
+   "hand": "R",
+   "stats": [
+    24,
+    26,
+    15,
+    17,
+    18
+   ],
+   "serveMix": [
+    70,
+    15,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    43,
+    7,
+    47,
+    2,
+    1
+   ],
+   "net": 0.13,
+   "depth": "line",
+   "patience": 0.4,
+   "risk": 0.7,
+   "defence": 0.55,
+   "dash": 0.5,
+   "surface": "grass",
+   "style": "A direct server and powerful early striker.",
+   "patterns": [
+    "serve T",
+    "attack a short return",
+    "redirect a flat backhand"
+   ],
+   "source": "https://www.tennisabstract.com/charting/LindaNoskova.html",
+   "evidence": {
+    "aces": 6,
+    "q3": 37,
+    "n": 6930
+   },
+   "sigs": [
+    "servePlus1",
+    "attackShort",
+    "redirect"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#4f7f3f",
+    "hair": "#8a4a2a",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.71,
+    0.659,
+    0.61,
+    0.593,
+    0.25
+   ]
+  },
+  {
+   "id": "karolina-muchova",
+   "name": "Karolína Muchová",
+   "fallbackName": "Fable",
+   "era": "current",
+   "country": "Czechia",
+   "hand": "R",
+   "stats": [
+    19,
+    17,
+    17,
+    22,
+    25
+   ],
+   "serveMix": [
+    50,
+    20,
+    30
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    42,
+    24,
+    25,
+    4,
+    5
+   ],
+   "net": 0.25,
+   "depth": "line",
+   "patience": 0.55,
+   "risk": 0.55,
+   "defence": 0.75,
+   "dash": 0.7,
+   "surface": "grass",
+   "style": "A varied all-court player who uses touch to break rhythm.",
+   "patterns": [
+    "slice low",
+    "disguise a drop",
+    "follow an approach to volley"
+   ],
+   "source": "https://www.tennisabstract.com/charting/KarolinaMuchova.html",
+   "evidence": {
+    "aces": 5,
+    "q3": 31,
+    "n": 15868
+   },
+   "sigs": [
+    "slice",
+    "dropShot",
+    "sliceApproach"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#6b4a3a",
+    "hair": "#d0b070",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    1.277,
+    1.277,
+    1.392,
+    1.479,
+    1.868
+   ]
+  },
+  {
+   "id": "iga-swiatek",
+   "name": "Iga Świątek",
+   "fallbackName": "Cypress",
+   "era": "current",
+   "country": "Poland",
+   "hand": "R",
+   "stats": [
+    18,
+    22,
+    26,
+    21,
+    13
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    75,
+    6,
+    16,
+    1,
+    2
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.7,
+   "risk": 0.55,
+   "defence": 0.85,
+   "dash": 0.8,
+   "surface": "clay",
+   "style": "A fast, spin-heavy attacker who pressures the baseline.",
+   "patterns": [
+    "heavy forehand crosscourt",
+    "run around the backhand",
+    "step in on a short ball"
+   ],
+   "source": "https://www.tennisabstract.com/charting/IgaSwiatek.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 31,
+    "n": 40488
+   },
+   "sigs": [
+    "crossFh",
+    "insideOut",
+    "attackShort"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f6f9f",
+    "hair": "#2a1d16",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.066,
+    1.137,
+    0.816,
+    0.745,
+    0.586
+   ]
+  },
+  {
+   "id": "marta-kostyuk",
+   "name": "Marta Kostyuk",
+   "fallbackName": "Pollen",
+   "era": "current",
+   "country": "Ukraine",
+   "hand": "R",
+   "stats": [
+    19,
+    20,
+    18,
+    23,
+    20
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    55,
+    10,
+    30,
+    2,
+    3
+   ],
+   "net": 0.2,
+   "depth": "line",
+   "patience": 0.55,
+   "risk": 0.6,
+   "defence": 0.75,
+   "dash": 0.75,
+   "surface": "hard",
+   "style": "An athletic attacker with the movement to defend and the touch to advance.",
+   "patterns": [
+    "chase a wide drive",
+    "change direction",
+    "approach a short ball"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MartaKostyuk.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 30,
+    "n": 7441
+   },
+   "sigs": [
+    "retriever",
+    "redirect",
+    "attackShort"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#8a5a7a",
+    "hair": "#d0b070",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.097,
+    1.1,
+    0.902,
+    1.015,
+    1.394
+   ]
+  },
+  {
+   "id": "diana-shnaider",
+   "name": "Diana Shnaider",
+   "fallbackName": "Bamboo",
+   "era": "current",
+   "country": "Russia",
+   "hand": "L",
+   "stats": [
+    19,
+    25,
+    22,
+    19,
+    15
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    60,
+    8,
+    28,
+    2,
+    2
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.45,
+   "risk": 0.7,
+   "defence": 0.65,
+   "dash": 0.65,
+   "surface": "hard",
+   "style": "A left-handed attacker who uses spin and pace to open angles.",
+   "patterns": [
+    "lefty forehand crosscourt",
+    "serve wide on the ad side",
+    "accelerate into open court"
+   ],
+   "source": "https://www.tennisabstract.com/charting/DianaShnaider.html",
+   "evidence": {
+    "aces": 2,
+    "q3": 26,
+    "n": 5195
+   },
+   "sigs": [
+    "crossFh",
+    "attackShort"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#3f6f8f",
+    "hair": "#b08a52",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.021,
+    1.044,
+    1.081,
+    1.015,
+    0.938
+   ]
+  },
+  {
+   "id": "maja-chwalinska",
+   "name": "Maja Chwalińska",
+   "fallbackName": "Tansy",
+   "era": "current",
+   "country": "Poland",
+   "hand": "L",
+   "stats": [
+    12,
+    14,
+    21,
+    25,
+    28
+   ],
+   "serveMix": [
+    35,
+    25,
+    40
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    45,
+    30,
+    12,
+    5,
+    8
+   ],
+   "net": 0.14,
+   "depth": "deep",
+   "patience": 0.85,
+   "risk": 0.35,
+   "defence": 0.9,
+   "dash": 0.8,
+   "surface": "clay",
+   "style": "A touch-oriented defender who disrupts pace.",
+   "patterns": [
+    "slice low",
+    "drop a deep opponent",
+    "lob when they rush forward"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MajaChwalinska.html",
+   "evidence": {
+    "aces": 1,
+    "q3": 15,
+    "n": 1908
+   },
+   "sigs": [
+    "slice",
+    "dropShot",
+    "lobPass"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#7a4e8c",
+    "hair": "#d0b070",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.307,
+    1.307,
+    1.334,
+    1.474,
+    1.693
+   ]
+  },
+  {
+   "id": "iva-jovic",
+   "name": "Iva Jovic",
+   "fallbackName": "Mica",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    18,
+    23,
+    19,
+    21,
+    19
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    55,
+    7,
+    34,
+    2,
+    2
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.6,
+   "risk": 0.55,
+   "defence": 0.75,
+   "dash": 0.65,
+   "surface": "hard",
+   "style": "A developing aggressive baseliner with balanced movement.",
+   "patterns": [
+    "return deep",
+    "exchange crosscourt",
+    "step in to redirect down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/IvaJovic.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 28,
+    "n": 6542
+   },
+   "sigs": [
+    "returnMiddle",
+    "crossFh"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#2f7d6d",
+    "hair": "#9a9590",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    0.989,
+    0.934,
+    0.741,
+    0.728,
+    0.759
+   ]
+  },
+  {
+   "id": "elise-mertens",
+   "name": "Elise Mertens",
+   "fallbackName": "Olive",
+   "era": "current",
+   "country": "Belgium",
+   "hand": "R",
+   "stats": [
+    16,
+    18,
+    19,
+    24,
+    23
+   ],
+   "serveMix": [
+    50,
+    25,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    58,
+    15,
+    22,
+    3,
+    2
+   ],
+   "net": 0.17,
+   "depth": "line",
+   "patience": 0.75,
+   "risk": 0.4,
+   "defence": 0.8,
+   "dash": 0.65,
+   "surface": "hard",
+   "style": "A dependable all-court counterpuncher with net skills.",
+   "patterns": [
+    "sustain a deep rally",
+    "vary with slice",
+    "approach behind a short reply"
+   ],
+   "source": "https://www.tennisabstract.com/charting/EliseMertens.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 25,
+    "n": 9930
+   },
+   "sigs": [
+    "slice",
+    "sliceApproach"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#a0663a",
+    "hair": "#1d1d22",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.283,
+    1.345,
+    1.418,
+    1.517,
+    2.079
+   ]
+  },
+  {
+   "id": "alexandra-eala",
+   "name": "Alexandra Eala",
+   "fallbackName": "Lagoon",
+   "era": "current",
+   "country": "Philippines",
+   "hand": "L",
+   "stats": [
+    16,
+    23,
+    20,
+    23,
+    18
+   ],
+   "serveMix": [
+    50,
+    20,
+    30
+   ],
+   "servePlace": "body",
+   "shotMix": [
+    55,
+    8,
+    33,
+    2,
+    2
+   ],
+   "net": 0.12,
+   "depth": "line",
+   "patience": 0.55,
+   "risk": 0.65,
+   "defence": 0.75,
+   "dash": 0.75,
+   "surface": "hard",
+   "style": "A left-handed baseline attacker who takes the ball early.",
+   "patterns": [
+    "attack a second serve",
+    "hit lefty forehand crosscourt",
+    "redirect down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/AlexandraEala.html",
+   "evidence": {
+    "aces": 2,
+    "q3": 23,
+    "n": 3381
+   },
+   "sigs": [
+    "standIn",
+    "crossFh",
+    "redirect"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#5b6b2f",
+    "hair": "#2a1d16",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    1.038,
+    1.06,
+    0.849,
+    0.804,
+    0.983
+   ]
+  },
+  {
+   "id": "sorana-cirstea",
+   "name": "Sorana Cîrstea",
+   "fallbackName": "Petal",
+   "era": "current",
+   "country": "Romania",
+   "hand": "R",
+   "stats": [
+    19,
+    27,
+    14,
+    19,
+    21
+   ],
+   "serveMix": [
+    65,
+    15,
+    20
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    40,
+    7,
+    50,
+    2,
+    1
+   ],
+   "net": 0.11,
+   "depth": "line",
+   "patience": 0.35,
+   "risk": 0.8,
+   "defence": 0.5,
+   "dash": 0.5,
+   "surface": "hard",
+   "style": "A direct, high-risk baseline hitter.",
+   "patterns": [
+    "step in on a short ball",
+    "hit successive flat drives",
+    "attack the return"
+   ],
+   "source": "https://www.tennisabstract.com/charting/SoranaCirstea.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 27,
+    "n": 8029
+   },
+   "sigs": [
+    "attackShort",
+    "standIn"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#8f3f5a",
+    "hair": "#6e4a2c",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    1.016,
+    1.045,
+    1.268,
+    1.27,
+    1.531
+   ]
+  },
+  {
+   "id": "naomi-osaka",
+   "name": "Naomi Osaka",
+   "fallbackName": "Nimbus",
+   "era": "current",
+   "country": "Japan",
+   "hand": "R",
+   "stats": [
+    28,
+    28,
+    12,
+    16,
+    16
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "T",
+   "shotMix": [
+    38,
+    7,
+    52,
+    2,
+    1
+   ],
+   "net": 0.09,
+   "depth": "line",
+   "patience": 0.3,
+   "risk": 0.75,
+   "defence": 0.5,
+   "dash": 0.45,
+   "surface": "hard",
+   "style": "A powerful server and first-strike baseliner.",
+   "patterns": [
+    "flat serve T",
+    "attack the next forehand",
+    "drive the return deep"
+   ],
+   "source": "https://www.tennisabstract.com/charting/NaomiOsaka.html",
+   "evidence": {
+    "aces": 9,
+    "q3": 35,
+    "n": 16998
+   },
+   "sigs": [
+    "servePlus1",
+    "returnMiddle"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#3d5a99",
+    "hair": "#6e4a2c",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    0.655,
+    0.596,
+    0.545,
+    0.5,
+    0.25
+   ]
+  },
+  {
+   "id": "leylah-fernandez",
+   "name": "Leylah Fernandez",
+   "fallbackName": "Violet",
+   "era": "current",
+   "country": "Canada",
+   "hand": "L",
+   "stats": [
+    15,
+    21,
+    21,
+    24,
+    19
+   ],
+   "serveMix": [
+    50,
+    20,
+    30
+   ],
+   "servePlace": "adWide",
+   "shotMix": [
+    59,
+    10,
+    27,
+    2,
+    2
+   ],
+   "net": 0.15,
+   "depth": "line",
+   "patience": 0.6,
+   "risk": 0.6,
+   "defence": 0.8,
+   "dash": 0.8,
+   "surface": "hard",
+   "style": "A quick lefty who takes time away and redirects sharply.",
+   "patterns": [
+    "take the return early",
+    "use a lefty crosscourt angle",
+    "chase and counter down the line"
+   ],
+   "source": "https://www.tennisabstract.com/charting/LeylahFernandez.html",
+   "evidence": {
+    "aces": 3,
+    "q3": 27,
+    "n": 5963
+   },
+   "sigs": [
+    "standIn",
+    "angle",
+    "retriever"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#9a7b2d",
+    "hair": "#9a9590",
+    "hairStyle": "bun"
+   },
+   "balance": [
+    1.128,
+    1.157,
+    1.185,
+    1.194,
+    1.248
+   ]
+  },
+  {
+   "id": "madison-keys",
+   "name": "Madison Keys",
+   "fallbackName": "Kelp",
+   "era": "current",
+   "country": "USA",
+   "hand": "R",
+   "stats": [
+    25,
+    29,
+    12,
+    18,
+    16
+   ],
+   "serveMix": [
+    75,
+    10,
+    15
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    35,
+    7,
+    55,
+    2,
+    1
+   ],
+   "net": 0.11,
+   "depth": "line",
+   "patience": 0.25,
+   "risk": 0.85,
+   "defence": 0.5,
+   "dash": 0.45,
+   "surface": "hard",
+   "style": "A big-serving, powerful baseline attacker.",
+   "patterns": [
+    "flat serve wide",
+    "attack with a forehand",
+    "hit through the court early"
+   ],
+   "source": "https://www.tennisabstract.com/charting/MadisonKeys.html",
+   "evidence": {
+    "aces": 8,
+    "q3": 35,
+    "n": 11357
+   },
+   "sigs": [
+    "servePlus1",
+    "standIn"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#4f7f3f",
+    "hair": "#9a9590",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    0.774,
+    0.772,
+    1.027,
+    1.013,
+    1.075
+   ]
+  },
+  {
+   "id": "belinda-bencic",
+   "name": "Belinda Bencic",
+   "fallbackName": "Birch",
+   "era": "current",
+   "country": "Switzerland",
+   "hand": "R",
+   "stats": [
+    18,
+    22,
+    15,
+    22,
+    23
+   ],
+   "serveMix": [
+    55,
+    20,
+    25
+   ],
+   "servePlace": "wide",
+   "shotMix": [
+    45,
+    10,
+    40,
+    2,
+    3
+   ],
+   "net": 0.16,
+   "depth": "line",
+   "patience": 0.5,
+   "risk": 0.6,
+   "defence": 0.7,
+   "dash": 0.6,
+   "surface": "hard",
+   "style": "An early ball-striker who uses timing and placement.",
+   "patterns": [
+    "step in on the return",
+    "redirect a backhand",
+    "follow a deep approach forward"
+   ],
+   "source": "https://www.tennisabstract.com/charting/BelindaBencic.html",
+   "evidence": {
+    "aces": 4,
+    "q3": 28,
+    "n": 11161
+   },
+   "sigs": [
+    "standIn",
+    "redirect",
+    "attackShort"
+   ],
+   "tour": "WTA",
+   "useFallback": false,
+   "look": {
+    "accent": "#6b4a3a",
+    "hair": "#8a4a2a",
+    "hairStyle": "pony"
+   },
+   "balance": [
+    1.082,
+    1.106,
+    1.328,
+    1.445,
+    1.933
+   ]
+  }
+ ]
+}

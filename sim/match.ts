@@ -59,6 +59,7 @@ import {
   TOSS_Z0,
   VOLLEY_PERFECT_MS,
   type ArchetypeId,
+  type Stats,
   type ServeKind,
   type ShotType,
   type Surface,
@@ -80,6 +81,7 @@ export interface PlayerConfig {
   name: string;
   archetype: ArchetypeId;
   lefty: boolean;
+  stats?: Stats; // a player-style bot's own 100-point line; otherwise the archetype's
 }
 
 export interface MatchConfig {
@@ -311,8 +313,8 @@ export function toCourtY(side: number, D: number): number {
   return -side * D;
 }
 
-export function stats(p: number, s: MatchState) {
-  return ARCHETYPES[s.cfg.players[p].archetype].stats;
+export function stats(p: number, s: MatchState): Stats {
+  return s.cfg.players[p].stats ?? ARCHETYPES[s.cfg.players[p].archetype].stats;
 }
 
 export function serverIdx(s: MatchState): number {

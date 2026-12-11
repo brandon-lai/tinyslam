@@ -8,6 +8,8 @@ import { DRILL_NET_D } from "./drill";
 import { CONTACT_AHEAD, COURT_HALF_L, DASH_GAP_MS, DASH_STAMINA, IN, RUN_SPEED, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
 import { clamp, rngGauss, rngNext, type Rng } from "./math";
 import { ballPath, contactFor, tossApexMs, type Input, type MatchState } from "./match";
+import { deuceSide } from "./rules";
+import { type BotStyle, type Sig } from "./style";
 
 export interface CpuProfile {
   reactMs: number;
@@ -27,6 +29,7 @@ export interface CpuProfile {
   dash?: number; // chance of a deliberate double-tap dash when it can't reach a ball in time
   coop?: boolean; // the rally-practice partner: plain rally balls (the sim places them), home spot by focus
   safe?: boolean; // never aims for a line: rallies down the middle (the practice gate's scripted player)
+  style?: BotStyle; // a player-style bot: what it chooses to do (the level still sets how well)
 }
 
 // Level table. Timing spread is the lever that matters most; the rest keep low levels
@@ -72,6 +75,16 @@ export interface Cpu {
   wantDash: boolean; // this ball needs a dash
   dashStep: number; // 0 idle; 1–4 walking through the off/on/off/on double tap
   reach: boolean; // the last plan found a contact it can get to in time
+  // Player-style bots only.
+  approach: boolean; // heading to the net after this shot
+  pointTick: number; // phaseTick of the point (or serve) in progress
+  mixN: number[]; // groundstrokes chosen so far, by MIX order
+  serveN: number[]; // first serves chosen so far, by SERVE_MIX order
+  placeN: number[]; // first-serve placements so far: T, wide, body
+  pts: number; // points played and points with a net approach, for the net-share target
+  netPts: number;
+  netThisPoint: boolean;
+  seenBall: number;
 }
 
 export function newCpu(level: number | CpuProfile, seed: number, assistOnly = false): Cpu {
@@ -99,6 +112,15 @@ export function newCpu(level: number | CpuProfile, seed: number, assistOnly = fa
     wantDash: false,
     dashStep: 0,
     reach: false,
+    approach: false,
+    pointTick: -1,
+    mixN: [0, 0, 0, 0, 0],
+    serveN: [0, 0, 0],
+    placeN: [0, 0, 0],
+    pts: 0,
+    netPts: 0,
+    netThisPoint: false,
+    seenBall: -1,
   };
 }
 
@@ -142,6 +164,7 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
   let bestScore = 1e9;
   let bx = 0;
   let by = 0;
+  let bSide = 1;
   const k0 = Math.max(1, s.ballTick - path.start);
   const isServe = s.rally === 1;
   for (let k = k0; k < path.len - 1; k++) {
@@ -171,15 +194,32 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
       best = k;
       bx = sx;
       by = sy;
+      bSide = side;
     }
   }
   c.plannedFor = s.ballVersion;
   const tight = best < 0 || bestScore >= 100;
   c.reach = !tight;
+  const st = c.prof.style;
+  let fh = bSide * p.hand >= 0;
+  if (st && !tight && !fh && p.side * by > SERVICE_LINE + 1) {
+    // Run around the backhand: stand so the ball comes to the forehand, if there's time.
+    const plus1 = s.score.server === i && s.rally === 2 && has(st, "servePlus1");
+    if ((has(st, "insideOut") && rngNext(c.rng) < 0.6) || (plus1 && rngNext(c.rng) < 0.5)) {
+      const sx = path.x[best] - -p.side * p.hand * 0.55;
+      const dist = Math.sqrt((sx - p.x) * (sx - p.x) + (by - p.y) * (by - p.y));
+      if (dist / speed + 0.35 <= ((path.start + best) * TICK_MS - now) / 1000) {
+        bx = sx;
+        fh = true;
+      }
+    }
+  }
   // Far ball: a level that dashes double-taps toward it (the same input a person uses).
   const run = best >= 0 ? Math.sqrt((bx - p.x) * (bx - p.x) + (by - p.y) * (by - p.y)) : 0;
-  const far = run >= 4.5 && run / speed + 0.25 > ((path.start + best) * TICK_MS - now) / 1000 - 0.15;
-  c.wantDash = far && p.stamina >= DASH_STAMINA + 10 && rngNext(c.rng) < (c.prof.dash ?? 0);
+  // A retriever ("dashes for everything") also dashes on nearer balls it would only just reach.
+  const ret = st && has(st, "retriever");
+  const far = run >= (ret ? 3.5 : 4.5) && run / speed + (ret ? 0.4 : 0.25) > ((path.start + best) * TICK_MS - now) / 1000 - 0.15;
+  c.wantDash = far && p.stamina >= DASH_STAMINA + 10 && rngNext(c.rng) < (st ? styleDash(c.prof, st) : (c.prof.dash ?? 0));
   c.dashStep = 0;
   if (best < 0) {
     c.tx = p.x;
@@ -196,6 +236,12 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
   const oppDeep = o.side * o.y > COURT_HALF_L + 1.5;
   const zAt = best >= 0 ? path.z[best] : 1;
   const near = p.side * by < SERVICE_LINE + 1;
+  if (st && !c.prof.coop) {
+    styleShot(s, i, c, st, { tight, isServe, oppAtNet, oppDeep, near, fh, bx, by, volley: best >= 0 && path.n[best] === 0 });
+    c.err = timingErr(c);
+    c.chargeMs = c.key === IN.J || c.key === IN.K ? 300 + rngNext(c.rng) * 300 : 250;
+    return;
+  }
   const v = rngNext(c.rng);
   c.key = IN.J;
   c.shift = false;
@@ -293,6 +339,14 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
   let b = 0;
   let r = 0;
   const holding = p.charging !== 0;
+  const st = c.prof.style;
+  if (st) pointBook(s, i, c);
+  if (st && s.phase === "serve" && s.score.server !== i && !c.assistOnly) {
+    // The receiver takes its return stance: in close, on the line or far back.
+    b = unchatter(s, i, steer(s, i, p.x, p.side * returnStance(st), 0.2));
+    c.lastDir = b;
+    return { b, r: 0 };
+  }
   if (s.phase === "serve") {
     if (s.score.server === i) {
       if (c.plannedPoint !== s.phaseTick) {
@@ -306,6 +360,10 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
         // A kind first opponent: no aim (the sim aims a no-direction serve at the
         // receiver) and an early release that keeps the pace returnable.
         c.serveAim = ease > 0 ? 0 : a < 0.4 ? IN.LEFT : a < 0.8 ? IN.RIGHT : 0;
+        if (c.prof.style) {
+          styleServe(s, i, c, c.prof.style);
+          if (ease > 0) c.serveAim = 0; // levels 1–2 stay kind: the style picks the kind only
+        }
         c.serveErr = ease > 0 ? Math.min(-(SERVE_PERFECT_MS + ease) + g * 20, -(SERVE_PERFECT_MS + 30)) : c.prof.timingBias + g * c.prof.serveSd;
       }
       const key = c.serveKind === "slice" ? IN.K : IN.J;
@@ -360,8 +418,279 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
     return { b, r: Math.round(r) };
   }
   // Ball going away: recover.
-  const spot = c.prof.coop ? homeSpot(s, i) : recoverSpot(s, i);
+  const spot = c.prof.coop ? homeSpot(s, i) : st ? styleRecover(s, i, c, st) : recoverSpot(s, i);
   b = unchatter(s, i, steer(s, i, spot.x, spot.y, 0.3));
   c.lastDir = b;
   return { b, r: 0 };
+}
+
+// ——— player-style bots ———
+// A style decides what the bot chooses: serve kind and placement, shot type, direction,
+// court position and when it comes in. Shot and serve mixes are steered toward the style's
+// targets with a quota sampler (the type furthest behind its share is the likeliest pick),
+// so a match's mix lands near the configured one while each choice still waits for a ball
+// that suits it: drops need a short ball, lobs a net player, flat drives some stamina.
+
+function has(st: BotStyle, g: Sig): boolean {
+  return st.sigs.indexOf(g) >= 0;
+}
+
+export function styleDash(prof: CpuProfile, st: BotStyle): number {
+  let d = ((prof.dash ?? 0) * st.dash) / 0.65;
+  if (has(st, "retriever")) d *= 1.3;
+  return clamp(d, 0, 1);
+}
+
+// Pick index k with weight allow·mult·(how far k is behind its target share, plus its share).
+function quota(rng: Rng, target: number[], n: number[], mult: number[]): number {
+  let total = 0;
+  for (const x of n) total += x;
+  const w: number[] = [];
+  let sum = 0;
+  for (let k = 0; k < target.length; k++) {
+    const t = target[k] / 100;
+    const deficit = Math.min(t * (total + 1) - n[k], 3);
+    const x = mult[k] > 0 ? mult[k] * Math.max(0, deficit + t) : 0;
+    w.push(x);
+    sum += x;
+  }
+  if (sum <= 0) {
+    // Nothing allowed is behind: take the allowed type with the largest target.
+    let b = 0;
+    for (let k = 1; k < target.length; k++) if (mult[k] > 0 && (mult[b] <= 0 || target[k] > target[b])) b = k;
+    return b;
+  }
+  let r = rngNext(rng) * sum;
+  for (let k = 0; k < w.length; k++) {
+    r -= w[k];
+    if (r < 0) return k;
+  }
+  return w.length - 1;
+}
+
+export function netTarget(s: MatchState, st: BotStyle): number {
+  return clamp(st.net * (has(st, "grassNet") && s.cfg.surface === "grass" ? 1.8 : 1), 0, 0.85);
+}
+
+// Behind its share of points with a net approach?
+function wantsNet(s: MatchState, c: Cpu, st: BotStyle): boolean {
+  if (c.netThisPoint || c.approach) return false;
+  return c.netPts + 0.5 < netTarget(s, st) * (c.pts + 1);
+}
+
+// Points bookkeeping: called each tick; on a new point, count the last one.
+function pointBook(s: MatchState, i: number, c: Cpu): void {
+  const played = s.stats[0].points + s.stats[1].points;
+  if (played !== c.pointTick) {
+    if (c.pointTick >= 0) {
+      c.pts++;
+      if (c.netThisPoint) c.netPts++;
+    }
+    c.pointTick = played;
+    c.netThisPoint = false;
+    c.approach = false;
+  }
+  // Judge net position as each opponent shot leaves the racket (the same rule the
+  // fingerprint tests use).
+  if (s.phase === "rally" && s.ballVersion !== c.seenBall) {
+    c.seenBall = s.ballVersion;
+    if (s.lastHitter === 1 - i && atNet(s, i)) c.netThisPoint = true;
+  }
+}
+
+// At the net, or on the way in: inside NET_ZONE, or well inside the baseline and moving in.
+export const NET_ZONE = 8;
+export function atNet(s: MatchState, i: number): boolean {
+  const p = s.players[i];
+  const d = p.side * p.y;
+  return d < NET_ZONE || (d < COURT_HALF_L - 1.4 && -p.side * p.vy > 1.5);
+}
+
+const MIX_KEY = [IN.J, IN.K, IN.J, IN.L, IN.I];
+
+interface ShotCtx {
+  tight: boolean;
+  isServe: boolean; // returning a serve
+  oppAtNet: boolean;
+  oppDeep: boolean;
+  near: boolean;
+  fh: boolean;
+  bx: number;
+  by: number;
+  volley: boolean;
+}
+
+function styleShot(s: MatchState, i: number, c: Cpu, st: BotStyle, x: ShotCtx): void {
+  const p = s.players[i];
+  const o = s.players[1 - i];
+  const rng = c.rng;
+  const lv = c.prof;
+  const myD = p.side * x.by; // contact distance from the net
+  const short = myD < COURT_HALF_L - 1;
+  const serving = s.score.server === i;
+  const plus1 = serving && s.rally === 2 && has(st, "servePlus1");
+  const myShot = s.rally >> 1; // my shots this point before this one (roughly)
+  const Xc = -p.side * x.bx; // contact x, my frame
+  const contactSide = Xc > 0.8 ? 1 : Xc < -0.8 ? -1 : (x.fh ? 1 : -1) * p.hand;
+  const cross = contactSide > 0 ? IN.LEFT : IN.RIGHT;
+  const line = contactSide > 0 ? IN.RIGHT : IN.LEFT;
+  const oX = -p.side * o.x;
+  const away = oX > 0.6 ? IN.LEFT : oX < -0.6 ? IN.RIGHT : rngNext(rng) < 0.5 ? IN.LEFT : IN.RIGHT;
+  c.shift = false;
+  c.aim = 0;
+  c.aimMs = 120;
+  let approach = false;
+  const pLine = clamp(lv.aim * (0.4 + 0.9 * st.risk), 0, 1);
+
+  if (x.volley) {
+    // At the net: punch it away from the opponent; touch players angle it or drop it.
+    c.key = rngNext(rng) < 0.35 ? IN.K : IN.J;
+    if (has(st, "dropVolley") && x.oppDeep !== false && rngNext(rng) < 0.35) c.key = IN.I;
+    c.aim = away;
+    if (has(st, "angle") && rngNext(rng) < 0.5) c.aim = away | IN.DOWN;
+    c.aimMs = rngNext(rng) < pLine ? 330 : 200;
+    c.approach = true;
+    return;
+  }
+
+  // Groundstroke (the return included).
+  const mult = [1, 1, 1, 1, 1];
+  // lob: mostly against a net player or when stretched
+  mult[3] = x.oppAtNet ? (has(st, "lobPass") ? 6 : 3) : x.tight ? 1.5 : 0.25;
+  // drop: needs a short ball, or the drop-shot habit and a ball it isn't stretched for
+  mult[4] = x.tight || x.oppAtNet ? 0 : short ? (x.oppDeep ? 4 : 2) : has(st, "dropShot") && myD < COURT_HALF_L + 1.2 ? (x.oppDeep ? 2 : 1) : 0;
+  // flat: needs a ball to hit and some legs
+  mult[2] = x.tight ? 0.15 : p.stamina < 25 ? 0.2 : short || x.near ? 1.6 : 1;
+  if (x.isServe && !has(st, "standIn")) mult[2] *= 0.6;
+  // Patience decides when the flat ball comes: the impatient hit through the court in the
+  // first exchanges, the patient build first (the quota keeps the match's mix on target).
+  if (!x.isServe && myShot <= 2) mult[2] *= clamp(1.8 - 2 * st.patience, 0.3, 1.6);
+  if (has(st, "slice")) {
+    mult[1] *= x.fh ? 0.35 : 3;
+  }
+  if (x.oppAtNet && has(st, "passing")) mult[2] *= 2;
+  let k = quota(rng, st.shotMix, c.mixN, mult);
+
+  // Habits that override the sampler (still counted, so the sampler rebalances).
+  const wantNet = wantsNet(s, c, st);
+  if (x.isServe) {
+    if (has(st, "chipCharge") && wantNet && rngNext(rng) < 0.85) {
+      k = 1;
+      approach = true;
+    } else if (has(st, "standIn") && s.serveNum === 2 && !x.tight && p.stamina >= 25 && rngNext(rng) < 0.6) k = 2;
+  } else if (plus1 && x.fh && !x.tight && p.stamina >= 20 && rngNext(rng) < 0.7) {
+    k = 2;
+    approach = wantNet && rngNext(rng) < 0.5;
+  }
+  else if (short && !x.tight && !x.oppAtNet) {
+    if (has(st, "sliceApproach") && wantNet && rngNext(rng) < 0.8) {
+      k = 1;
+      approach = true;
+    } else if (has(st, "attackShort") && rngNext(rng) < 0.55 && p.stamina >= 20) {
+      k = 2;
+      // Follows the drive in: always when behind on net points, and by habit in
+      // proportion to how much of a net player it is otherwise.
+      approach = rngNext(rng) < (wantNet ? 0.75 : clamp(st.net * 3, 0, 0.7));
+    }
+  }
+  if (x.tight && rngNext(rng) < lv.iq * (0.45 + 0.6 * st.defence)) {
+    // Stretched: a safe ball, no power and no line, deep through the middle. The type
+    // still follows the style (a high lob for the moonballers, more slice for slicers).
+    k = quota(rng, st.shotMix, c.mixN, [1, 1.5, 0, x.oppAtNet || has(st, "moonball") ? 3 : 0.3, 0]);
+    c.mixN[k]++;
+    c.key = MIX_KEY[k];
+    c.aim = k === 3 ? IN.UP : 0;
+    c.aimMs = k === 3 ? 200 : 0;
+    return;
+  }
+  c.mixN[k]++;
+  c.key = MIX_KEY[k];
+  c.shift = k === 2;
+  if (k === 4) {
+    c.aim = rngNext(rng) < 0.5 ? cross | IN.DOWN : line | IN.DOWN;
+    c.aimMs = 150;
+    if (has(st, "dropShot") || wantNet) approach = rngNext(rng) < 0.6;
+  } else if (k === 3) {
+    c.aim = (x.oppAtNet ? away : 0) | IN.UP;
+    c.aimMs = 200;
+  } else {
+    // Direction: crosscourt while it builds the point, then away or down the line.
+    // A redirecting style changes direction inside the first exchanges, however patient.
+    // An inside-out forehand player takes the forehand line sooner too.
+    const wait = has(st, "redirect") ? Math.round(st.patience) : Math.max(0, 1 + Math.round(st.patience * 5) - (has(st, "insideOut") && x.fh ? 2 : 0));
+    if (x.isServe && has(st, "returnMiddle") && rngNext(rng) < 0.75) {
+      c.aim = IN.UP;
+      c.aimMs = 200;
+    } else if (x.oppAtNet) {
+      c.aim = has(st, "passing") || rngNext(rng) < 0.5 ? line : cross;
+      c.aimMs = rngNext(rng) < pLine ? 330 : 200;
+    } else if (has(st, "crossFh") && x.fh && rngNext(rng) < 0.8) {
+      c.aim = cross;
+      c.aimMs = rngNext(rng) < pLine ? 330 : 120;
+    } else if (myShot < wait && !plus1 && !(short && k === 2)) {
+      c.aim = cross;
+      if (has(st, "angle") && rngNext(rng) < 0.3) c.aim |= IN.DOWN;
+      c.aimMs = rngNext(rng) < pLine * 0.6 ? 330 : 120;
+    } else {
+      c.aim = rngNext(rng) < 0.55 ? line : away;
+      if (has(st, "angle") && rngNext(rng) < 0.25) c.aim = cross | IN.DOWN;
+      c.aimMs = rngNext(rng) < pLine ? 330 : 120;
+    }
+    // Deep players add length.
+    if (st.depth === "deep" && !(c.aim & IN.DOWN) && rngNext(rng) < 0.35) c.aim |= IN.UP;
+  }
+  // A generic approach when the style is behind on net points: behind a short ball, or
+  // (for the net players) behind any solid drive from near the baseline.
+  // The further behind, the readier it is to come in.
+  if (!approach && wantNet && !x.tight && k < 3) {
+    const want = netTarget(s, st) * (c.pts + 1);
+    const behind = clamp((want - c.netPts) / want, 0, 1);
+    if (short ? rngNext(rng) < 0.8 : myD < COURT_HALF_L + 0.8 && rngNext(rng) < clamp(netTarget(s, st) * 1.6 * (1 + 2 * behind), 0, 0.9)) approach = true;
+  }
+  if (approach) c.approach = true;
+}
+
+// First serve of a point: kind from the serve mix, then placement.
+function styleServe(s: MatchState, i: number, c: Cpu, st: BotStyle): void {
+  const rng = c.rng;
+  if (s.serveNum === 2) c.serveKind = rngNext(rng) < 0.8 ? "kick" : "slice";
+  else {
+    const k = quota(rng, st.serveMix, c.serveN, [1, 1, 1]);
+    c.serveN[k]++;
+    c.serveKind = (["flat", "kick", "slice"] as ServeKind[])[k];
+  }
+  // Placement in the server's frame: deuce court LEFT = wide, RIGHT = T; ad court mirrored.
+  const deuce = deuceSide(s.score);
+  const T = deuce ? IN.RIGHT : IN.LEFT;
+  const W = deuce ? IN.LEFT : IN.RIGHT;
+  let pref = st.servePlace;
+  // "wide" favours the server's natural slice court (deuce for a right-hander, ad for a
+  // left-hander) and is the plain mix on the other; "adWide" is the lefty's ad-court pattern.
+  if (pref === "adWide") pref = deuce ? "mix" : "wide";
+  else if (pref === "wide" && deuce === s.cfg.players[i].lefty) pref = "mix";
+  const a = rngNext(rng);
+  if (pref === "mix") c.serveAim = a < 0.4 ? W : a < 0.8 ? T : 0;
+  else {
+    const main = pref === "T" ? T : pref === "wide" ? W : 0;
+    const rest = pref === "T" ? [W, 0] : pref === "wide" ? [T, 0] : [W, T];
+    c.serveAim = a < 0.6 ? main : a < 0.8 ? rest[0] : rest[1];
+  }
+  // Follow the serve in: the serve-and-volleyers when behind on net points.
+  const sv = has(st, "serveVolley") ? 0.95 : 0.12;
+  if (wantsNet(s, c, st) && rngNext(rng) < sv) c.approach = true;
+}
+
+// Return stance (distance behind the net) before the toss.
+function returnStance(st: BotStyle): number {
+  if (has(st, "standIn")) return COURT_HALF_L - 0.5;
+  if (has(st, "standDeep")) return COURT_HALF_L + 2.8;
+  return st.depth === "deep" ? COURT_HALF_L + 1.4 : st.depth === "inside" ? COURT_HALF_L : COURT_HALF_L + 0.5;
+}
+
+function styleRecover(s: MatchState, i: number, c: Cpu, st: BotStyle): { x: number; y: number } {
+  const p = s.players[i];
+  const b = s.ball;
+  if (c.approach) return { x: clamp(b.x * 0.5, -2.5, 2.5), y: p.side * (SERVICE_LINE - 2.4) };
+  const back = st.depth === "deep" ? 1.6 : st.depth === "line" ? 0.6 : 0;
+  return { x: clamp(b.x * 0.35, -2, 2), y: p.side * (COURT_HALF_L + back) };
 }

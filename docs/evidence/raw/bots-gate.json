@@ -1,0 +1,7954 @@
+{
+ "summary": {
+  "level": 4,
+  "roundRobinGamesPerPair": 4,
+  "trainPerBot": 20,
+  "holdPerBot": 10,
+  "targets": {
+   "within": 405,
+   "of": 406
+  },
+  "direction": {
+   "ok": 252,
+   "of": 252,
+   "fails": []
+  },
+  "legendsTop1": 98,
+  "currentTop3": 99.5,
+  "currentTop1": 92.8,
+  "pairs": {
+   "ok": 42,
+   "of": 42,
+   "fails": []
+  },
+  "fairness": [
+   {
+    "level": 1,
+    "max": {
+     "id": "arthur-fils",
+     "rate": 0.592
+    },
+    "min": {
+     "id": "taylor-fritz",
+     "rate": 0.382
+    },
+    "over65": 0
+   },
+   {
+    "level": 2,
+    "max": {
+     "id": "taylor-fritz",
+     "rate": 0.596
+    },
+    "min": {
+     "id": "marta-kostyuk",
+     "rate": 0.382
+    },
+    "over65": 0
+   },
+   {
+    "level": 3,
+    "max": {
+     "id": "rod-laver",
+     "rate": 0.579
+    },
+    "min": {
+     "id": "iga-swiatek",
+     "rate": 0.421
+    },
+    "over65": 0
+   },
+   {
+    "level": 4,
+    "max": {
+     "id": "tommy-paul",
+     "rate": 0.61
+    },
+    "min": {
+     "id": "chris-evert",
+     "rate": 0.399
+    },
+    "over65": 0
+   },
+   {
+    "level": 5,
+    "max": {
+     "id": "andre-agassi",
+     "rate": 0.583
+    },
+    "min": {
+     "id": "pete-sampras",
+     "rate": 0.333
+    },
+    "over65": 0
+   }
+  ],
+  "ms": {
+   "fingerprints": 61272,
+   "roundRobin": 91631
+  }
+ },
+ "baseline": {
+  "fsFlat": 0.577,
+  "fsKick": 0.179,
+  "fsSlice": 0.244,
+  "placeT": 0.41,
+  "placeWide": 0.384,
+  "placeBody": 0.206,
+  "top": 0.5,
+  "slice": 0.135,
+  "flat": 0.319,
+  "lob": 0.024,
+  "drop": 0.023,
+  "net": 0.145,
+  "stance": 0.39,
+  "recover": -1.771,
+  "dash": 0.226,
+  "rally": 3.321,
+  "fh": 0.502,
+  "dtl": 0.386,
+  "aces": 12.619,
+  "kmh": 96.525,
+  "serveKmh": 150.28,
+  "hand": 1,
+  "earlyDtl": 0.371,
+  "plus1Flat": 0.341,
+  "adWide": 0.393,
+  "sv": 0.091,
+  "shortFlat": 0.393,
+  "shortIn": 0.336,
+  "earlyFlat": 0.363,
+  "win": 0.519
+ },
+ "bots": [
+  {
+   "id": "novak-djokovic",
+   "mean": {
+    "fsFlat": 0.647,
+    "fsKick": 0.151,
+    "fsSlice": 0.202,
+    "placeT": 0.617,
+    "placeWide": 0.194,
+    "placeBody": 0.189,
+    "top": 0.672,
+    "slice": 0.092,
+    "flat": 0.194,
+    "lob": 0.022,
+    "drop": 0.02,
+    "net": 0.128,
+    "stance": 0.392,
+    "recover": -1.166,
+    "dash": 0.82,
+    "rally": 4.245,
+    "fh": 0.505,
+    "dtl": 0.651,
+    "aces": 5.511,
+    "kmh": 96.616,
+    "serveKmh": 149.254,
+    "hand": 1,
+    "earlyDtl": 0.686,
+    "plus1Flat": 0.148,
+    "adWide": 0.205,
+    "sv": 0.05,
+    "shortFlat": 0.234,
+    "shortIn": 0.282,
+    "earlyFlat": 0.154,
+    "win": 0.479
+   },
+   "legendHold": 1,
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "roger-federer",
+   "mean": {
+    "fsFlat": 0.599,
+    "fsKick": 0.149,
+    "fsSlice": 0.251,
+    "placeT": 0.305,
+    "placeWide": 0.498,
+    "placeBody": 0.197,
+    "top": 0.421,
+    "slice": 0.261,
+    "flat": 0.252,
+    "lob": 0.027,
+    "drop": 0.039,
+    "net": 0.192,
+    "stance": 0.027,
+    "recover": -2.742,
+    "dash": 0.207,
+    "rally": 3.527,
+    "fh": 0.495,
+    "dtl": 0.563,
+    "aces": 17.714,
+    "kmh": 87.903,
+    "serveKmh": 154.713,
+    "hand": 1,
+    "earlyDtl": 0.66,
+    "plus1Flat": 0.406,
+    "adWide": 0.375,
+    "sv": 0.106,
+    "shortFlat": 0.238,
+    "shortIn": 0.409,
+    "earlyFlat": 0.325,
+    "win": 0.478
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "rafael-nadal",
+   "mean": {
+    "fsFlat": 0.349,
+    "fsKick": 0.252,
+    "fsSlice": 0.399,
+    "placeT": 0.286,
+    "placeWide": 0.501,
+    "placeBody": 0.213,
+    "top": 0.72,
+    "slice": 0.099,
+    "flat": 0.151,
+    "lob": 0.02,
+    "drop": 0.01,
+    "net": 0.114,
+    "stance": 1.562,
+    "recover": -0.295,
+    "dash": 0.355,
+    "rally": 3.78,
+    "fh": 0.517,
+    "dtl": 0.495,
+    "aces": 9.094,
+    "kmh": 94.713,
+    "serveKmh": 136.295,
+    "hand": -1,
+    "earlyDtl": 0.558,
+    "plus1Flat": 0.144,
+    "adWide": 0.601,
+    "sv": 0.056,
+    "shortFlat": 0.177,
+    "shortIn": 0.322,
+    "earlyFlat": 0.129,
+    "win": 0.475
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "pete-sampras",
+   "mean": {
+    "fsFlat": 0.647,
+    "fsKick": 0.198,
+    "fsSlice": 0.155,
+    "placeT": 0.612,
+    "placeWide": 0.181,
+    "placeBody": 0.207,
+    "top": 0.353,
+    "slice": 0.233,
+    "flat": 0.37,
+    "lob": 0.026,
+    "drop": 0.018,
+    "net": 0.457,
+    "stance": 0.051,
+    "recover": -3.927,
+    "dash": 0.156,
+    "rally": 3.511,
+    "fh": 0.522,
+    "dtl": 0.707,
+    "aces": 7.431,
+    "kmh": 94.957,
+    "serveKmh": 166.359,
+    "hand": 1,
+    "earlyDtl": 0.784,
+    "plus1Flat": 0.414,
+    "adWide": 0.195,
+    "sv": 0.754,
+    "shortFlat": 0.397,
+    "shortIn": 0.488,
+    "earlyFlat": 0.419,
+    "win": 0.444
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "andre-agassi",
+   "mean": {
+    "fsFlat": 0.692,
+    "fsKick": 0.105,
+    "fsSlice": 0.203,
+    "placeT": 0.299,
+    "placeWide": 0.485,
+    "placeBody": 0.216,
+    "top": 0.439,
+    "slice": 0.093,
+    "flat": 0.443,
+    "lob": 0.018,
+    "drop": 0.007,
+    "net": 0.115,
+    "stance": -0.178,
+    "recover": -1.926,
+    "dash": 0.219,
+    "rally": 3.284,
+    "fh": 0.489,
+    "dtl": 0.766,
+    "aces": 14.295,
+    "kmh": 103.838,
+    "serveKmh": 150.428,
+    "hand": 1,
+    "earlyDtl": 0.755,
+    "plus1Flat": 0.483,
+    "adWide": 0.372,
+    "sv": 0.055,
+    "shortFlat": 0.594,
+    "shortIn": 0.27,
+    "earlyFlat": 0.5,
+    "win": 0.467
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "john-mcenroe",
+   "mean": {
+    "fsFlat": 0.304,
+    "fsKick": 0.204,
+    "fsSlice": 0.493,
+    "placeT": 0.364,
+    "placeWide": 0.41,
+    "placeBody": 0.227,
+    "top": 0.278,
+    "slice": 0.429,
+    "flat": 0.204,
+    "lob": 0.04,
+    "drop": 0.049,
+    "net": 0.473,
+    "stance": 0.014,
+    "recover": -4.3,
+    "dash": 0.184,
+    "rally": 3.712,
+    "fh": 0.489,
+    "dtl": 0.451,
+    "aces": 14.547,
+    "kmh": 76.74,
+    "serveKmh": 145.465,
+    "hand": -1,
+    "earlyDtl": 0.466,
+    "plus1Flat": 0.299,
+    "adWide": 0.514,
+    "sv": 0.644,
+    "shortFlat": 0.169,
+    "shortIn": 0.512,
+    "earlyFlat": 0.312,
+    "win": 0.443
+   },
+   "legendHold": 0.9
+  },
+  {
+   "id": "bjorn-borg",
+   "mean": {
+    "fsFlat": 0.453,
+    "fsKick": 0.251,
+    "fsSlice": 0.295,
+    "placeT": 0.265,
+    "placeWide": 0.548,
+    "placeBody": 0.187,
+    "top": 0.748,
+    "slice": 0.131,
+    "flat": 0.101,
+    "lob": 0.01,
+    "drop": 0.01,
+    "net": 0.178,
+    "stance": 1.558,
+    "recover": -1.287,
+    "dash": 0.646,
+    "rally": 4.1,
+    "fh": 0.529,
+    "dtl": 0.324,
+    "aces": 10.756,
+    "kmh": 91.319,
+    "serveKmh": 138.406,
+    "hand": 1,
+    "earlyDtl": 0.287,
+    "plus1Flat": 0.087,
+    "adWide": 0.454,
+    "sv": 0.099,
+    "shortFlat": 0.123,
+    "shortIn": 0.415,
+    "earlyFlat": 0.08,
+    "win": 0.495
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "rod-laver",
+   "mean": {
+    "fsFlat": 0.403,
+    "fsKick": 0.249,
+    "fsSlice": 0.348,
+    "placeT": 0.284,
+    "placeWide": 0.496,
+    "placeBody": 0.22,
+    "top": 0.446,
+    "slice": 0.3,
+    "flat": 0.196,
+    "lob": 0.028,
+    "drop": 0.029,
+    "net": 0.432,
+    "stance": 0.057,
+    "recover": -3.912,
+    "dash": 0.177,
+    "rally": 3.538,
+    "fh": 0.462,
+    "dtl": 0.404,
+    "aces": 16.501,
+    "kmh": 85.687,
+    "serveKmh": 147.689,
+    "hand": -1,
+    "earlyDtl": 0.405,
+    "plus1Flat": 0.229,
+    "adWide": 0.615,
+    "sv": 0.756,
+    "shortFlat": 0.19,
+    "shortIn": 0.498,
+    "earlyFlat": 0.242,
+    "win": 0.476
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "carlos-alcaraz",
+   "mean": {
+    "fsFlat": 0.556,
+    "fsKick": 0.198,
+    "fsSlice": 0.246,
+    "placeT": 0.272,
+    "placeWide": 0.501,
+    "placeBody": 0.228,
+    "top": 0.498,
+    "slice": 0.105,
+    "flat": 0.287,
+    "lob": 0.026,
+    "drop": 0.085,
+    "net": 0.203,
+    "stance": 0.389,
+    "recover": -2.708,
+    "dash": 0.552,
+    "rally": 3.613,
+    "fh": 0.513,
+    "dtl": 0.41,
+    "aces": 15.019,
+    "kmh": 93.627,
+    "serveKmh": 144.838,
+    "hand": 1,
+    "earlyDtl": 0.364,
+    "plus1Flat": 0.329,
+    "adWide": 0.388,
+    "sv": 0.107,
+    "shortFlat": 0.386,
+    "shortIn": 0.438,
+    "earlyFlat": 0.36,
+    "win": 0.493
+   },
+   "legendHold": 1,
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "andy-murray",
+   "mean": {
+    "fsFlat": 0.596,
+    "fsKick": 0.202,
+    "fsSlice": 0.202,
+    "placeT": 0.604,
+    "placeWide": 0.197,
+    "placeBody": 0.198,
+    "top": 0.546,
+    "slice": 0.202,
+    "flat": 0.188,
+    "lob": 0.044,
+    "drop": 0.019,
+    "net": 0.132,
+    "stance": 1.559,
+    "recover": -0.287,
+    "dash": 0.431,
+    "rally": 4.331,
+    "fh": 0.502,
+    "dtl": 0.438,
+    "aces": 5.009,
+    "kmh": 91.292,
+    "serveKmh": 143.845,
+    "hand": 1,
+    "earlyDtl": 0.348,
+    "plus1Flat": 0.139,
+    "adWide": 0.193,
+    "sv": 0.061,
+    "shortFlat": 0.248,
+    "shortIn": 0.3,
+    "earlyFlat": 0.145,
+    "win": 0.471
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "serena-williams",
+   "mean": {
+    "fsFlat": 0.746,
+    "fsKick": 0.103,
+    "fsSlice": 0.151,
+    "placeT": 0.598,
+    "placeWide": 0.192,
+    "placeBody": 0.21,
+    "top": 0.391,
+    "slice": 0.085,
+    "flat": 0.494,
+    "lob": 0.021,
+    "drop": 0.009,
+    "net": 0.109,
+    "stance": -0.137,
+    "recover": -1.199,
+    "dash": 0.159,
+    "rally": 3.021,
+    "fh": 0.526,
+    "dtl": 0.564,
+    "aces": 10.368,
+    "kmh": 109.238,
+    "serveKmh": 169.027,
+    "hand": 1,
+    "earlyDtl": 0.633,
+    "plus1Flat": 0.583,
+    "adWide": 0.189,
+    "sv": 0.098,
+    "shortFlat": 0.619,
+    "shortIn": 0.247,
+    "earlyFlat": 0.586,
+    "win": 0.456
+   },
+   "legendHold": 0.9
+  },
+  {
+   "id": "steffi-graf",
+   "mean": {
+    "fsFlat": 0.548,
+    "fsKick": 0.206,
+    "fsSlice": 0.246,
+    "placeT": 0.29,
+    "placeWide": 0.506,
+    "placeBody": 0.203,
+    "top": 0.406,
+    "slice": 0.33,
+    "flat": 0.234,
+    "lob": 0.021,
+    "drop": 0.01,
+    "net": 0.127,
+    "stance": 0.391,
+    "recover": -1.39,
+    "dash": 0.586,
+    "rally": 3.405,
+    "fh": 0.476,
+    "dtl": 0.507,
+    "aces": 15.82,
+    "kmh": 95.395,
+    "serveKmh": 147.997,
+    "hand": 1,
+    "earlyDtl": 0.574,
+    "plus1Flat": 0.284,
+    "adWide": 0.419,
+    "sv": 0.085,
+    "shortFlat": 0.287,
+    "shortIn": 0.31,
+    "earlyFlat": 0.279,
+    "win": 0.468
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "martina-navratilova",
+   "mean": {
+    "fsFlat": 0.397,
+    "fsKick": 0.202,
+    "fsSlice": 0.401,
+    "placeT": 0.323,
+    "placeWide": 0.482,
+    "placeBody": 0.194,
+    "top": 0.325,
+    "slice": 0.337,
+    "flat": 0.267,
+    "lob": 0.035,
+    "drop": 0.037,
+    "net": 0.488,
+    "stance": 0.022,
+    "recover": -4.697,
+    "dash": 0.177,
+    "rally": 3.548,
+    "fh": 0.497,
+    "dtl": 0.423,
+    "aces": 19.482,
+    "kmh": 81.426,
+    "serveKmh": 149.514,
+    "hand": -1,
+    "earlyDtl": 0.458,
+    "plus1Flat": 0.384,
+    "adWide": 0.585,
+    "sv": 0.701,
+    "shortFlat": 0.285,
+    "shortIn": 0.485,
+    "earlyFlat": 0.428,
+    "win": 0.49
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "chris-evert",
+   "mean": {
+    "fsFlat": 0.398,
+    "fsKick": 0.252,
+    "fsSlice": 0.35,
+    "placeT": 0.183,
+    "placeWide": 0.213,
+    "placeBody": 0.605,
+    "top": 0.637,
+    "slice": 0.146,
+    "flat": 0.171,
+    "lob": 0.027,
+    "drop": 0.019,
+    "net": 0.099,
+    "stance": 1.562,
+    "recover": -0.099,
+    "dash": 0.432,
+    "rally": 4.43,
+    "fh": 0.513,
+    "dtl": 0.671,
+    "aces": 4.562,
+    "kmh": 91.987,
+    "serveKmh": 133.411,
+    "hand": 1,
+    "earlyDtl": 0.777,
+    "plus1Flat": 0.112,
+    "adWide": 0.212,
+    "sv": 0.039,
+    "shortFlat": 0.15,
+    "shortIn": 0.312,
+    "earlyFlat": 0.134,
+    "win": 0.469
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "venus-williams",
+   "mean": {
+    "fsFlat": 0.74,
+    "fsKick": 0.104,
+    "fsSlice": 0.156,
+    "placeT": 0.198,
+    "placeWide": 0.206,
+    "placeBody": 0.596,
+    "top": 0.402,
+    "slice": 0.108,
+    "flat": 0.461,
+    "lob": 0.02,
+    "drop": 0.009,
+    "net": 0.128,
+    "stance": 0.389,
+    "recover": -1.673,
+    "dash": 0.468,
+    "rally": 3.127,
+    "fh": 0.514,
+    "dtl": 0.413,
+    "aces": 9.554,
+    "kmh": 107.562,
+    "serveKmh": 163.446,
+    "hand": 1,
+    "earlyDtl": 0.398,
+    "plus1Flat": 0.452,
+    "adWide": 0.203,
+    "sv": 0.092,
+    "shortFlat": 0.581,
+    "shortIn": 0.361,
+    "earlyFlat": 0.511,
+    "win": 0.459
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "billie-jean-king",
+   "mean": {
+    "fsFlat": 0.398,
+    "fsKick": 0.201,
+    "fsSlice": 0.401,
+    "placeT": 0.303,
+    "placeWide": 0.501,
+    "placeBody": 0.195,
+    "top": 0.348,
+    "slice": 0.331,
+    "flat": 0.261,
+    "lob": 0.031,
+    "drop": 0.029,
+    "net": 0.509,
+    "stance": 0.038,
+    "recover": -4.819,
+    "dash": 0.17,
+    "rally": 3.5,
+    "fh": 0.512,
+    "dtl": 0.421,
+    "aces": 17.717,
+    "kmh": 83.133,
+    "serveKmh": 146.381,
+    "hand": 1,
+    "earlyDtl": 0.481,
+    "plus1Flat": 0.369,
+    "adWide": 0.376,
+    "sv": 0.73,
+    "shortFlat": 0.235,
+    "shortIn": 0.515,
+    "earlyFlat": 0.395,
+    "win": 0.453
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "monica-seles",
+   "mean": {
+    "fsFlat": 0.652,
+    "fsKick": 0.148,
+    "fsSlice": 0.2,
+    "placeT": 0.601,
+    "placeWide": 0.204,
+    "placeBody": 0.195,
+    "top": 0.452,
+    "slice": 0.065,
+    "flat": 0.455,
+    "lob": 0.017,
+    "drop": 0.011,
+    "net": 0.084,
+    "stance": -0.148,
+    "recover": -1.363,
+    "dash": 0.196,
+    "rally": 3.188,
+    "fh": 0.535,
+    "dtl": 0.633,
+    "aces": 5.78,
+    "kmh": 107.778,
+    "serveKmh": 149.992,
+    "hand": -1,
+    "earlyDtl": 0.615,
+    "plus1Flat": 0.443,
+    "adWide": 0.188,
+    "sv": 0.044,
+    "shortFlat": 0.567,
+    "shortIn": 0.175,
+    "earlyFlat": 0.499,
+    "win": 0.496
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "maria-sharapova",
+   "mean": {
+    "fsFlat": 0.748,
+    "fsKick": 0.1,
+    "fsSlice": 0.152,
+    "placeT": 0.602,
+    "placeWide": 0.207,
+    "placeBody": 0.191,
+    "top": 0.345,
+    "slice": 0.085,
+    "flat": 0.54,
+    "lob": 0.019,
+    "drop": 0.011,
+    "net": 0.079,
+    "stance": 0.045,
+    "recover": -1.421,
+    "dash": 0.134,
+    "rally": 3.022,
+    "fh": 0.512,
+    "dtl": 0.611,
+    "aces": 8.727,
+    "kmh": 111.784,
+    "serveKmh": 161.022,
+    "hand": 1,
+    "earlyDtl": 0.707,
+    "plus1Flat": 0.591,
+    "adWide": 0.208,
+    "sv": 0.041,
+    "shortFlat": 0.611,
+    "shortIn": 0.209,
+    "earlyFlat": 0.623,
+    "win": 0.459
+   },
+   "legendHold": 0.8
+  },
+  {
+   "id": "margaret-court",
+   "mean": {
+    "fsFlat": 0.55,
+    "fsKick": 0.151,
+    "fsSlice": 0.299,
+    "placeT": 0.188,
+    "placeWide": 0.198,
+    "placeBody": 0.614,
+    "top": 0.39,
+    "slice": 0.233,
+    "flat": 0.325,
+    "lob": 0.035,
+    "drop": 0.017,
+    "net": 0.415,
+    "stance": 0.05,
+    "recover": -3.919,
+    "dash": 0.18,
+    "rally": 3.485,
+    "fh": 0.522,
+    "dtl": 0.499,
+    "aces": 8.212,
+    "kmh": 92.247,
+    "serveKmh": 154.517,
+    "hand": 1,
+    "earlyDtl": 0.555,
+    "plus1Flat": 0.274,
+    "adWide": 0.185,
+    "sv": 0.701,
+    "shortFlat": 0.338,
+    "shortIn": 0.503,
+    "earlyFlat": 0.354,
+    "win": 0.466
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "martina-hingis",
+   "mean": {
+    "fsFlat": 0.399,
+    "fsKick": 0.198,
+    "fsSlice": 0.402,
+    "placeT": 0.277,
+    "placeWide": 0.531,
+    "placeBody": 0.192,
+    "top": 0.457,
+    "slice": 0.222,
+    "flat": 0.187,
+    "lob": 0.056,
+    "drop": 0.079,
+    "net": 0.18,
+    "stance": 0.39,
+    "recover": -1.72,
+    "dash": 0.274,
+    "rally": 3.787,
+    "fh": 0.492,
+    "dtl": 0.387,
+    "aces": 10.118,
+    "kmh": 82.97,
+    "serveKmh": 134.881,
+    "hand": 1,
+    "earlyDtl": 0.347,
+    "plus1Flat": 0.182,
+    "adWide": 0.427,
+    "sv": 0.09,
+    "shortFlat": 0.223,
+    "shortIn": 0.37,
+    "earlyFlat": 0.185,
+    "win": 0.503
+   },
+   "legendHold": 1
+  },
+  {
+   "id": "alexander-zverev",
+   "mean": {
+    "fsFlat": 0.692,
+    "fsKick": 0.151,
+    "fsSlice": 0.156,
+    "placeT": 0.609,
+    "placeWide": 0.198,
+    "placeBody": 0.193,
+    "top": 0.527,
+    "slice": 0.094,
+    "flat": 0.342,
+    "lob": 0.019,
+    "drop": 0.018,
+    "net": 0.111,
+    "stance": 1.562,
+    "recover": -0.281,
+    "dash": 0.199,
+    "rally": 3.625,
+    "fh": 0.502,
+    "dtl": 0.41,
+    "aces": 8.762,
+    "kmh": 102.485,
+    "serveKmh": 162.271,
+    "hand": 1,
+    "earlyDtl": 0.336,
+    "plus1Flat": 0.327,
+    "adWide": 0.223,
+    "sv": 0.082,
+    "shortFlat": 0.354,
+    "shortIn": 0.292,
+    "earlyFlat": 0.335,
+    "win": 0.48
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "jannik-sinner",
+   "mean": {
+    "fsFlat": 0.647,
+    "fsKick": 0.157,
+    "fsSlice": 0.195,
+    "placeT": 0.181,
+    "placeWide": 0.22,
+    "placeBody": 0.599,
+    "top": 0.483,
+    "slice": 0.089,
+    "flat": 0.389,
+    "lob": 0.018,
+    "drop": 0.021,
+    "net": 0.099,
+    "stance": -0.199,
+    "recover": -1.204,
+    "dash": 0.264,
+    "rally": 3.242,
+    "fh": 0.516,
+    "dtl": 0.457,
+    "aces": 7.009,
+    "kmh": 104.776,
+    "serveKmh": 155.657,
+    "hand": 1,
+    "earlyDtl": 0.434,
+    "plus1Flat": 0.342,
+    "adWide": 0.218,
+    "sv": 0.044,
+    "shortFlat": 0.499,
+    "shortIn": 0.237,
+    "earlyFlat": 0.394,
+    "win": 0.452
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "ben-shelton",
+   "mean": {
+    "fsFlat": 0.696,
+    "fsKick": 0.153,
+    "fsSlice": 0.152,
+    "placeT": 0.317,
+    "placeWide": 0.494,
+    "placeBody": 0.189,
+    "top": 0.463,
+    "slice": 0.102,
+    "flat": 0.396,
+    "lob": 0.02,
+    "drop": 0.018,
+    "net": 0.155,
+    "stance": 0.391,
+    "recover": -2.418,
+    "dash": 0.154,
+    "rally": 2.957,
+    "fh": 0.516,
+    "dtl": 0.416,
+    "aces": 21.739,
+    "kmh": 101.721,
+    "serveKmh": 167.889,
+    "hand": -1,
+    "earlyDtl": 0.444,
+    "plus1Flat": 0.538,
+    "adWide": 0.617,
+    "sv": 0.104,
+    "shortFlat": 0.498,
+    "shortIn": 0.349,
+    "earlyFlat": 0.505,
+    "win": 0.472
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "daniil-medvedev",
+   "mean": {
+    "fsFlat": 0.649,
+    "fsKick": 0.151,
+    "fsSlice": 0.2,
+    "placeT": 0.279,
+    "placeWide": 0.518,
+    "placeBody": 0.204,
+    "top": 0.471,
+    "slice": 0.148,
+    "flat": 0.332,
+    "lob": 0.03,
+    "drop": 0.019,
+    "net": 0.074,
+    "stance": 2.104,
+    "recover": 0.217,
+    "dash": 0.713,
+    "rally": 3.677,
+    "fh": 0.496,
+    "dtl": 0.59,
+    "aces": 19.94,
+    "kmh": 94.782,
+    "serveKmh": 155.149,
+    "hand": 1,
+    "earlyDtl": 0.709,
+    "plus1Flat": 0.304,
+    "adWide": 0.404,
+    "sv": 0.05,
+    "shortFlat": 0.372,
+    "shortIn": 0.249,
+    "earlyFlat": 0.289,
+    "win": 0.458
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "arthur-fils",
+   "mean": {
+    "fsFlat": 0.592,
+    "fsKick": 0.204,
+    "fsSlice": 0.204,
+    "placeT": 0.294,
+    "placeWide": 0.494,
+    "placeBody": 0.213,
+    "top": 0.622,
+    "slice": 0.083,
+    "flat": 0.263,
+    "lob": 0.014,
+    "drop": 0.019,
+    "net": 0.117,
+    "stance": 0.39,
+    "recover": -1.409,
+    "dash": 0.216,
+    "rally": 3.152,
+    "fh": 0.518,
+    "dtl": 0.496,
+    "aces": 16.804,
+    "kmh": 102.37,
+    "serveKmh": 151.828,
+    "hand": 1,
+    "earlyDtl": 0.604,
+    "plus1Flat": 0.315,
+    "adWide": 0.36,
+    "sv": 0.084,
+    "shortFlat": 0.414,
+    "shortIn": 0.336,
+    "earlyFlat": 0.315,
+    "win": 0.461
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "flavio-cobolli",
+   "mean": {
+    "fsFlat": 0.493,
+    "fsKick": 0.254,
+    "fsSlice": 0.253,
+    "placeT": 0.3,
+    "placeWide": 0.521,
+    "placeBody": 0.179,
+    "top": 0.676,
+    "slice": 0.099,
+    "flat": 0.19,
+    "lob": 0.022,
+    "drop": 0.014,
+    "net": 0.104,
+    "stance": 1.565,
+    "recover": -0.418,
+    "dash": 0.607,
+    "rally": 3.705,
+    "fh": 0.5,
+    "dtl": 0.331,
+    "aces": 11.336,
+    "kmh": 97.055,
+    "serveKmh": 140.745,
+    "hand": 1,
+    "earlyDtl": 0.308,
+    "plus1Flat": 0.241,
+    "adWide": 0.405,
+    "sv": 0.058,
+    "shortFlat": 0.4,
+    "shortIn": 0.319,
+    "earlyFlat": 0.216,
+    "win": 0.484
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "frances-tiafoe",
+   "mean": {
+    "fsFlat": 0.649,
+    "fsKick": 0.151,
+    "fsSlice": 0.199,
+    "placeT": 0.28,
+    "placeWide": 0.494,
+    "placeBody": 0.225,
+    "top": 0.466,
+    "slice": 0.142,
+    "flat": 0.332,
+    "lob": 0.032,
+    "drop": 0.028,
+    "net": 0.184,
+    "stance": 0.388,
+    "recover": -2.343,
+    "dash": 0.514,
+    "rally": 3.409,
+    "fh": 0.525,
+    "dtl": 0.538,
+    "aces": 16.681,
+    "kmh": 96.898,
+    "serveKmh": 153.154,
+    "hand": 1,
+    "earlyDtl": 0.585,
+    "plus1Flat": 0.458,
+    "adWide": 0.389,
+    "sv": 0.117,
+    "shortFlat": 0.421,
+    "shortIn": 0.428,
+    "earlyFlat": 0.42,
+    "win": 0.478
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "taylor-fritz",
+   "mean": {
+    "fsFlat": 0.691,
+    "fsKick": 0.152,
+    "fsSlice": 0.157,
+    "placeT": 0.608,
+    "placeWide": 0.189,
+    "placeBody": 0.202,
+    "top": 0.404,
+    "slice": 0.086,
+    "flat": 0.481,
+    "lob": 0.018,
+    "drop": 0.011,
+    "net": 0.091,
+    "stance": -0.156,
+    "recover": -0.975,
+    "dash": 0.139,
+    "rally": 3.134,
+    "fh": 0.495,
+    "dtl": 0.557,
+    "aces": 8.907,
+    "kmh": 105.885,
+    "serveKmh": 165.185,
+    "hand": 1,
+    "earlyDtl": 0.626,
+    "plus1Flat": 0.537,
+    "adWide": 0.183,
+    "sv": 0.061,
+    "shortFlat": 0.589,
+    "shortIn": 0.196,
+    "earlyFlat": 0.546,
+    "win": 0.454
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "rafael-jodar",
+   "mean": {
+    "fsFlat": 0.597,
+    "fsKick": 0.204,
+    "fsSlice": 0.199,
+    "placeT": 0.613,
+    "placeWide": 0.192,
+    "placeBody": 0.195,
+    "top": 0.457,
+    "slice": 0.111,
+    "flat": 0.366,
+    "lob": 0.017,
+    "drop": 0.049,
+    "net": 0.158,
+    "stance": 0.389,
+    "recover": -2.132,
+    "dash": 0.159,
+    "rally": 3.261,
+    "fh": 0.494,
+    "dtl": 0.381,
+    "aces": 7.349,
+    "kmh": 99.626,
+    "serveKmh": 154.058,
+    "hand": 1,
+    "earlyDtl": 0.373,
+    "plus1Flat": 0.399,
+    "adWide": 0.189,
+    "sv": 0.109,
+    "shortFlat": 0.388,
+    "shortIn": 0.388,
+    "earlyFlat": 0.422,
+    "win": 0.451
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "alex-de-minaur",
+   "mean": {
+    "fsFlat": 0.546,
+    "fsKick": 0.2,
+    "fsSlice": 0.255,
+    "placeT": 0.207,
+    "placeWide": 0.196,
+    "placeBody": 0.598,
+    "top": 0.578,
+    "slice": 0.139,
+    "flat": 0.233,
+    "lob": 0.029,
+    "drop": 0.021,
+    "net": 0.132,
+    "stance": 0.387,
+    "recover": -1.424,
+    "dash": 0.886,
+    "rally": 4.293,
+    "fh": 0.509,
+    "dtl": 0.59,
+    "aces": 4.4,
+    "kmh": 92.727,
+    "serveKmh": 140.883,
+    "hand": 1,
+    "earlyDtl": 0.685,
+    "plus1Flat": 0.155,
+    "adWide": 0.215,
+    "sv": 0.044,
+    "shortFlat": 0.301,
+    "shortIn": 0.285,
+    "earlyFlat": 0.193,
+    "win": 0.477
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "tommy-paul",
+   "mean": {
+    "fsFlat": 0.55,
+    "fsKick": 0.203,
+    "fsSlice": 0.247,
+    "placeT": 0.294,
+    "placeWide": 0.491,
+    "placeBody": 0.216,
+    "top": 0.597,
+    "slice": 0.127,
+    "flat": 0.227,
+    "lob": 0.031,
+    "drop": 0.018,
+    "net": 0.166,
+    "stance": 0.388,
+    "recover": -1.715,
+    "dash": 0.681,
+    "rally": 3.868,
+    "fh": 0.512,
+    "dtl": 0.598,
+    "aces": 11.489,
+    "kmh": 94.834,
+    "serveKmh": 145.103,
+    "hand": 1,
+    "earlyDtl": 0.704,
+    "plus1Flat": 0.264,
+    "adWide": 0.382,
+    "sv": 0.079,
+    "shortFlat": 0.379,
+    "shortIn": 0.373,
+    "earlyFlat": 0.246,
+    "win": 0.492
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "jiri-lehecka",
+   "mean": {
+    "fsFlat": 0.652,
+    "fsKick": 0.15,
+    "fsSlice": 0.198,
+    "placeT": 0.303,
+    "placeWide": 0.496,
+    "placeBody": 0.201,
+    "top": 0.478,
+    "slice": 0.094,
+    "flat": 0.395,
+    "lob": 0.017,
+    "drop": 0.016,
+    "net": 0.111,
+    "stance": 0.386,
+    "recover": -1.563,
+    "dash": 0.175,
+    "rally": 3.137,
+    "fh": 0.516,
+    "dtl": 0.504,
+    "aces": 19.533,
+    "kmh": 103.956,
+    "serveKmh": 156.537,
+    "hand": 1,
+    "earlyDtl": 0.595,
+    "plus1Flat": 0.538,
+    "adWide": 0.406,
+    "sv": 0.071,
+    "shortFlat": 0.542,
+    "shortIn": 0.277,
+    "earlyFlat": 0.49,
+    "win": 0.486
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "jakub-mensik",
+   "mean": {
+    "fsFlat": 0.745,
+    "fsKick": 0.103,
+    "fsSlice": 0.151,
+    "placeT": 0.292,
+    "placeWide": 0.498,
+    "placeBody": 0.21,
+    "top": 0.42,
+    "slice": 0.094,
+    "flat": 0.455,
+    "lob": 0.019,
+    "drop": 0.013,
+    "net": 0.091,
+    "stance": -0.126,
+    "recover": -1.12,
+    "dash": 0.11,
+    "rally": 2.893,
+    "fh": 0.502,
+    "dtl": 0.52,
+    "aces": 24.325,
+    "kmh": 103.412,
+    "serveKmh": 168.967,
+    "hand": 1,
+    "earlyDtl": 0.544,
+    "plus1Flat": 0.584,
+    "adWide": 0.388,
+    "sv": 0.089,
+    "shortFlat": 0.507,
+    "shortIn": 0.203,
+    "earlyFlat": 0.526,
+    "win": 0.478
+   },
+   "currentHoldTop3": 0.9
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "mean": {
+    "fsFlat": 0.451,
+    "fsKick": 0.247,
+    "fsSlice": 0.301,
+    "placeT": 0.184,
+    "placeWide": 0.211,
+    "placeBody": 0.606,
+    "top": 0.578,
+    "slice": 0.13,
+    "flat": 0.195,
+    "lob": 0.029,
+    "drop": 0.068,
+    "net": 0.155,
+    "stance": 1.564,
+    "recover": -1.372,
+    "dash": 0.667,
+    "rally": 3.878,
+    "fh": 0.526,
+    "dtl": 0.365,
+    "aces": 5.666,
+    "kmh": 93.075,
+    "serveKmh": 138.979,
+    "hand": 1,
+    "earlyDtl": 0.322,
+    "plus1Flat": 0.144,
+    "adWide": 0.22,
+    "sv": 0.084,
+    "shortFlat": 0.24,
+    "shortIn": 0.424,
+    "earlyFlat": 0.199,
+    "win": 0.466
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "felix-auger-aliassime",
+   "mean": {
+    "fsFlat": 0.693,
+    "fsKick": 0.155,
+    "fsSlice": 0.152,
+    "placeT": 0.617,
+    "placeWide": 0.197,
+    "placeBody": 0.186,
+    "top": 0.499,
+    "slice": 0.081,
+    "flat": 0.389,
+    "lob": 0.011,
+    "drop": 0.02,
+    "net": 0.135,
+    "stance": 0.387,
+    "recover": -1.495,
+    "dash": 0.195,
+    "rally": 3.352,
+    "fh": 0.501,
+    "dtl": 0.596,
+    "aces": 7.865,
+    "kmh": 106.4,
+    "serveKmh": 165.208,
+    "hand": 1,
+    "earlyDtl": 0.7,
+    "plus1Flat": 0.529,
+    "adWide": 0.207,
+    "sv": 0.09,
+    "shortFlat": 0.491,
+    "shortIn": 0.32,
+    "earlyFlat": 0.49,
+    "win": 0.472
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "casper-ruud",
+   "mean": {
+    "fsFlat": 0.548,
+    "fsKick": 0.252,
+    "fsSlice": 0.199,
+    "placeT": 0.584,
+    "placeWide": 0.227,
+    "placeBody": 0.189,
+    "top": 0.73,
+    "slice": 0.085,
+    "flat": 0.154,
+    "lob": 0.012,
+    "drop": 0.019,
+    "net": 0.103,
+    "stance": 1.562,
+    "recover": -0.146,
+    "dash": 0.256,
+    "rally": 3.596,
+    "fh": 0.552,
+    "dtl": 0.35,
+    "aces": 6.892,
+    "kmh": 98.349,
+    "serveKmh": 145.958,
+    "hand": 1,
+    "earlyDtl": 0.326,
+    "plus1Flat": 0.123,
+    "adWide": 0.238,
+    "sv": 0.061,
+    "shortFlat": 0.197,
+    "shortIn": 0.269,
+    "earlyFlat": 0.123,
+    "win": 0.481
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "brandon-nakashima",
+   "mean": {
+    "fsFlat": 0.649,
+    "fsKick": 0.152,
+    "fsSlice": 0.198,
+    "placeT": 0.275,
+    "placeWide": 0.512,
+    "placeBody": 0.212,
+    "top": 0.527,
+    "slice": 0.098,
+    "flat": 0.345,
+    "lob": 0.019,
+    "drop": 0.01,
+    "net": 0.11,
+    "stance": 0.388,
+    "recover": -0.926,
+    "dash": 0.248,
+    "rally": 3.57,
+    "fh": 0.481,
+    "dtl": 0.68,
+    "aces": 18.833,
+    "kmh": 101.278,
+    "serveKmh": 156.405,
+    "hand": 1,
+    "earlyDtl": 0.721,
+    "plus1Flat": 0.318,
+    "adWide": 0.412,
+    "sv": 0.062,
+    "shortFlat": 0.43,
+    "shortIn": 0.281,
+    "earlyFlat": 0.332,
+    "win": 0.479
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "francisco-cerundolo",
+   "mean": {
+    "fsFlat": 0.507,
+    "fsKick": 0.245,
+    "fsSlice": 0.248,
+    "placeT": 0.284,
+    "placeWide": 0.528,
+    "placeBody": 0.188,
+    "top": 0.671,
+    "slice": 0.079,
+    "flat": 0.224,
+    "lob": 0.01,
+    "drop": 0.015,
+    "net": 0.102,
+    "stance": 1.562,
+    "recover": -0.176,
+    "dash": 0.192,
+    "rally": 3.196,
+    "fh": 0.542,
+    "dtl": 0.363,
+    "aces": 11.424,
+    "kmh": 103.025,
+    "serveKmh": 141.761,
+    "hand": 1,
+    "earlyDtl": 0.351,
+    "plus1Flat": 0.252,
+    "adWide": 0.422,
+    "sv": 0.092,
+    "shortFlat": 0.458,
+    "shortIn": 0.282,
+    "earlyFlat": 0.278,
+    "win": 0.483
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "elena-rybakina",
+   "mean": {
+    "fsFlat": 0.747,
+    "fsKick": 0.103,
+    "fsSlice": 0.15,
+    "placeT": 0.32,
+    "placeWide": 0.474,
+    "placeBody": 0.206,
+    "top": 0.398,
+    "slice": 0.078,
+    "flat": 0.492,
+    "lob": 0.02,
+    "drop": 0.013,
+    "net": 0.095,
+    "stance": -0.132,
+    "recover": -1.22,
+    "dash": 0.124,
+    "rally": 2.817,
+    "fh": 0.51,
+    "dtl": 0.509,
+    "aces": 22.9,
+    "kmh": 107.238,
+    "serveKmh": 167.677,
+    "hand": 1,
+    "earlyDtl": 0.565,
+    "plus1Flat": 0.614,
+    "adWide": 0.352,
+    "sv": 0.08,
+    "shortFlat": 0.61,
+    "shortIn": 0.251,
+    "earlyFlat": 0.596,
+    "win": 0.483
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "mirra-andreeva",
+   "mean": {
+    "fsFlat": 0.5,
+    "fsKick": 0.203,
+    "fsSlice": 0.298,
+    "placeT": 0.59,
+    "placeWide": 0.202,
+    "placeBody": 0.209,
+    "top": 0.562,
+    "slice": 0.132,
+    "flat": 0.232,
+    "lob": 0.03,
+    "drop": 0.045,
+    "net": 0.146,
+    "stance": 0.39,
+    "recover": -1.762,
+    "dash": 0.345,
+    "rally": 4.139,
+    "fh": 0.498,
+    "dtl": 0.623,
+    "aces": 4.095,
+    "kmh": 92.585,
+    "serveKmh": 141.5,
+    "hand": 1,
+    "earlyDtl": 0.747,
+    "plus1Flat": 0.187,
+    "adWide": 0.198,
+    "sv": 0.048,
+    "shortFlat": 0.266,
+    "shortIn": 0.365,
+    "earlyFlat": 0.214,
+    "win": 0.475
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "aryna-sabalenka",
+   "mean": {
+    "fsFlat": 0.699,
+    "fsKick": 0.152,
+    "fsSlice": 0.15,
+    "placeT": 0.281,
+    "placeWide": 0.488,
+    "placeBody": 0.23,
+    "top": 0.422,
+    "slice": 0.067,
+    "flat": 0.476,
+    "lob": 0.011,
+    "drop": 0.023,
+    "net": 0.088,
+    "stance": -0.143,
+    "recover": -0.942,
+    "dash": 0.173,
+    "rally": 3.028,
+    "fh": 0.496,
+    "dtl": 0.783,
+    "aces": 20.476,
+    "kmh": 109.262,
+    "serveKmh": 162.241,
+    "hand": 1,
+    "earlyDtl": 0.773,
+    "plus1Flat": 0.547,
+    "adWide": 0.378,
+    "sv": 0.054,
+    "shortFlat": 0.563,
+    "shortIn": 0.202,
+    "earlyFlat": 0.558,
+    "win": 0.487
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "coco-gauff",
+   "mean": {
+    "fsFlat": 0.6,
+    "fsKick": 0.2,
+    "fsSlice": 0.2,
+    "placeT": 0.206,
+    "placeWide": 0.211,
+    "placeBody": 0.583,
+    "top": 0.581,
+    "slice": 0.103,
+    "flat": 0.279,
+    "lob": 0.018,
+    "drop": 0.019,
+    "net": 0.157,
+    "stance": 0.389,
+    "recover": -1.833,
+    "dash": 0.78,
+    "rally": 4.048,
+    "fh": 0.519,
+    "dtl": 0.618,
+    "aces": 8.265,
+    "kmh": 97.029,
+    "serveKmh": 150.308,
+    "hand": 1,
+    "earlyDtl": 0.711,
+    "plus1Flat": 0.245,
+    "adWide": 0.217,
+    "sv": 0.052,
+    "shortFlat": 0.372,
+    "shortIn": 0.377,
+    "earlyFlat": 0.278,
+    "win": 0.478
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "jessica-pegula",
+   "mean": {
+    "fsFlat": 0.548,
+    "fsKick": 0.201,
+    "fsSlice": 0.251,
+    "placeT": 0.18,
+    "placeWide": 0.197,
+    "placeBody": 0.623,
+    "top": 0.462,
+    "slice": 0.096,
+    "flat": 0.4,
+    "lob": 0.021,
+    "drop": 0.021,
+    "net": 0.115,
+    "stance": -0.18,
+    "recover": -0.969,
+    "dash": 0.29,
+    "rally": 3.81,
+    "fh": 0.496,
+    "dtl": 0.676,
+    "aces": 4.27,
+    "kmh": 103.9,
+    "serveKmh": 146.123,
+    "hand": 1,
+    "earlyDtl": 0.739,
+    "plus1Flat": 0.333,
+    "adWide": 0.171,
+    "sv": 0.045,
+    "shortFlat": 0.545,
+    "shortIn": 0.234,
+    "earlyFlat": 0.41,
+    "win": 0.485
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "elina-svitolina",
+   "mean": {
+    "fsFlat": 0.548,
+    "fsKick": 0.2,
+    "fsSlice": 0.252,
+    "placeT": 0.194,
+    "placeWide": 0.196,
+    "placeBody": 0.61,
+    "top": 0.591,
+    "slice": 0.113,
+    "flat": 0.255,
+    "lob": 0.021,
+    "drop": 0.02,
+    "net": 0.102,
+    "stance": 1.556,
+    "recover": -0.161,
+    "dash": 0.779,
+    "rally": 4.149,
+    "fh": 0.498,
+    "dtl": 0.389,
+    "aces": 5.471,
+    "kmh": 96.412,
+    "serveKmh": 142.884,
+    "hand": 1,
+    "earlyDtl": 0.305,
+    "plus1Flat": 0.204,
+    "adWide": 0.213,
+    "sv": 0.033,
+    "shortFlat": 0.282,
+    "shortIn": 0.233,
+    "earlyFlat": 0.212,
+    "win": 0.493
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "linda-noskova",
+   "mean": {
+    "fsFlat": 0.697,
+    "fsKick": 0.151,
+    "fsSlice": 0.152,
+    "placeT": 0.582,
+    "placeWide": 0.21,
+    "placeBody": 0.208,
+    "top": 0.41,
+    "slice": 0.077,
+    "flat": 0.482,
+    "lob": 0.021,
+    "drop": 0.009,
+    "net": 0.118,
+    "stance": 0.388,
+    "recover": -1.228,
+    "dash": 0.186,
+    "rally": 3.375,
+    "fh": 0.498,
+    "dtl": 0.798,
+    "aces": 9.564,
+    "kmh": 107.349,
+    "serveKmh": 160.77,
+    "hand": 1,
+    "earlyDtl": 0.788,
+    "plus1Flat": 0.537,
+    "adWide": 0.225,
+    "sv": 0.071,
+    "shortFlat": 0.568,
+    "shortIn": 0.34,
+    "earlyFlat": 0.532,
+    "win": 0.459
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "karolina-muchova",
+   "mean": {
+    "fsFlat": 0.495,
+    "fsKick": 0.205,
+    "fsSlice": 0.299,
+    "placeT": 0.289,
+    "placeWide": 0.499,
+    "placeBody": 0.211,
+    "top": 0.406,
+    "slice": 0.252,
+    "flat": 0.25,
+    "lob": 0.039,
+    "drop": 0.053,
+    "net": 0.215,
+    "stance": 0.389,
+    "recover": -2.864,
+    "dash": 0.261,
+    "rally": 3.718,
+    "fh": 0.514,
+    "dtl": 0.371,
+    "aces": 12.809,
+    "kmh": 86.425,
+    "serveKmh": 144.851,
+    "hand": 1,
+    "earlyDtl": 0.335,
+    "plus1Flat": 0.199,
+    "adWide": 0.38,
+    "sv": 0.109,
+    "shortFlat": 0.24,
+    "shortIn": 0.563,
+    "earlyFlat": 0.246,
+    "win": 0.497
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "iga-swiatek",
+   "mean": {
+    "fsFlat": 0.551,
+    "fsKick": 0.198,
+    "fsSlice": 0.25,
+    "placeT": 0.162,
+    "placeWide": 0.218,
+    "placeBody": 0.621,
+    "top": 0.714,
+    "slice": 0.087,
+    "flat": 0.172,
+    "lob": 0.01,
+    "drop": 0.017,
+    "net": 0.111,
+    "stance": 0.389,
+    "recover": -1.17,
+    "dash": 0.343,
+    "rally": 3.547,
+    "fh": 0.519,
+    "dtl": 0.382,
+    "aces": 6.317,
+    "kmh": 98.579,
+    "serveKmh": 146.212,
+    "hand": 1,
+    "earlyDtl": 0.374,
+    "plus1Flat": 0.153,
+    "adWide": 0.209,
+    "sv": 0.06,
+    "shortFlat": 0.362,
+    "shortIn": 0.264,
+    "earlyFlat": 0.183,
+    "win": 0.499
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "marta-kostyuk",
+   "mean": {
+    "fsFlat": 0.547,
+    "fsKick": 0.202,
+    "fsSlice": 0.25,
+    "placeT": 0.206,
+    "placeWide": 0.207,
+    "placeBody": 0.587,
+    "top": 0.534,
+    "slice": 0.112,
+    "flat": 0.306,
+    "lob": 0.018,
+    "drop": 0.03,
+    "net": 0.181,
+    "stance": 0.392,
+    "recover": -2.242,
+    "dash": 0.633,
+    "rally": 3.889,
+    "fh": 0.511,
+    "dtl": 0.602,
+    "aces": 5.629,
+    "kmh": 98.38,
+    "serveKmh": 147.397,
+    "hand": 1,
+    "earlyDtl": 0.734,
+    "plus1Flat": 0.303,
+    "adWide": 0.173,
+    "sv": 0.084,
+    "shortFlat": 0.414,
+    "shortIn": 0.395,
+    "earlyFlat": 0.33,
+    "win": 0.503
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "diana-shnaider",
+   "mean": {
+    "fsFlat": 0.551,
+    "fsKick": 0.201,
+    "fsSlice": 0.248,
+    "placeT": 0.327,
+    "placeWide": 0.47,
+    "placeBody": 0.203,
+    "top": 0.571,
+    "slice": 0.095,
+    "flat": 0.294,
+    "lob": 0.023,
+    "drop": 0.018,
+    "net": 0.107,
+    "stance": 0.388,
+    "recover": -1.529,
+    "dash": 0.228,
+    "rally": 3.129,
+    "fh": 0.456,
+    "dtl": 0.341,
+    "aces": 12.259,
+    "kmh": 101.336,
+    "serveKmh": 147.859,
+    "hand": -1,
+    "earlyDtl": 0.361,
+    "plus1Flat": 0.341,
+    "adWide": 0.57,
+    "sv": 0.068,
+    "shortFlat": 0.424,
+    "shortIn": 0.299,
+    "earlyFlat": 0.344,
+    "win": 0.467
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "maja-chwalinska",
+   "mean": {
+    "fsFlat": 0.351,
+    "fsKick": 0.254,
+    "fsSlice": 0.396,
+    "placeT": 0.303,
+    "placeWide": 0.504,
+    "placeBody": 0.193,
+    "top": 0.443,
+    "slice": 0.291,
+    "flat": 0.132,
+    "lob": 0.047,
+    "drop": 0.087,
+    "net": 0.142,
+    "stance": 1.558,
+    "recover": -0.912,
+    "dash": 0.449,
+    "rally": 4.268,
+    "fh": 0.468,
+    "dtl": 0.361,
+    "aces": 6.809,
+    "kmh": 81.401,
+    "serveKmh": 130.823,
+    "hand": -1,
+    "earlyDtl": 0.315,
+    "plus1Flat": 0.138,
+    "adWide": 0.632,
+    "sv": 0.023,
+    "shortFlat": 0.182,
+    "shortIn": 0.339,
+    "earlyFlat": 0.099,
+    "win": 0.451
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "iva-jovic",
+   "mean": {
+    "fsFlat": 0.55,
+    "fsKick": 0.199,
+    "fsSlice": 0.252,
+    "placeT": 0.197,
+    "placeWide": 0.198,
+    "placeBody": 0.605,
+    "top": 0.517,
+    "slice": 0.089,
+    "flat": 0.353,
+    "lob": 0.021,
+    "drop": 0.021,
+    "net": 0.115,
+    "stance": 0.388,
+    "recover": -1.314,
+    "dash": 0.264,
+    "rally": 3.554,
+    "fh": 0.469,
+    "dtl": 0.434,
+    "aces": 6.547,
+    "kmh": 101.697,
+    "serveKmh": 146.485,
+    "hand": 1,
+    "earlyDtl": 0.383,
+    "plus1Flat": 0.303,
+    "adWide": 0.186,
+    "sv": 0.062,
+    "shortFlat": 0.462,
+    "shortIn": 0.307,
+    "earlyFlat": 0.34,
+    "win": 0.454
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "elise-mertens",
+   "mean": {
+    "fsFlat": 0.497,
+    "fsKick": 0.252,
+    "fsSlice": 0.251,
+    "placeT": 0.306,
+    "placeWide": 0.51,
+    "placeBody": 0.184,
+    "top": 0.558,
+    "slice": 0.17,
+    "flat": 0.228,
+    "lob": 0.026,
+    "drop": 0.018,
+    "net": 0.161,
+    "stance": 0.389,
+    "recover": -2.021,
+    "dash": 0.257,
+    "rally": 3.709,
+    "fh": 0.506,
+    "dtl": 0.345,
+    "aces": 11.406,
+    "kmh": 91.602,
+    "serveKmh": 139.754,
+    "hand": 1,
+    "earlyDtl": 0.287,
+    "plus1Flat": 0.186,
+    "adWide": 0.404,
+    "sv": 0.067,
+    "shortFlat": 0.2,
+    "shortIn": 0.405,
+    "earlyFlat": 0.19,
+    "win": 0.49
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "alexandra-eala",
+   "mean": {
+    "fsFlat": 0.504,
+    "fsKick": 0.195,
+    "fsSlice": 0.3,
+    "placeT": 0.212,
+    "placeWide": 0.186,
+    "placeBody": 0.601,
+    "top": 0.527,
+    "slice": 0.098,
+    "flat": 0.335,
+    "lob": 0.019,
+    "drop": 0.02,
+    "net": 0.114,
+    "stance": -0.202,
+    "recover": -1.384,
+    "dash": 0.32,
+    "rally": 3.611,
+    "fh": 0.53,
+    "dtl": 0.554,
+    "aces": 4.579,
+    "kmh": 99.335,
+    "serveKmh": 142.365,
+    "hand": -1,
+    "earlyDtl": 0.591,
+    "plus1Flat": 0.337,
+    "adWide": 0.187,
+    "sv": 0.057,
+    "shortFlat": 0.432,
+    "shortIn": 0.23,
+    "earlyFlat": 0.357,
+    "win": 0.464
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "sorana-cirstea",
+   "mean": {
+    "fsFlat": 0.649,
+    "fsKick": 0.153,
+    "fsSlice": 0.199,
+    "placeT": 0.307,
+    "placeWide": 0.509,
+    "placeBody": 0.184,
+    "top": 0.398,
+    "slice": 0.089,
+    "flat": 0.482,
+    "lob": 0.022,
+    "drop": 0.009,
+    "net": 0.101,
+    "stance": -0.167,
+    "recover": -1.446,
+    "dash": 0.149,
+    "rally": 2.969,
+    "fh": 0.499,
+    "dtl": 0.443,
+    "aces": 14.477,
+    "kmh": 104.954,
+    "serveKmh": 150.114,
+    "hand": 1,
+    "earlyDtl": 0.406,
+    "plus1Flat": 0.533,
+    "adWide": 0.391,
+    "sv": 0.069,
+    "shortFlat": 0.62,
+    "shortIn": 0.255,
+    "earlyFlat": 0.547,
+    "win": 0.459
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "naomi-osaka",
+   "mean": {
+    "fsFlat": 0.744,
+    "fsKick": 0.105,
+    "fsSlice": 0.151,
+    "placeT": 0.607,
+    "placeWide": 0.198,
+    "placeBody": 0.194,
+    "top": 0.367,
+    "slice": 0.087,
+    "flat": 0.518,
+    "lob": 0.018,
+    "drop": 0.011,
+    "net": 0.086,
+    "stance": 0.39,
+    "recover": -0.783,
+    "dash": 0.151,
+    "rally": 3.287,
+    "fh": 0.489,
+    "dtl": 0.568,
+    "aces": 10.304,
+    "kmh": 112.86,
+    "serveKmh": 169.357,
+    "hand": 1,
+    "earlyDtl": 0.579,
+    "plus1Flat": 0.592,
+    "adWide": 0.185,
+    "sv": 0.041,
+    "shortFlat": 0.599,
+    "shortIn": 0.235,
+    "earlyFlat": 0.581,
+    "win": 0.516
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "leylah-fernandez",
+   "mean": {
+    "fsFlat": 0.497,
+    "fsKick": 0.205,
+    "fsSlice": 0.298,
+    "placeT": 0.325,
+    "placeWide": 0.481,
+    "placeBody": 0.194,
+    "top": 0.581,
+    "slice": 0.11,
+    "flat": 0.268,
+    "lob": 0.017,
+    "drop": 0.023,
+    "net": 0.128,
+    "stance": -0.209,
+    "recover": -1.242,
+    "dash": 0.525,
+    "rally": 3.262,
+    "fh": 0.477,
+    "dtl": 0.377,
+    "aces": 11.804,
+    "kmh": 94.535,
+    "serveKmh": 140.25,
+    "hand": -1,
+    "earlyDtl": 0.299,
+    "plus1Flat": 0.3,
+    "adWide": 0.597,
+    "sv": 0.088,
+    "shortFlat": 0.38,
+    "shortIn": 0.258,
+    "earlyFlat": 0.268,
+    "win": 0.471
+   },
+   "currentHoldTop3": 1
+  },
+  {
+   "id": "madison-keys",
+   "mean": {
+    "fsFlat": 0.747,
+    "fsKick": 0.105,
+    "fsSlice": 0.149,
+    "placeT": 0.298,
+    "placeWide": 0.498,
+    "placeBody": 0.204,
+    "top": 0.347,
+    "slice": 0.084,
+    "flat": 0.534,
+    "lob": 0.023,
+    "drop": 0.012,
+    "net": 0.098,
+    "stance": -0.137,
+    "recover": -1.291,
+    "dash": 0.136,
+    "rally": 2.864,
+    "fh": 0.494,
+    "dtl": 0.598,
+    "aces": 19.355,
+    "kmh": 109.136,
+    "serveKmh": 163.495,
+    "hand": 1,
+    "earlyDtl": 0.67,
+    "plus1Flat": 0.629,
+    "adWide": 0.396,
+    "sv": 0.074,
+    "shortFlat": 0.642,
+    "shortIn": 0.234,
+    "earlyFlat": 0.619,
+    "win": 0.488
+   },
+   "currentHoldTop3": 0.9
+  },
+  {
+   "id": "belinda-bencic",
+   "mean": {
+    "fsFlat": 0.545,
+    "fsKick": 0.204,
+    "fsSlice": 0.251,
+    "placeT": 0.283,
+    "placeWide": 0.486,
+    "placeBody": 0.231,
+    "top": 0.44,
+    "slice": 0.11,
+    "flat": 0.4,
+    "lob": 0.022,
+    "drop": 0.028,
+    "net": 0.145,
+    "stance": -0.19,
+    "recover": -2.125,
+    "dash": 0.225,
+    "rally": 3.462,
+    "fh": 0.501,
+    "dtl": 0.642,
+    "aces": 13.901,
+    "kmh": 98.384,
+    "serveKmh": 144.638,
+    "hand": 1,
+    "earlyDtl": 0.729,
+    "plus1Flat": 0.434,
+    "adWide": 0.373,
+    "sv": 0.076,
+    "shortFlat": 0.553,
+    "shortIn": 0.331,
+    "earlyFlat": 0.448,
+    "win": 0.457
+   },
+   "currentHoldTop3": 1
+  }
+ ],
+ "targets": [
+  {
+   "id": "novak-djokovic",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 68,
+     "got": 67.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 20,
+     "got": 19.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "N": {
+     "cfg": 13,
+     "got": 12.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "roger-federer",
+   "rows": {
+    "F": {
+     "cfg": 60,
+     "got": 59.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 44,
+     "got": 42.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 25,
+     "got": 26.1,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 24,
+     "got": 25.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 4,
+     "got": 3.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 22,
+     "got": 19.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "rafael-nadal",
+   "rows": {
+    "F": {
+     "cfg": 35,
+     "got": 34.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 75,
+     "got": 72,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 14,
+     "got": 15.1,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.4,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "pete-sampras",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 35,
+     "got": 35.3,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 23,
+     "got": 23.3,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 37,
+     "got": 37,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.6,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 48,
+     "got": 45.7,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "andre-agassi",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.2,
+     "ok": true
+    },
+    "top": {
+     "cfg": 45,
+     "got": 43.9,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.3,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 44,
+     "got": 44.3,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 0.7,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "john-mcenroe",
+   "rows": {
+    "F": {
+     "cfg": 30,
+     "got": 30.4,
+     "ok": true
+    },
+    "top": {
+     "cfg": 25,
+     "got": 27.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 42,
+     "got": 42.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 22,
+     "got": 20.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 5,
+     "got": 4,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 6,
+     "got": 4.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 48,
+     "got": 47.3,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "bjorn-borg",
+   "rows": {
+    "F": {
+     "cfg": 45,
+     "got": 45.3,
+     "ok": true
+    },
+    "top": {
+     "cfg": 76,
+     "got": 74.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 12,
+     "got": 13.1,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 10,
+     "got": 10.1,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 18,
+     "got": 17.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "rod-laver",
+   "rows": {
+    "F": {
+     "cfg": 40,
+     "got": 40.3,
+     "ok": true
+    },
+    "top": {
+     "cfg": 45,
+     "got": 44.6,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 28,
+     "got": 30,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 21,
+     "got": 19.6,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 3,
+     "got": 2.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 45,
+     "got": 43.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "carlos-alcaraz",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 55.6,
+     "ok": true
+    },
+    "top": {
+     "cfg": 52,
+     "got": 49.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 10.5,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 29,
+     "got": 28.7,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.6,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 8,
+     "got": 8.5,
+     "ok": true
+    },
+    "N": {
+     "cfg": 24,
+     "got": 20.3,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "andy-murray",
+   "rows": {
+    "F": {
+     "cfg": 60,
+     "got": 59.6,
+     "ok": true
+    },
+    "top": {
+     "cfg": 55,
+     "got": 54.6,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 20,
+     "got": 20.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 18,
+     "got": 18.8,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 5,
+     "got": 4.4,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 14,
+     "got": 13.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "serena-williams",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74.6,
+     "ok": true
+    },
+    "top": {
+     "cfg": 40,
+     "got": 39.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.5,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 50,
+     "got": 49.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 0.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 10.9,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "steffi-graf",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 40,
+     "got": 40.6,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 35,
+     "got": 33,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 22,
+     "got": 23.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 14,
+     "got": 12.7,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "martina-navratilova",
+   "rows": {
+    "F": {
+     "cfg": 40,
+     "got": 39.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 32,
+     "got": 32.5,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 30,
+     "got": 33.7,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 30,
+     "got": 26.7,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 4,
+     "got": 3.5,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 4,
+     "got": 3.7,
+     "ok": true
+    },
+    "N": {
+     "cfg": 50,
+     "got": 48.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "chris-evert",
+   "rows": {
+    "F": {
+     "cfg": 40,
+     "got": 39.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 65,
+     "got": 63.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 14,
+     "got": 14.6,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 16,
+     "got": 17.1,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 10,
+     "got": 9.9,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "venus-williams",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74,
+     "ok": true
+    },
+    "top": {
+     "cfg": 42,
+     "got": 40.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 10.8,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 47,
+     "got": 46.1,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 0.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 17,
+     "got": 12.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "billie-jean-king",
+   "rows": {
+    "F": {
+     "cfg": 40,
+     "got": 39.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 32,
+     "got": 34.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 30,
+     "got": 33.1,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 30,
+     "got": 26.1,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 4,
+     "got": 3.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 4,
+     "got": 2.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 52,
+     "got": 50.9,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "monica-seles",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 65.2,
+     "ok": true
+    },
+    "top": {
+     "cfg": 45,
+     "got": 45.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 5,
+     "got": 6.5,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 47,
+     "got": 45.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 8,
+     "got": 8.4,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "maria-sharapova",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 35,
+     "got": 34.5,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.5,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 55,
+     "got": 54,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 8,
+     "got": 7.9,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "margaret-court",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 55,
+     "ok": true
+    },
+    "top": {
+     "cfg": 38,
+     "got": 39,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 23,
+     "got": 23.3,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 34,
+     "got": 32.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 3.5,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.7,
+     "ok": true
+    },
+    "N": {
+     "cfg": 42,
+     "got": 41.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "martina-hingis",
+   "rows": {
+    "F": {
+     "cfg": 40,
+     "got": 39.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 47,
+     "got": 45.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 22,
+     "got": 22.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 18,
+     "got": 18.7,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 6,
+     "got": 5.6,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 7,
+     "got": 7.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 19,
+     "got": 18,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "alexander-zverev",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.2,
+     "ok": true
+    },
+    "top": {
+     "cfg": 56,
+     "got": 52.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.4,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 32,
+     "got": 34.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "jannik-sinner",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 50,
+     "got": 48.3,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 6,
+     "got": 8.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 40,
+     "got": 38.9,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 10,
+     "got": 9.9,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "ben-shelton",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.6,
+     "ok": true
+    },
+    "top": {
+     "cfg": 50,
+     "got": 46.3,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 10.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 38,
+     "got": 39.6,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 24,
+     "got": 15.5,
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "daniil-medvedev",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 50,
+     "got": 47.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 14,
+     "got": 14.8,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 31,
+     "got": 33.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 3,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 8,
+     "got": 7.4,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "arthur-fils",
+   "rows": {
+    "F": {
+     "cfg": 60,
+     "got": 59.2,
+     "ok": true
+    },
+    "top": {
+     "cfg": 65,
+     "got": 62.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.3,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 25,
+     "got": 26.3,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1.4,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 13,
+     "got": 11.7,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "flavio-cobolli",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 49.3,
+     "ok": true
+    },
+    "top": {
+     "cfg": 70,
+     "got": 67.6,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 18,
+     "got": 19,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.4,
+     "ok": true
+    },
+    "N": {
+     "cfg": 11,
+     "got": 10.4,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "frances-tiafoe",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 48,
+     "got": 46.6,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 12,
+     "got": 14.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 33,
+     "got": 33.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 3.2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 4,
+     "got": 2.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 22,
+     "got": 18.4,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "taylor-fritz",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.1,
+     "ok": true
+    },
+    "top": {
+     "cfg": 43,
+     "got": 40.4,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.6,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 47,
+     "got": 48.1,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 10,
+     "got": 9.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "rafael-jodar",
+   "rows": {
+    "F": {
+     "cfg": 60,
+     "got": 59.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 49,
+     "got": 45.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 10,
+     "got": 11.1,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 35,
+     "got": 36.6,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 4,
+     "got": 4.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 18,
+     "got": 15.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "alex-de-minaur",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.6,
+     "ok": true
+    },
+    "top": {
+     "cfg": 60,
+     "got": 57.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 12,
+     "got": 13.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 23,
+     "got": 23.3,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 13,
+     "got": 13.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "tommy-paul",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 55,
+     "ok": true
+    },
+    "top": {
+     "cfg": 61,
+     "got": 59.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 12,
+     "got": 12.7,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 22,
+     "got": 22.7,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 3.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 18,
+     "got": 16.6,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "jiri-lehecka",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 65.2,
+     "ok": true
+    },
+    "top": {
+     "cfg": 50,
+     "got": 47.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.4,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 38,
+     "got": 39.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.6,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "jakub-mensik",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74.5,
+     "ok": true
+    },
+    "top": {
+     "cfg": 44,
+     "got": 42,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.4,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 45,
+     "got": 45.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.3,
+     "ok": true
+    },
+    "N": {
+     "cfg": 11,
+     "got": 9.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "rows": {
+    "F": {
+     "cfg": 45,
+     "got": 45.1,
+     "ok": true
+    },
+    "top": {
+     "cfg": 60,
+     "got": 57.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 12,
+     "got": 13,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 19,
+     "got": 19.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 6,
+     "got": 6.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 17,
+     "got": 15.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "felix-auger-aliassime",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.3,
+     "ok": true
+    },
+    "top": {
+     "cfg": 52,
+     "got": 49.9,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 8.1,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 37,
+     "got": 38.9,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "N": {
+     "cfg": 15,
+     "got": 13.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "casper-ruud",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 75,
+     "got": 73,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.5,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 15,
+     "got": 15.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1.2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 11,
+     "got": 10.3,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "brandon-nakashima",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 55,
+     "got": 52.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.8,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 34,
+     "got": 34.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "francisco-cerundolo",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 50.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 70,
+     "got": 67.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 7.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 20,
+     "got": 22.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.5,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 10.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "elena-rybakina",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 40,
+     "got": 39.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 7.8,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 50,
+     "got": 49.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.3,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 9.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "mirra-andreeva",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 50,
+     "ok": true
+    },
+    "top": {
+     "cfg": 58,
+     "got": 56.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 12,
+     "got": 13.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 23,
+     "got": 23.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 3,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 4,
+     "got": 4.5,
+     "ok": true
+    },
+    "N": {
+     "cfg": 15,
+     "got": 14.6,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "aryna-sabalenka",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 45,
+     "got": 42.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 5,
+     "got": 6.7,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 47,
+     "got": 47.6,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2.3,
+     "ok": true
+    },
+    "N": {
+     "cfg": 10,
+     "got": 8.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "coco-gauff",
+   "rows": {
+    "F": {
+     "cfg": 60,
+     "got": 60,
+     "ok": true
+    },
+    "top": {
+     "cfg": 60,
+     "got": 58.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 10.3,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 28,
+     "got": 27.9,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 16,
+     "got": 15.7,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "jessica-pegula",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 48,
+     "got": 46.2,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.6,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 40,
+     "got": 40,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "elina-svitolina",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.8,
+     "ok": true
+    },
+    "top": {
+     "cfg": 62,
+     "got": 59.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 10,
+     "got": 11.3,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 24,
+     "got": 25.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "N": {
+     "cfg": 10,
+     "got": 10.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "linda-noskova",
+   "rows": {
+    "F": {
+     "cfg": 70,
+     "got": 69.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 43,
+     "got": 41,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 7.7,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 47,
+     "got": 48.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 0.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 13,
+     "got": 11.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "karolina-muchova",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 49.5,
+     "ok": true
+    },
+    "top": {
+     "cfg": 42,
+     "got": 40.6,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 24,
+     "got": 25.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 25,
+     "got": 25,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 4,
+     "got": 3.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 5,
+     "got": 5.3,
+     "ok": true
+    },
+    "N": {
+     "cfg": 25,
+     "got": 21.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "iga-swiatek",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 55.1,
+     "ok": true
+    },
+    "top": {
+     "cfg": 75,
+     "got": 71.4,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 6,
+     "got": 8.7,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 16,
+     "got": 17.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 1,
+     "got": 1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.7,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "marta-kostyuk",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 55,
+     "got": 53.4,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 10,
+     "got": 11.2,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 30,
+     "got": 30.6,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 3,
+     "got": 3,
+     "ok": true
+    },
+    "N": {
+     "cfg": 20,
+     "got": 18.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "diana-shnaider",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 55.1,
+     "ok": true
+    },
+    "top": {
+     "cfg": 60,
+     "got": 57.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.5,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 28,
+     "got": 29.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.3,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 10.7,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "maja-chwalinska",
+   "rows": {
+    "F": {
+     "cfg": 35,
+     "got": 35.1,
+     "ok": true
+    },
+    "top": {
+     "cfg": 45,
+     "got": 44.3,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 30,
+     "got": 29.1,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 12,
+     "got": 13.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 5,
+     "got": 4.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 8,
+     "got": 8.7,
+     "ok": true
+    },
+    "N": {
+     "cfg": 14,
+     "got": 14.2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "iva-jovic",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 55,
+     "ok": true
+    },
+    "top": {
+     "cfg": 55,
+     "got": 51.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 34,
+     "got": 35.3,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.5,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "elise-mertens",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 49.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 58,
+     "got": 55.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 15,
+     "got": 17,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 22,
+     "got": 22.8,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 3,
+     "got": 2.6,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 17,
+     "got": 16.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "alexandra-eala",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 50.4,
+     "ok": true
+    },
+    "top": {
+     "cfg": 55,
+     "got": 52.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 8,
+     "got": 9.8,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 33,
+     "got": 33.5,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.9,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2,
+     "ok": true
+    },
+    "N": {
+     "cfg": 12,
+     "got": 11.4,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "sorana-cirstea",
+   "rows": {
+    "F": {
+     "cfg": 65,
+     "got": 64.9,
+     "ok": true
+    },
+    "top": {
+     "cfg": 40,
+     "got": 39.8,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.9,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 50,
+     "got": 48.2,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 0.9,
+     "ok": true
+    },
+    "N": {
+     "cfg": 11,
+     "got": 10.1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "naomi-osaka",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74.4,
+     "ok": true
+    },
+    "top": {
+     "cfg": 38,
+     "got": 36.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.7,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 52,
+     "got": 51.8,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.8,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.1,
+     "ok": true
+    },
+    "N": {
+     "cfg": 9,
+     "got": 8.6,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "leylah-fernandez",
+   "rows": {
+    "F": {
+     "cfg": 50,
+     "got": 49.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 59,
+     "got": 58.1,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 10,
+     "got": 11,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 27,
+     "got": 26.8,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 1.7,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 2,
+     "got": 2.3,
+     "ok": true
+    },
+    "N": {
+     "cfg": 15,
+     "got": 12.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "madison-keys",
+   "rows": {
+    "F": {
+     "cfg": 75,
+     "got": 74.7,
+     "ok": true
+    },
+    "top": {
+     "cfg": 35,
+     "got": 34.7,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 7,
+     "got": 8.4,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 55,
+     "got": 53.4,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.3,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 1,
+     "got": 1.2,
+     "ok": true
+    },
+    "N": {
+     "cfg": 11,
+     "got": 9.8,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "belinda-bencic",
+   "rows": {
+    "F": {
+     "cfg": 55,
+     "got": 54.5,
+     "ok": true
+    },
+    "top": {
+     "cfg": 45,
+     "got": 44,
+     "ok": true
+    },
+    "slice": {
+     "cfg": 10,
+     "got": 11,
+     "ok": true
+    },
+    "flat": {
+     "cfg": 40,
+     "got": 40,
+     "ok": true
+    },
+    "lob": {
+     "cfg": 2,
+     "got": 2.2,
+     "ok": true
+    },
+    "drop": {
+     "cfg": 3,
+     "got": 2.8,
+     "ok": true
+    },
+    "N": {
+     "cfg": 16,
+     "got": 14.5,
+     "ok": true
+    }
+   }
+  }
+ ],
+ "direction": [
+  {
+   "id": "novak-djokovic",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7,
+   "ok": true
+  },
+  {
+   "id": "novak-djokovic",
+   "k": "top",
+   "cfgD": 16.9,
+   "gotD": 17.2,
+   "ok": true
+  },
+  {
+   "id": "novak-djokovic",
+   "k": "flat",
+   "cfgD": -11.4,
+   "gotD": -12.5,
+   "ok": true
+  },
+  {
+   "id": "novak-djokovic",
+   "k": "net",
+   "cfgD": -4.4,
+   "gotD": -1.7,
+   "ok": true
+  },
+  {
+   "id": "roger-federer",
+   "k": "top",
+   "cfgD": -7.1,
+   "gotD": -7.8,
+   "ok": true
+  },
+  {
+   "id": "roger-federer",
+   "k": "slice",
+   "cfgD": 12.4,
+   "gotD": 12.6,
+   "ok": true
+  },
+  {
+   "id": "roger-federer",
+   "k": "flat",
+   "cfgD": -7.4,
+   "gotD": -6.7,
+   "ok": true
+  },
+  {
+   "id": "roger-federer",
+   "k": "net",
+   "cfgD": 4.6,
+   "gotD": 4.7,
+   "ok": true
+  },
+  {
+   "id": "rafael-nadal",
+   "k": "fsFlat",
+   "cfgD": -22.8,
+   "gotD": -22.8,
+   "ok": true
+  },
+  {
+   "id": "rafael-nadal",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.3,
+   "ok": true
+  },
+  {
+   "id": "rafael-nadal",
+   "k": "fsSlice",
+   "cfgD": 15.9,
+   "gotD": 15.6,
+   "ok": true
+  },
+  {
+   "id": "rafael-nadal",
+   "k": "top",
+   "cfgD": 23.9,
+   "gotD": 22,
+   "ok": true
+  },
+  {
+   "id": "rafael-nadal",
+   "k": "flat",
+   "cfgD": -17.4,
+   "gotD": -16.8,
+   "ok": true
+  },
+  {
+   "id": "rafael-nadal",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3,
+   "ok": true
+  },
+  {
+   "id": "pete-sampras",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 6.9,
+   "ok": true
+  },
+  {
+   "id": "pete-sampras",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -8.8,
+   "ok": true
+  },
+  {
+   "id": "pete-sampras",
+   "k": "top",
+   "cfgD": -16.1,
+   "gotD": -14.6,
+   "ok": true
+  },
+  {
+   "id": "pete-sampras",
+   "k": "slice",
+   "cfgD": 10.4,
+   "gotD": 9.7,
+   "ok": true
+  },
+  {
+   "id": "pete-sampras",
+   "k": "flat",
+   "cfgD": 5.6,
+   "gotD": 5.1,
+   "ok": true
+  },
+  {
+   "id": "pete-sampras",
+   "k": "net",
+   "cfgD": 30.6,
+   "gotD": 31.3,
+   "ok": true
+  },
+  {
+   "id": "andre-agassi",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 11.5,
+   "ok": true
+  },
+  {
+   "id": "andre-agassi",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.4,
+   "ok": true
+  },
+  {
+   "id": "andre-agassi",
+   "k": "top",
+   "cfgD": -6.1,
+   "gotD": -6.1,
+   "ok": true
+  },
+  {
+   "id": "andre-agassi",
+   "k": "flat",
+   "cfgD": 12.6,
+   "gotD": 12.4,
+   "ok": true
+  },
+  {
+   "id": "andre-agassi",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "fsFlat",
+   "cfgD": -27.8,
+   "gotD": -27.4,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "fsSlice",
+   "cfgD": 25.9,
+   "gotD": 24.9,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "top",
+   "cfgD": -26.1,
+   "gotD": -22.1,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "slice",
+   "cfgD": 29.4,
+   "gotD": 29.4,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "flat",
+   "cfgD": -9.4,
+   "gotD": -11.5,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "lob",
+   "cfgD": 2.6,
+   "gotD": 1.6,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "drop",
+   "cfgD": 3.5,
+   "gotD": 2.6,
+   "ok": true
+  },
+  {
+   "id": "john-mcenroe",
+   "k": "net",
+   "cfgD": 30.6,
+   "gotD": 32.9,
+   "ok": true
+  },
+  {
+   "id": "bjorn-borg",
+   "k": "fsFlat",
+   "cfgD": -12.8,
+   "gotD": -12.4,
+   "ok": true
+  },
+  {
+   "id": "bjorn-borg",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.2,
+   "ok": true
+  },
+  {
+   "id": "bjorn-borg",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.2,
+   "ok": true
+  },
+  {
+   "id": "bjorn-borg",
+   "k": "top",
+   "cfgD": 24.9,
+   "gotD": 24.9,
+   "ok": true
+  },
+  {
+   "id": "bjorn-borg",
+   "k": "flat",
+   "cfgD": -21.4,
+   "gotD": -21.8,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "fsFlat",
+   "cfgD": -17.8,
+   "gotD": -17.4,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "fsSlice",
+   "cfgD": 10.9,
+   "gotD": 10.4,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "top",
+   "cfgD": -6.1,
+   "gotD": -5.3,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "slice",
+   "cfgD": 15.4,
+   "gotD": 16.5,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "flat",
+   "cfgD": -10.4,
+   "gotD": -12.3,
+   "ok": true
+  },
+  {
+   "id": "rod-laver",
+   "k": "net",
+   "cfgD": 27.6,
+   "gotD": 28.7,
+   "ok": true
+  },
+  {
+   "id": "carlos-alcaraz",
+   "k": "drop",
+   "cfgD": 5.5,
+   "gotD": 6.2,
+   "ok": true
+  },
+  {
+   "id": "carlos-alcaraz",
+   "k": "net",
+   "cfgD": 6.6,
+   "gotD": 5.9,
+   "ok": true
+  },
+  {
+   "id": "andy-murray",
+   "k": "slice",
+   "cfgD": 7.4,
+   "gotD": 6.7,
+   "ok": true
+  },
+  {
+   "id": "andy-murray",
+   "k": "flat",
+   "cfgD": -13.4,
+   "gotD": -13.1,
+   "ok": true
+  },
+  {
+   "id": "andy-murray",
+   "k": "lob",
+   "cfgD": 2.6,
+   "gotD": 2.1,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 16.9,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.6,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.2,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "top",
+   "cfgD": -11.1,
+   "gotD": -10.9,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "flat",
+   "cfgD": 18.6,
+   "gotD": 17.5,
+   "ok": true
+  },
+  {
+   "id": "serena-williams",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.6,
+   "ok": true
+  },
+  {
+   "id": "steffi-graf",
+   "k": "top",
+   "cfgD": -11.1,
+   "gotD": -9.4,
+   "ok": true
+  },
+  {
+   "id": "steffi-graf",
+   "k": "slice",
+   "cfgD": 22.4,
+   "gotD": 19.4,
+   "ok": true
+  },
+  {
+   "id": "steffi-graf",
+   "k": "flat",
+   "cfgD": -9.4,
+   "gotD": -8.5,
+   "ok": true
+  },
+  {
+   "id": "martina-navratilova",
+   "k": "fsFlat",
+   "cfgD": -17.8,
+   "gotD": -18,
+   "ok": true
+  },
+  {
+   "id": "martina-navratilova",
+   "k": "fsSlice",
+   "cfgD": 15.9,
+   "gotD": 15.7,
+   "ok": true
+  },
+  {
+   "id": "martina-navratilova",
+   "k": "top",
+   "cfgD": -19.1,
+   "gotD": -17.5,
+   "ok": true
+  },
+  {
+   "id": "martina-navratilova",
+   "k": "slice",
+   "cfgD": 17.4,
+   "gotD": 20.2,
+   "ok": true
+  },
+  {
+   "id": "martina-navratilova",
+   "k": "net",
+   "cfgD": 32.6,
+   "gotD": 34.4,
+   "ok": true
+  },
+  {
+   "id": "chris-evert",
+   "k": "fsFlat",
+   "cfgD": -17.8,
+   "gotD": -18,
+   "ok": true
+  },
+  {
+   "id": "chris-evert",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.4,
+   "ok": true
+  },
+  {
+   "id": "chris-evert",
+   "k": "fsSlice",
+   "cfgD": 10.9,
+   "gotD": 10.6,
+   "ok": true
+  },
+  {
+   "id": "chris-evert",
+   "k": "top",
+   "cfgD": 13.9,
+   "gotD": 13.7,
+   "ok": true
+  },
+  {
+   "id": "chris-evert",
+   "k": "flat",
+   "cfgD": -15.4,
+   "gotD": -14.8,
+   "ok": true
+  },
+  {
+   "id": "chris-evert",
+   "k": "net",
+   "cfgD": -7.4,
+   "gotD": -4.5,
+   "ok": true
+  },
+  {
+   "id": "venus-williams",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 16.2,
+   "ok": true
+  },
+  {
+   "id": "venus-williams",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.5,
+   "ok": true
+  },
+  {
+   "id": "venus-williams",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -8.8,
+   "ok": true
+  },
+  {
+   "id": "venus-williams",
+   "k": "top",
+   "cfgD": -9.1,
+   "gotD": -9.8,
+   "ok": true
+  },
+  {
+   "id": "venus-williams",
+   "k": "flat",
+   "cfgD": 15.6,
+   "gotD": 14.2,
+   "ok": true
+  },
+  {
+   "id": "billie-jean-king",
+   "k": "fsFlat",
+   "cfgD": -17.8,
+   "gotD": -18,
+   "ok": true
+  },
+  {
+   "id": "billie-jean-king",
+   "k": "fsSlice",
+   "cfgD": 15.9,
+   "gotD": 15.8,
+   "ok": true
+  },
+  {
+   "id": "billie-jean-king",
+   "k": "top",
+   "cfgD": -19.1,
+   "gotD": -15.1,
+   "ok": true
+  },
+  {
+   "id": "billie-jean-king",
+   "k": "slice",
+   "cfgD": 17.4,
+   "gotD": 19.6,
+   "ok": true
+  },
+  {
+   "id": "billie-jean-king",
+   "k": "net",
+   "cfgD": 34.6,
+   "gotD": 36.4,
+   "ok": true
+  },
+  {
+   "id": "monica-seles",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7.5,
+   "ok": true
+  },
+  {
+   "id": "monica-seles",
+   "k": "top",
+   "cfgD": -6.1,
+   "gotD": -4.8,
+   "ok": true
+  },
+  {
+   "id": "monica-seles",
+   "k": "slice",
+   "cfgD": -7.6,
+   "gotD": -7,
+   "ok": true
+  },
+  {
+   "id": "monica-seles",
+   "k": "flat",
+   "cfgD": 15.6,
+   "gotD": 13.6,
+   "ok": true
+  },
+  {
+   "id": "monica-seles",
+   "k": "net",
+   "cfgD": -9.4,
+   "gotD": -6.1,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 17.1,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.9,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.2,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "top",
+   "cfgD": -16.1,
+   "gotD": -15.4,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "flat",
+   "cfgD": 23.6,
+   "gotD": 22.1,
+   "ok": true
+  },
+  {
+   "id": "maria-sharapova",
+   "k": "net",
+   "cfgD": -9.4,
+   "gotD": -6.6,
+   "ok": true
+  },
+  {
+   "id": "margaret-court",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.5,
+   "ok": true
+  },
+  {
+   "id": "margaret-court",
+   "k": "top",
+   "cfgD": -13.1,
+   "gotD": -10.9,
+   "ok": true
+  },
+  {
+   "id": "margaret-court",
+   "k": "slice",
+   "cfgD": 10.4,
+   "gotD": 9.8,
+   "ok": true
+  },
+  {
+   "id": "margaret-court",
+   "k": "net",
+   "cfgD": 24.6,
+   "gotD": 27.1,
+   "ok": true
+  },
+  {
+   "id": "martina-hingis",
+   "k": "fsFlat",
+   "cfgD": -17.8,
+   "gotD": -17.8,
+   "ok": true
+  },
+  {
+   "id": "martina-hingis",
+   "k": "fsSlice",
+   "cfgD": 15.9,
+   "gotD": 15.9,
+   "ok": true
+  },
+  {
+   "id": "martina-hingis",
+   "k": "slice",
+   "cfgD": 9.4,
+   "gotD": 8.6,
+   "ok": true
+  },
+  {
+   "id": "martina-hingis",
+   "k": "flat",
+   "cfgD": -13.4,
+   "gotD": -13.2,
+   "ok": true
+  },
+  {
+   "id": "martina-hingis",
+   "k": "lob",
+   "cfgD": 3.6,
+   "gotD": 3.2,
+   "ok": true
+  },
+  {
+   "id": "martina-hingis",
+   "k": "drop",
+   "cfgD": 4.5,
+   "gotD": 5.6,
+   "ok": true
+  },
+  {
+   "id": "alexander-zverev",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 11.5,
+   "ok": true
+  },
+  {
+   "id": "alexander-zverev",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -8.7,
+   "ok": true
+  },
+  {
+   "id": "alexander-zverev",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.4,
+   "ok": true
+  },
+  {
+   "id": "jannik-sinner",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7,
+   "ok": true
+  },
+  {
+   "id": "jannik-sinner",
+   "k": "slice",
+   "cfgD": -6.6,
+   "gotD": -4.6,
+   "ok": true
+  },
+  {
+   "id": "jannik-sinner",
+   "k": "flat",
+   "cfgD": 8.6,
+   "gotD": 7,
+   "ok": true
+  },
+  {
+   "id": "jannik-sinner",
+   "k": "net",
+   "cfgD": -7.4,
+   "gotD": -4.6,
+   "ok": true
+  },
+  {
+   "id": "ben-shelton",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 11.8,
+   "ok": true
+  },
+  {
+   "id": "ben-shelton",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.2,
+   "ok": true
+  },
+  {
+   "id": "ben-shelton",
+   "k": "flat",
+   "cfgD": 6.6,
+   "gotD": 7.7,
+   "ok": true
+  },
+  {
+   "id": "ben-shelton",
+   "k": "net",
+   "cfgD": 6.6,
+   "gotD": 1,
+   "ok": true
+  },
+  {
+   "id": "daniil-medvedev",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7.2,
+   "ok": true
+  },
+  {
+   "id": "daniil-medvedev",
+   "k": "net",
+   "cfgD": -9.4,
+   "gotD": -7,
+   "ok": true
+  },
+  {
+   "id": "arthur-fils",
+   "k": "top",
+   "cfgD": 13.9,
+   "gotD": 12.2,
+   "ok": true
+  },
+  {
+   "id": "arthur-fils",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5.2,
+   "ok": true
+  },
+  {
+   "id": "arthur-fils",
+   "k": "flat",
+   "cfgD": -6.4,
+   "gotD": -5.6,
+   "ok": true
+  },
+  {
+   "id": "arthur-fils",
+   "k": "net",
+   "cfgD": -4.4,
+   "gotD": -2.8,
+   "ok": true
+  },
+  {
+   "id": "flavio-cobolli",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -8.5,
+   "ok": true
+  },
+  {
+   "id": "flavio-cobolli",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.6,
+   "ok": true
+  },
+  {
+   "id": "flavio-cobolli",
+   "k": "top",
+   "cfgD": 18.9,
+   "gotD": 17.6,
+   "ok": true
+  },
+  {
+   "id": "flavio-cobolli",
+   "k": "flat",
+   "cfgD": -13.4,
+   "gotD": -12.9,
+   "ok": true
+  },
+  {
+   "id": "flavio-cobolli",
+   "k": "net",
+   "cfgD": -6.4,
+   "gotD": -4.1,
+   "ok": true
+  },
+  {
+   "id": "frances-tiafoe",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7.2,
+   "ok": true
+  },
+  {
+   "id": "frances-tiafoe",
+   "k": "net",
+   "cfgD": 4.6,
+   "gotD": 3.9,
+   "ok": true
+  },
+  {
+   "id": "taylor-fritz",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 11.3,
+   "ok": true
+  },
+  {
+   "id": "taylor-fritz",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -8.7,
+   "ok": true
+  },
+  {
+   "id": "taylor-fritz",
+   "k": "top",
+   "cfgD": -8.1,
+   "gotD": -9.5,
+   "ok": true
+  },
+  {
+   "id": "taylor-fritz",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -4.9,
+   "ok": true
+  },
+  {
+   "id": "taylor-fritz",
+   "k": "flat",
+   "cfgD": 15.6,
+   "gotD": 16.2,
+   "ok": true
+  },
+  {
+   "id": "taylor-fritz",
+   "k": "net",
+   "cfgD": -7.4,
+   "gotD": -5.3,
+   "ok": true
+  },
+  {
+   "id": "alex-de-minaur",
+   "k": "top",
+   "cfgD": 8.9,
+   "gotD": 7.8,
+   "ok": true
+  },
+  {
+   "id": "alex-de-minaur",
+   "k": "flat",
+   "cfgD": -8.4,
+   "gotD": -8.6,
+   "ok": true
+  },
+  {
+   "id": "alex-de-minaur",
+   "k": "net",
+   "cfgD": -4.4,
+   "gotD": -1.3,
+   "ok": true
+  },
+  {
+   "id": "tommy-paul",
+   "k": "top",
+   "cfgD": 9.9,
+   "gotD": 9.7,
+   "ok": true
+  },
+  {
+   "id": "tommy-paul",
+   "k": "flat",
+   "cfgD": -9.4,
+   "gotD": -9.2,
+   "ok": true
+  },
+  {
+   "id": "jiri-lehecka",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7.4,
+   "ok": true
+  },
+  {
+   "id": "jiri-lehecka",
+   "k": "flat",
+   "cfgD": 6.6,
+   "gotD": 7.6,
+   "ok": true
+  },
+  {
+   "id": "jiri-lehecka",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.3,
+   "ok": true
+  },
+  {
+   "id": "jakub-mensik",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 16.8,
+   "ok": true
+  },
+  {
+   "id": "jakub-mensik",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.6,
+   "ok": true
+  },
+  {
+   "id": "jakub-mensik",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.2,
+   "ok": true
+  },
+  {
+   "id": "jakub-mensik",
+   "k": "top",
+   "cfgD": -7.1,
+   "gotD": -8,
+   "ok": true
+  },
+  {
+   "id": "jakub-mensik",
+   "k": "flat",
+   "cfgD": 13.6,
+   "gotD": 13.5,
+   "ok": true
+  },
+  {
+   "id": "jakub-mensik",
+   "k": "net",
+   "cfgD": -6.4,
+   "gotD": -5.3,
+   "ok": true
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "k": "fsFlat",
+   "cfgD": -12.8,
+   "gotD": -12.6,
+   "ok": true
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 6.9,
+   "ok": true
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.7,
+   "ok": true
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "k": "top",
+   "cfgD": 8.9,
+   "gotD": 7.8,
+   "ok": true
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "k": "flat",
+   "cfgD": -12.4,
+   "gotD": -12.4,
+   "ok": true
+  },
+  {
+   "id": "alejandro-davidovich-fokina",
+   "k": "drop",
+   "cfgD": 3.5,
+   "gotD": 4.6,
+   "ok": true
+  },
+  {
+   "id": "felix-auger-aliassime",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 11.6,
+   "ok": true
+  },
+  {
+   "id": "felix-auger-aliassime",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.2,
+   "ok": true
+  },
+  {
+   "id": "felix-auger-aliassime",
+   "k": "flat",
+   "cfgD": 5.6,
+   "gotD": 7,
+   "ok": true
+  },
+  {
+   "id": "casper-ruud",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.4,
+   "ok": true
+  },
+  {
+   "id": "casper-ruud",
+   "k": "top",
+   "cfgD": 23.9,
+   "gotD": 23,
+   "ok": true
+  },
+  {
+   "id": "casper-ruud",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5.1,
+   "ok": true
+  },
+  {
+   "id": "casper-ruud",
+   "k": "flat",
+   "cfgD": -16.4,
+   "gotD": -16.5,
+   "ok": true
+  },
+  {
+   "id": "casper-ruud",
+   "k": "net",
+   "cfgD": -6.4,
+   "gotD": -4.1,
+   "ok": true
+  },
+  {
+   "id": "brandon-nakashima",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7.2,
+   "ok": true
+  },
+  {
+   "id": "brandon-nakashima",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.5,
+   "ok": true
+  },
+  {
+   "id": "francisco-cerundolo",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -7,
+   "ok": true
+  },
+  {
+   "id": "francisco-cerundolo",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 6.6,
+   "ok": true
+  },
+  {
+   "id": "francisco-cerundolo",
+   "k": "top",
+   "cfgD": 18.9,
+   "gotD": 17.2,
+   "ok": true
+  },
+  {
+   "id": "francisco-cerundolo",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5.6,
+   "ok": true
+  },
+  {
+   "id": "francisco-cerundolo",
+   "k": "flat",
+   "cfgD": -11.4,
+   "gotD": -9.5,
+   "ok": true
+  },
+  {
+   "id": "francisco-cerundolo",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -4.2,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 17,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.6,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.4,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "top",
+   "cfgD": -11.1,
+   "gotD": -10.2,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5.8,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "flat",
+   "cfgD": 18.6,
+   "gotD": 17.3,
+   "ok": true
+  },
+  {
+   "id": "elena-rybakina",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -4.9,
+   "ok": true
+  },
+  {
+   "id": "mirra-andreeva",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -7.8,
+   "ok": true
+  },
+  {
+   "id": "mirra-andreeva",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.4,
+   "ok": true
+  },
+  {
+   "id": "mirra-andreeva",
+   "k": "top",
+   "cfgD": 6.9,
+   "gotD": 6.2,
+   "ok": true
+  },
+  {
+   "id": "mirra-andreeva",
+   "k": "flat",
+   "cfgD": -8.4,
+   "gotD": -8.7,
+   "ok": true
+  },
+  {
+   "id": "aryna-sabalenka",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 12.1,
+   "ok": true
+  },
+  {
+   "id": "aryna-sabalenka",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.4,
+   "ok": true
+  },
+  {
+   "id": "aryna-sabalenka",
+   "k": "top",
+   "cfgD": -6.1,
+   "gotD": -7.7,
+   "ok": true
+  },
+  {
+   "id": "aryna-sabalenka",
+   "k": "slice",
+   "cfgD": -7.6,
+   "gotD": -6.8,
+   "ok": true
+  },
+  {
+   "id": "aryna-sabalenka",
+   "k": "flat",
+   "cfgD": 15.6,
+   "gotD": 15.7,
+   "ok": true
+  },
+  {
+   "id": "aryna-sabalenka",
+   "k": "net",
+   "cfgD": -7.4,
+   "gotD": -5.6,
+   "ok": true
+  },
+  {
+   "id": "coco-gauff",
+   "k": "top",
+   "cfgD": 8.9,
+   "gotD": 8.1,
+   "ok": true
+  },
+  {
+   "id": "jessica-pegula",
+   "k": "flat",
+   "cfgD": 8.6,
+   "gotD": 8.1,
+   "ok": true
+  },
+  {
+   "id": "jessica-pegula",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3,
+   "ok": true
+  },
+  {
+   "id": "elina-svitolina",
+   "k": "top",
+   "cfgD": 10.9,
+   "gotD": 9.2,
+   "ok": true
+  },
+  {
+   "id": "elina-svitolina",
+   "k": "flat",
+   "cfgD": -7.4,
+   "gotD": -6.4,
+   "ok": true
+  },
+  {
+   "id": "elina-svitolina",
+   "k": "net",
+   "cfgD": -7.4,
+   "gotD": -4.2,
+   "ok": true
+  },
+  {
+   "id": "linda-noskova",
+   "k": "fsFlat",
+   "cfgD": 12.2,
+   "gotD": 11.9,
+   "ok": true
+  },
+  {
+   "id": "linda-noskova",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.1,
+   "ok": true
+  },
+  {
+   "id": "linda-noskova",
+   "k": "top",
+   "cfgD": -8.1,
+   "gotD": -8.9,
+   "ok": true
+  },
+  {
+   "id": "linda-noskova",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5.8,
+   "ok": true
+  },
+  {
+   "id": "linda-noskova",
+   "k": "flat",
+   "cfgD": 15.6,
+   "gotD": 16.2,
+   "ok": true
+  },
+  {
+   "id": "linda-noskova",
+   "k": "net",
+   "cfgD": -4.4,
+   "gotD": -2.6,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -8.2,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.6,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "top",
+   "cfgD": -9.1,
+   "gotD": -9.3,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "slice",
+   "cfgD": 11.4,
+   "gotD": 11.7,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "flat",
+   "cfgD": -6.4,
+   "gotD": -6.9,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "drop",
+   "cfgD": 2.5,
+   "gotD": 3,
+   "ok": true
+  },
+  {
+   "id": "karolina-muchova",
+   "k": "net",
+   "cfgD": 7.6,
+   "gotD": 7,
+   "ok": true
+  },
+  {
+   "id": "iga-swiatek",
+   "k": "top",
+   "cfgD": 23.9,
+   "gotD": 21.5,
+   "ok": true
+  },
+  {
+   "id": "iga-swiatek",
+   "k": "slice",
+   "cfgD": -6.6,
+   "gotD": -4.9,
+   "ok": true
+  },
+  {
+   "id": "iga-swiatek",
+   "k": "flat",
+   "cfgD": -15.4,
+   "gotD": -14.7,
+   "ok": true
+  },
+  {
+   "id": "iga-swiatek",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.3,
+   "ok": true
+  },
+  {
+   "id": "diana-shnaider",
+   "k": "top",
+   "cfgD": 8.9,
+   "gotD": 7.1,
+   "ok": true
+  },
+  {
+   "id": "diana-shnaider",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.7,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "fsFlat",
+   "cfgD": -22.8,
+   "gotD": -22.7,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.5,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "fsSlice",
+   "cfgD": 15.9,
+   "gotD": 15.2,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "top",
+   "cfgD": -6.1,
+   "gotD": -5.7,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "slice",
+   "cfgD": 17.4,
+   "gotD": 15.6,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "flat",
+   "cfgD": -19.4,
+   "gotD": -18.7,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "lob",
+   "cfgD": 2.6,
+   "gotD": 2.3,
+   "ok": true
+  },
+  {
+   "id": "maja-chwalinska",
+   "k": "drop",
+   "cfgD": 5.5,
+   "gotD": 6.4,
+   "ok": true
+  },
+  {
+   "id": "iva-jovic",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -4.7,
+   "ok": true
+  },
+  {
+   "id": "iva-jovic",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3,
+   "ok": true
+  },
+  {
+   "id": "elise-mertens",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -8,
+   "ok": true
+  },
+  {
+   "id": "elise-mertens",
+   "k": "fsKick",
+   "cfgD": 6.9,
+   "gotD": 7.3,
+   "ok": true
+  },
+  {
+   "id": "elise-mertens",
+   "k": "top",
+   "cfgD": 6.9,
+   "gotD": 5.8,
+   "ok": true
+  },
+  {
+   "id": "elise-mertens",
+   "k": "flat",
+   "cfgD": -9.4,
+   "gotD": -9.1,
+   "ok": true
+  },
+  {
+   "id": "alexandra-eala",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -7.3,
+   "ok": true
+  },
+  {
+   "id": "alexandra-eala",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.7,
+   "ok": true
+  },
+  {
+   "id": "alexandra-eala",
+   "k": "net",
+   "cfgD": -5.4,
+   "gotD": -3.1,
+   "ok": true
+  },
+  {
+   "id": "sorana-cirstea",
+   "k": "fsFlat",
+   "cfgD": 7.2,
+   "gotD": 7.1,
+   "ok": true
+  },
+  {
+   "id": "sorana-cirstea",
+   "k": "top",
+   "cfgD": -11.1,
+   "gotD": -10.1,
+   "ok": true
+  },
+  {
+   "id": "sorana-cirstea",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -4.6,
+   "ok": true
+  },
+  {
+   "id": "sorana-cirstea",
+   "k": "flat",
+   "cfgD": 18.6,
+   "gotD": 16.3,
+   "ok": true
+  },
+  {
+   "id": "sorana-cirstea",
+   "k": "net",
+   "cfgD": -6.4,
+   "gotD": -4.3,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 16.6,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.4,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.3,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "top",
+   "cfgD": -13.1,
+   "gotD": -13.3,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -4.8,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "flat",
+   "cfgD": 20.6,
+   "gotD": 19.9,
+   "ok": true
+  },
+  {
+   "id": "naomi-osaka",
+   "k": "net",
+   "cfgD": -8.4,
+   "gotD": -5.8,
+   "ok": true
+  },
+  {
+   "id": "leylah-fernandez",
+   "k": "fsFlat",
+   "cfgD": -7.8,
+   "gotD": -8,
+   "ok": true
+  },
+  {
+   "id": "leylah-fernandez",
+   "k": "fsSlice",
+   "cfgD": 5.9,
+   "gotD": 5.4,
+   "ok": true
+  },
+  {
+   "id": "leylah-fernandez",
+   "k": "top",
+   "cfgD": 7.9,
+   "gotD": 8.2,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "fsFlat",
+   "cfgD": 17.2,
+   "gotD": 16.9,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "fsKick",
+   "cfgD": -8.1,
+   "gotD": -7.4,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "fsSlice",
+   "cfgD": -9.1,
+   "gotD": -9.5,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "top",
+   "cfgD": -16.1,
+   "gotD": -15.3,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "slice",
+   "cfgD": -5.6,
+   "gotD": -5.1,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "flat",
+   "cfgD": 23.6,
+   "gotD": 21.5,
+   "ok": true
+  },
+  {
+   "id": "madison-keys",
+   "k": "net",
+   "cfgD": -6.4,
+   "gotD": -4.7,
+   "ok": true
+  },
+  {
+   "id": "belinda-bencic",
+   "k": "top",
+   "cfgD": -6.1,
+   "gotD": -6,
+   "ok": true
+  },
+  {
+   "id": "belinda-bencic",
+   "k": "flat",
+   "cfgD": 8.6,
+   "gotD": 8.1,
+   "ok": true
+  }
+ ],
+ "pairs": [
+  {
+   "a": "alexander-zverev",
+   "b": "jakub-mensik",
+   "k": "earlyDtl",
+   "dir": "<",
+   "why": "Zverev waits longer in backhand rallies",
+   "ma": 0.336,
+   "mb": 0.544,
+   "z": 6.8,
+   "ok": true
+  },
+  {
+   "a": "taylor-fritz",
+   "b": "brandon-nakashima",
+   "k": "plus1Flat",
+   "dir": ">",
+   "why": "Fritz attacks the first forehand sooner",
+   "ma": 0.537,
+   "mb": 0.318,
+   "z": 8,
+   "ok": true
+  },
+  {
+   "a": "elena-rybakina",
+   "b": "naomi-osaka",
+   "k": "placeWide",
+   "dir": ">",
+   "why": "Rybakina favours the wide serve",
+   "ma": 0.474,
+   "mb": 0.198,
+   "z": 12.1,
+   "ok": true
+  },
+  {
+   "a": "naomi-osaka",
+   "b": "elena-rybakina",
+   "k": "placeT",
+   "dir": ">",
+   "why": "Osaka favours the T",
+   "ma": 0.607,
+   "mb": 0.32,
+   "z": 14.1,
+   "ok": true
+  },
+  {
+   "a": "madison-keys",
+   "b": "linda-noskova",
+   "k": "earlyFlat",
+   "dir": ">",
+   "why": "Keys forces the flatter groundstroke sooner",
+   "ma": 0.619,
+   "mb": 0.532,
+   "z": 3.6,
+   "ok": true
+  },
+  {
+   "a": "ben-shelton",
+   "b": "felix-auger-aliassime",
+   "k": "adWide",
+   "dir": ">",
+   "why": "Shelton's lefty ad-wide serve",
+   "ma": 0.617,
+   "mb": 0.207,
+   "z": 15.8,
+   "ok": true
+  },
+  {
+   "a": "jannik-sinner",
+   "b": "aryna-sabalenka",
+   "k": "earlyDtl",
+   "dir": "<",
+   "why": "Sinner redirects after more construction",
+   "ma": 0.434,
+   "mb": 0.773,
+   "z": 13.2,
+   "ok": true
+  },
+  {
+   "a": "belinda-bencic",
+   "b": "jessica-pegula",
+   "k": "net",
+   "dir": ">",
+   "why": "Bencic follows more approaches forward",
+   "ma": 0.145,
+   "mb": 0.115,
+   "z": 5.7,
+   "ok": true
+  },
+  {
+   "a": "sorana-cirstea",
+   "b": "iva-jovic",
+   "k": "earlyFlat",
+   "dir": ">",
+   "why": "Cîrstea forces sooner",
+   "ma": 0.547,
+   "mb": 0.34,
+   "z": 9.9,
+   "ok": true
+  },
+  {
+   "a": "rafael-jodar",
+   "b": "jiri-lehecka",
+   "k": "shortIn",
+   "dir": ">",
+   "why": "Jódar follows more short balls to net",
+   "ma": 0.388,
+   "mb": 0.277,
+   "z": 3,
+   "ok": true
+  },
+  {
+   "a": "francisco-cerundolo",
+   "b": "casper-ruud",
+   "k": "shortFlat",
+   "dir": ">",
+   "why": "Cerúndolo attacks the short ball sooner",
+   "ma": 0.458,
+   "mb": 0.197,
+   "z": 8.2,
+   "ok": true
+  },
+  {
+   "a": "arthur-fils",
+   "b": "flavio-cobolli",
+   "k": "earlyDtl",
+   "dir": ">",
+   "why": "Fils takes the forehand risk earlier",
+   "ma": 0.604,
+   "mb": 0.308,
+   "z": 11,
+   "ok": true
+  },
+  {
+   "a": "alexandra-eala",
+   "b": "iga-swiatek",
+   "k": "hand",
+   "dir": "<",
+   "why": "Eala's lefty forehand, the opposite diagonal",
+   "ma": -1,
+   "mb": 1,
+   "z": 2000000000,
+   "ok": true
+  },
+  {
+   "a": "carlos-alcaraz",
+   "b": "frances-tiafoe",
+   "k": "drop",
+   "dir": ">",
+   "why": "Alcaraz uses the drop-and-follow more",
+   "ma": 0.085,
+   "mb": 0.028,
+   "z": 15,
+   "ok": true
+  },
+  {
+   "a": "marta-kostyuk",
+   "b": "tommy-paul",
+   "k": "net",
+   "dir": ">",
+   "why": "Kostyuk approaches more",
+   "ma": 0.181,
+   "mb": 0.166,
+   "z": 2.5,
+   "ok": true
+  },
+  {
+   "a": "karolina-muchova",
+   "b": "alejandro-davidovich-fokina",
+   "k": "slice",
+   "dir": ">",
+   "why": "Muchová uses more low slice",
+   "ma": 0.252,
+   "mb": 0.13,
+   "z": 16,
+   "ok": true
+  },
+  {
+   "a": "leylah-fernandez",
+   "b": "diana-shnaider",
+   "k": "stance",
+   "dir": "<",
+   "why": "Fernandez takes the return earlier",
+   "ma": -0.209,
+   "mb": 0.388,
+   "z": 24.8,
+   "ok": true
+  },
+  {
+   "a": "daniil-medvedev",
+   "b": "alex-de-minaur",
+   "k": "stance",
+   "dir": ">",
+   "why": "Medvedev returns from deeper",
+   "ma": 2.104,
+   "mb": 0.387,
+   "z": 73.8,
+   "ok": true
+  },
+  {
+   "a": "novak-djokovic",
+   "b": "elina-svitolina",
+   "k": "earlyDtl",
+   "dir": ">",
+   "why": "Djokovic changes direction earlier",
+   "ma": 0.686,
+   "mb": 0.305,
+   "z": 14.1,
+   "ok": true
+  },
+  {
+   "a": "mirra-andreeva",
+   "b": "elise-mertens",
+   "k": "drop",
+   "dir": ">",
+   "why": "Andreeva uses more surprise drops",
+   "ma": 0.045,
+   "mb": 0.018,
+   "z": 10.2,
+   "ok": true
+  },
+  {
+   "a": "maja-chwalinska",
+   "b": "coco-gauff",
+   "k": "slice",
+   "dir": ">",
+   "why": "Chwalińska disrupts with slice",
+   "ma": 0.291,
+   "mb": 0.103,
+   "z": 31.5,
+   "ok": true
+  },
+  {
+   "a": "maja-chwalinska",
+   "b": "coco-gauff",
+   "k": "dash",
+   "dir": "<",
+   "why": "rather than dash-led recovery",
+   "ma": 0.449,
+   "mb": 0.78,
+   "z": 9.2,
+   "ok": true
+  },
+  {
+   "a": "novak-djokovic",
+   "b": "andy-murray",
+   "k": "earlyDtl",
+   "dir": ">",
+   "why": "Djokovic: earlier backhand redirection",
+   "ma": 0.686,
+   "mb": 0.348,
+   "z": 16.4,
+   "ok": true
+  },
+  {
+   "a": "roger-federer",
+   "b": "rod-laver",
+   "k": "plus1Flat",
+   "dir": ">",
+   "why": "Federer: more baseline first-strike play",
+   "ma": 0.406,
+   "mb": 0.229,
+   "z": 7.5,
+   "ok": true
+  },
+  {
+   "a": "rafael-nadal",
+   "b": "bjorn-borg",
+   "k": "hand",
+   "dir": "<",
+   "why": "Nadal: lefty forehand to backhand",
+   "ma": -1,
+   "mb": 1,
+   "z": 2000000000,
+   "ok": true
+  },
+  {
+   "a": "pete-sampras",
+   "b": "margaret-court",
+   "k": "serveKmh",
+   "dir": ">",
+   "why": "Sampras: bigger serve",
+   "ma": 166.359,
+   "mb": 154.517,
+   "z": 65.8,
+   "ok": true
+  },
+  {
+   "a": "andre-agassi",
+   "b": "maria-sharapova",
+   "k": "stance",
+   "dir": "<",
+   "why": "Agassi: earlier return",
+   "ma": -0.178,
+   "mb": 0.045,
+   "z": 12.4,
+   "ok": true
+  },
+  {
+   "a": "john-mcenroe",
+   "b": "martina-navratilova",
+   "k": "drop",
+   "dir": ">",
+   "why": "McEnroe: more improvised touch",
+   "ma": 0.049,
+   "mb": 0.037,
+   "z": 3.4,
+   "ok": true
+  },
+  {
+   "a": "bjorn-borg",
+   "b": "rafael-nadal",
+   "k": "netGrass",
+   "dir": ">",
+   "why": "Borg: more grass approaches",
+   "ma": 0.215,
+   "mb": 0.116,
+   "z": 3.2,
+   "ok": true
+  },
+  {
+   "a": "rod-laver",
+   "b": "roger-federer",
+   "k": "sv",
+   "dir": ">",
+   "why": "Laver: follows serve in more",
+   "ma": 0.756,
+   "mb": 0.106,
+   "z": 22.1,
+   "ok": true
+  },
+  {
+   "a": "carlos-alcaraz",
+   "b": "rafael-nadal",
+   "k": "drop",
+   "dir": ">",
+   "why": "Alcaraz: sudden drop-and-follow",
+   "ma": 0.085,
+   "mb": 0.01,
+   "z": 24.2,
+   "ok": true
+  },
+  {
+   "a": "andy-murray",
+   "b": "novak-djokovic",
+   "k": "lob",
+   "dir": ">",
+   "why": "Murray: more defensive lobs",
+   "ma": 0.044,
+   "mb": 0.022,
+   "z": 7.9,
+   "ok": true
+  },
+  {
+   "a": "serena-williams",
+   "b": "venus-williams",
+   "k": "plus1Flat",
+   "dir": ">",
+   "why": "Serena: heavier first-strike emphasis",
+   "ma": 0.583,
+   "mb": 0.452,
+   "z": 3.4,
+   "ok": true
+  },
+  {
+   "a": "steffi-graf",
+   "b": "monica-seles",
+   "k": "slice",
+   "dir": ">",
+   "why": "Graf: slice backhand",
+   "ma": 0.33,
+   "mb": 0.065,
+   "z": 28.9,
+   "ok": true
+  },
+  {
+   "a": "martina-navratilova",
+   "b": "billie-jean-king",
+   "k": "adWide",
+   "dir": ">",
+   "why": "Navratilova: lefty wide serve",
+   "ma": 0.585,
+   "mb": 0.376,
+   "z": 6.4,
+   "ok": true
+  },
+  {
+   "a": "chris-evert",
+   "b": "martina-hingis",
+   "k": "rally",
+   "dir": ">",
+   "why": "Evert: deeper, steadier exchanges",
+   "ma": 4.43,
+   "mb": 3.787,
+   "z": 4.7,
+   "ok": true
+  },
+  {
+   "a": "venus-williams",
+   "b": "serena-williams",
+   "k": "net",
+   "dir": ">",
+   "why": "Venus: more approach follow-up",
+   "ma": 0.128,
+   "mb": 0.109,
+   "z": 2.4,
+   "ok": true
+  },
+  {
+   "a": "billie-jean-king",
+   "b": "martina-navratilova",
+   "k": "hand",
+   "dir": ">",
+   "why": "King: right-handed approach",
+   "ma": 1,
+   "mb": -1,
+   "z": 2000000000,
+   "ok": true
+  },
+  {
+   "a": "monica-seles",
+   "b": "steffi-graf",
+   "k": "stance",
+   "dir": "<",
+   "why": "Seles: early attack",
+   "ma": -0.148,
+   "mb": 0.391,
+   "z": 23.9,
+   "ok": true
+  },
+  {
+   "a": "maria-sharapova",
+   "b": "andre-agassi",
+   "k": "flat",
+   "dir": ">",
+   "why": "Sharapova: higher-risk sustained hitting",
+   "ma": 0.54,
+   "mb": 0.443,
+   "z": 6,
+   "ok": true
+  },
+  {
+   "a": "margaret-court",
+   "b": "pete-sampras",
+   "k": "placeBody",
+   "dir": ">",
+   "why": "Court: body serve",
+   "ma": 0.614,
+   "mb": 0.207,
+   "z": 16.3,
+   "ok": true
+  },
+  {
+   "a": "martina-hingis",
+   "b": "chris-evert",
+   "k": "drop",
+   "dir": ">",
+   "why": "Hingis: angle–drop–lob variation",
+   "ma": 0.079,
+   "mb": 0.019,
+   "z": 17.5,
+   "ok": true
+  }
+ ],
+ "fairness": [
+  {
+   "level": 1,
+   "rates": [
+    {
+     "id": "arthur-fils",
+     "rate": 0.592
+    },
+    {
+     "id": "venus-williams",
+     "rate": 0.583
+    },
+    {
+     "id": "madison-keys",
+     "rate": 0.566
+    },
+    {
+     "id": "roger-federer",
+     "rate": 0.561
+    },
+    {
+     "id": "iga-swiatek",
+     "rate": 0.553
+    },
+    {
+     "id": "pete-sampras",
+     "rate": 0.544
+    },
+    {
+     "id": "monica-seles",
+     "rate": 0.544
+    },
+    {
+     "id": "jiri-lehecka",
+     "rate": 0.544
+    },
+    {
+     "id": "belinda-bencic",
+     "rate": 0.539
+    },
+    {
+     "id": "alexander-zverev",
+     "rate": 0.535
+    },
+    {
+     "id": "alex-de-minaur",
+     "rate": 0.535
+    },
+    {
+     "id": "brandon-nakashima",
+     "rate": 0.535
+    },
+    {
+     "id": "novak-djokovic",
+     "rate": 0.531
+    },
+    {
+     "id": "rafael-nadal",
+     "rate": 0.531
+    },
+    {
+     "id": "flavio-cobolli",
+     "rate": 0.531
+    },
+    {
+     "id": "elina-svitolina",
+     "rate": 0.531
+    },
+    {
+     "id": "diana-shnaider",
+     "rate": 0.531
+    },
+    {
+     "id": "rod-laver",
+     "rate": 0.526
+    },
+    {
+     "id": "carlos-alcaraz",
+     "rate": 0.526
+    },
+    {
+     "id": "felix-auger-aliassime",
+     "rate": 0.526
+    },
+    {
+     "id": "sorana-cirstea",
+     "rate": 0.526
+    },
+    {
+     "id": "elise-mertens",
+     "rate": 0.518
+    },
+    {
+     "id": "serena-williams",
+     "rate": 0.513
+    },
+    {
+     "id": "john-mcenroe",
+     "rate": 0.504
+    },
+    {
+     "id": "mirra-andreeva",
+     "rate": 0.504
+    },
+    {
+     "id": "chris-evert",
+     "rate": 0.496
+    },
+    {
+     "id": "margaret-court",
+     "rate": 0.496
+    },
+    {
+     "id": "martina-hingis",
+     "rate": 0.496
+    },
+    {
+     "id": "alejandro-davidovich-fokina",
+     "rate": 0.496
+    },
+    {
+     "id": "frances-tiafoe",
+     "rate": 0.491
+    },
+    {
+     "id": "francisco-cerundolo",
+     "rate": 0.491
+    },
+    {
+     "id": "jessica-pegula",
+     "rate": 0.491
+    },
+    {
+     "id": "maria-sharapova",
+     "rate": 0.487
+    },
+    {
+     "id": "aryna-sabalenka",
+     "rate": 0.487
+    },
+    {
+     "id": "iva-jovic",
+     "rate": 0.487
+    },
+    {
+     "id": "martina-navratilova",
+     "rate": 0.482
+    },
+    {
+     "id": "daniil-medvedev",
+     "rate": 0.482
+    },
+    {
+     "id": "tommy-paul",
+     "rate": 0.482
+    },
+    {
+     "id": "casper-ruud",
+     "rate": 0.482
+    },
+    {
+     "id": "coco-gauff",
+     "rate": 0.482
+    },
+    {
+     "id": "karolina-muchova",
+     "rate": 0.482
+    },
+    {
+     "id": "andre-agassi",
+     "rate": 0.478
+    },
+    {
+     "id": "andy-murray",
+     "rate": 0.478
+    },
+    {
+     "id": "billie-jean-king",
+     "rate": 0.478
+    },
+    {
+     "id": "linda-noskova",
+     "rate": 0.478
+    },
+    {
+     "id": "leylah-fernandez",
+     "rate": 0.478
+    },
+    {
+     "id": "elena-rybakina",
+     "rate": 0.474
+    },
+    {
+     "id": "jannik-sinner",
+     "rate": 0.469
+    },
+    {
+     "id": "steffi-graf",
+     "rate": 0.461
+    },
+    {
+     "id": "rafael-jodar",
+     "rate": 0.461
+    },
+    {
+     "id": "maja-chwalinska",
+     "rate": 0.461
+    },
+    {
+     "id": "bjorn-borg",
+     "rate": 0.456
+    },
+    {
+     "id": "alexandra-eala",
+     "rate": 0.456
+    },
+    {
+     "id": "jakub-mensik",
+     "rate": 0.447
+    },
+    {
+     "id": "naomi-osaka",
+     "rate": 0.447
+    },
+    {
+     "id": "ben-shelton",
+     "rate": 0.443
+    },
+    {
+     "id": "marta-kostyuk",
+     "rate": 0.412
+    },
+    {
+     "id": "taylor-fritz",
+     "rate": 0.382
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "rates": [
+    {
+     "id": "taylor-fritz",
+     "rate": 0.596
+    },
+    {
+     "id": "francisco-cerundolo",
+     "rate": 0.579
+    },
+    {
+     "id": "alejandro-davidovich-fokina",
+     "rate": 0.575
+    },
+    {
+     "id": "roger-federer",
+     "rate": 0.561
+    },
+    {
+     "id": "jannik-sinner",
+     "rate": 0.557
+    },
+    {
+     "id": "flavio-cobolli",
+     "rate": 0.557
+    },
+    {
+     "id": "john-mcenroe",
+     "rate": 0.553
+    },
+    {
+     "id": "rod-laver",
+     "rate": 0.548
+    },
+    {
+     "id": "serena-williams",
+     "rate": 0.548
+    },
+    {
+     "id": "pete-sampras",
+     "rate": 0.544
+    },
+    {
+     "id": "felix-auger-aliassime",
+     "rate": 0.539
+    },
+    {
+     "id": "iva-jovic",
+     "rate": 0.539
+    },
+    {
+     "id": "madison-keys",
+     "rate": 0.539
+    },
+    {
+     "id": "alexander-zverev",
+     "rate": 0.526
+    },
+    {
+     "id": "daniil-medvedev",
+     "rate": 0.526
+    },
+    {
+     "id": "alex-de-minaur",
+     "rate": 0.526
+    },
+    {
+     "id": "mirra-andreeva",
+     "rate": 0.522
+    },
+    {
+     "id": "steffi-graf",
+     "rate": 0.518
+    },
+    {
+     "id": "jiri-lehecka",
+     "rate": 0.518
+    },
+    {
+     "id": "brandon-nakashima",
+     "rate": 0.518
+    },
+    {
+     "id": "coco-gauff",
+     "rate": 0.518
+    },
+    {
+     "id": "belinda-bencic",
+     "rate": 0.518
+    },
+    {
+     "id": "maria-sharapova",
+     "rate": 0.513
+    },
+    {
+     "id": "diana-shnaider",
+     "rate": 0.513
+    },
+    {
+     "id": "billie-jean-king",
+     "rate": 0.509
+    },
+    {
+     "id": "margaret-court",
+     "rate": 0.509
+    },
+    {
+     "id": "karolina-muchova",
+     "rate": 0.509
+    },
+    {
+     "id": "jakub-mensik",
+     "rate": 0.504
+    },
+    {
+     "id": "elina-svitolina",
+     "rate": 0.504
+    },
+    {
+     "id": "alexandra-eala",
+     "rate": 0.504
+    },
+    {
+     "id": "novak-djokovic",
+     "rate": 0.5
+    },
+    {
+     "id": "jessica-pegula",
+     "rate": 0.5
+    },
+    {
+     "id": "frances-tiafoe",
+     "rate": 0.496
+    },
+    {
+     "id": "andy-murray",
+     "rate": 0.491
+    },
+    {
+     "id": "martina-navratilova",
+     "rate": 0.491
+    },
+    {
+     "id": "arthur-fils",
+     "rate": 0.491
+    },
+    {
+     "id": "sorana-cirstea",
+     "rate": 0.491
+    },
+    {
+     "id": "martina-hingis",
+     "rate": 0.487
+    },
+    {
+     "id": "casper-ruud",
+     "rate": 0.487
+    },
+    {
+     "id": "iga-swiatek",
+     "rate": 0.487
+    },
+    {
+     "id": "maja-chwalinska",
+     "rate": 0.487
+    },
+    {
+     "id": "rafael-nadal",
+     "rate": 0.478
+    },
+    {
+     "id": "ben-shelton",
+     "rate": 0.478
+    },
+    {
+     "id": "andre-agassi",
+     "rate": 0.465
+    },
+    {
+     "id": "bjorn-borg",
+     "rate": 0.465
+    },
+    {
+     "id": "aryna-sabalenka",
+     "rate": 0.465
+    },
+    {
+     "id": "chris-evert",
+     "rate": 0.461
+    },
+    {
+     "id": "venus-williams",
+     "rate": 0.461
+    },
+    {
+     "id": "linda-noskova",
+     "rate": 0.461
+    },
+    {
+     "id": "tommy-paul",
+     "rate": 0.452
+    },
+    {
+     "id": "leylah-fernandez",
+     "rate": 0.447
+    },
+    {
+     "id": "elena-rybakina",
+     "rate": 0.443
+    },
+    {
+     "id": "elise-mertens",
+     "rate": 0.443
+    },
+    {
+     "id": "naomi-osaka",
+     "rate": 0.439
+    },
+    {
+     "id": "carlos-alcaraz",
+     "rate": 0.421
+    },
+    {
+     "id": "monica-seles",
+     "rate": 0.421
+    },
+    {
+     "id": "rafael-jodar",
+     "rate": 0.421
+    },
+    {
+     "id": "marta-kostyuk",
+     "rate": 0.382
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "rates": [
+    {
+     "id": "rod-laver",
+     "rate": 0.579
+    },
+    {
+     "id": "steffi-graf",
+     "rate": 0.579
+    },
+    {
+     "id": "alex-de-minaur",
+     "rate": 0.575
+    },
+    {
+     "id": "coco-gauff",
+     "rate": 0.566
+    },
+    {
+     "id": "martina-navratilova",
+     "rate": 0.548
+    },
+    {
+     "id": "novak-djokovic",
+     "rate": 0.544
+    },
+    {
+     "id": "flavio-cobolli",
+     "rate": 0.544
+    },
+    {
+     "id": "karolina-muchova",
+     "rate": 0.544
+    },
+    {
+     "id": "alexander-zverev",
+     "rate": 0.539
+    },
+    {
+     "id": "iva-jovic",
+     "rate": 0.539
+    },
+    {
+     "id": "alexandra-eala",
+     "rate": 0.539
+    },
+    {
+     "id": "rafael-nadal",
+     "rate": 0.535
+    },
+    {
+     "id": "venus-williams",
+     "rate": 0.531
+    },
+    {
+     "id": "madison-keys",
+     "rate": 0.531
+    },
+    {
+     "id": "martina-hingis",
+     "rate": 0.526
+    },
+    {
+     "id": "ben-shelton",
+     "rate": 0.526
+    },
+    {
+     "id": "leylah-fernandez",
+     "rate": 0.526
+    },
+    {
+     "id": "serena-williams",
+     "rate": 0.522
+    },
+    {
+     "id": "daniil-medvedev",
+     "rate": 0.522
+    },
+    {
+     "id": "maria-sharapova",
+     "rate": 0.518
+    },
+    {
+     "id": "pete-sampras",
+     "rate": 0.513
+    },
+    {
+     "id": "billie-jean-king",
+     "rate": 0.513
+    },
+    {
+     "id": "casper-ruud",
+     "rate": 0.513
+    },
+    {
+     "id": "andre-agassi",
+     "rate": 0.509
+    },
+    {
+     "id": "maja-chwalinska",
+     "rate": 0.509
+    },
+    {
+     "id": "mirra-andreeva",
+     "rate": 0.504
+    },
+    {
+     "id": "diana-shnaider",
+     "rate": 0.504
+    },
+    {
+     "id": "jiri-lehecka",
+     "rate": 0.5
+    },
+    {
+     "id": "belinda-bencic",
+     "rate": 0.5
+    },
+    {
+     "id": "margaret-court",
+     "rate": 0.491
+    },
+    {
+     "id": "alejandro-davidovich-fokina",
+     "rate": 0.491
+    },
+    {
+     "id": "frances-tiafoe",
+     "rate": 0.487
+    },
+    {
+     "id": "jakub-mensik",
+     "rate": 0.487
+    },
+    {
+     "id": "elena-rybakina",
+     "rate": 0.487
+    },
+    {
+     "id": "felix-auger-aliassime",
+     "rate": 0.482
+    },
+    {
+     "id": "andy-murray",
+     "rate": 0.478
+    },
+    {
+     "id": "rafael-jodar",
+     "rate": 0.478
+    },
+    {
+     "id": "aryna-sabalenka",
+     "rate": 0.478
+    },
+    {
+     "id": "marta-kostyuk",
+     "rate": 0.478
+    },
+    {
+     "id": "bjorn-borg",
+     "rate": 0.474
+    },
+    {
+     "id": "tommy-paul",
+     "rate": 0.474
+    },
+    {
+     "id": "sorana-cirstea",
+     "rate": 0.474
+    },
+    {
+     "id": "taylor-fritz",
+     "rate": 0.469
+    },
+    {
+     "id": "francisco-cerundolo",
+     "rate": 0.469
+    },
+    {
+     "id": "jessica-pegula",
+     "rate": 0.469
+    },
+    {
+     "id": "elise-mertens",
+     "rate": 0.469
+    },
+    {
+     "id": "arthur-fils",
+     "rate": 0.465
+    },
+    {
+     "id": "brandon-nakashima",
+     "rate": 0.465
+    },
+    {
+     "id": "chris-evert",
+     "rate": 0.461
+    },
+    {
+     "id": "monica-seles",
+     "rate": 0.461
+    },
+    {
+     "id": "linda-noskova",
+     "rate": 0.461
+    },
+    {
+     "id": "naomi-osaka",
+     "rate": 0.461
+    },
+    {
+     "id": "john-mcenroe",
+     "rate": 0.456
+    },
+    {
+     "id": "carlos-alcaraz",
+     "rate": 0.456
+    },
+    {
+     "id": "jannik-sinner",
+     "rate": 0.456
+    },
+    {
+     "id": "elina-svitolina",
+     "rate": 0.456
+    },
+    {
+     "id": "roger-federer",
+     "rate": 0.447
+    },
+    {
+     "id": "iga-swiatek",
+     "rate": 0.421
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "rates": [
+    {
+     "id": "tommy-paul",
+     "rate": 0.61
+    },
+    {
+     "id": "venus-williams",
+     "rate": 0.566
+    },
+    {
+     "id": "jessica-pegula",
+     "rate": 0.566
+    },
+    {
+     "id": "maja-chwalinska",
+     "rate": 0.557
+    },
+    {
+     "id": "andre-agassi",
+     "rate": 0.553
+    },
+    {
+     "id": "elina-svitolina",
+     "rate": 0.553
+    },
+    {
+     "id": "sorana-cirstea",
+     "rate": 0.548
+    },
+    {
+     "id": "marta-kostyuk",
+     "rate": 0.544
+    },
+    {
+     "id": "martina-navratilova",
+     "rate": 0.539
+    },
+    {
+     "id": "alexander-zverev",
+     "rate": 0.539
+    },
+    {
+     "id": "madison-keys",
+     "rate": 0.539
+    },
+    {
+     "id": "frances-tiafoe",
+     "rate": 0.535
+    },
+    {
+     "id": "elena-rybakina",
+     "rate": 0.535
+    },
+    {
+     "id": "monica-seles",
+     "rate": 0.531
+    },
+    {
+     "id": "leylah-fernandez",
+     "rate": 0.531
+    },
+    {
+     "id": "carlos-alcaraz",
+     "rate": 0.526
+    },
+    {
+     "id": "francisco-cerundolo",
+     "rate": 0.526
+    },
+    {
+     "id": "pete-sampras",
+     "rate": 0.522
+    },
+    {
+     "id": "rafael-jodar",
+     "rate": 0.522
+    },
+    {
+     "id": "billie-jean-king",
+     "rate": 0.513
+    },
+    {
+     "id": "brandon-nakashima",
+     "rate": 0.513
+    },
+    {
+     "id": "iga-swiatek",
+     "rate": 0.513
+    },
+    {
+     "id": "rafael-nadal",
+     "rate": 0.509
+    },
+    {
+     "id": "arthur-fils",
+     "rate": 0.509
+    },
+    {
+     "id": "jakub-mensik",
+     "rate": 0.509
+    },
+    {
+     "id": "steffi-graf",
+     "rate": 0.5
+    },
+    {
+     "id": "coco-gauff",
+     "rate": 0.5
+    },
+    {
+     "id": "alexandra-eala",
+     "rate": 0.5
+    },
+    {
+     "id": "karolina-muchova",
+     "rate": 0.496
+    },
+    {
+     "id": "elise-mertens",
+     "rate": 0.496
+    },
+    {
+     "id": "roger-federer",
+     "rate": 0.491
+    },
+    {
+     "id": "mirra-andreeva",
+     "rate": 0.491
+    },
+    {
+     "id": "aryna-sabalenka",
+     "rate": 0.491
+    },
+    {
+     "id": "serena-williams",
+     "rate": 0.487
+    },
+    {
+     "id": "maria-sharapova",
+     "rate": 0.487
+    },
+    {
+     "id": "novak-djokovic",
+     "rate": 0.482
+    },
+    {
+     "id": "rod-laver",
+     "rate": 0.482
+    },
+    {
+     "id": "martina-hingis",
+     "rate": 0.482
+    },
+    {
+     "id": "jannik-sinner",
+     "rate": 0.482
+    },
+    {
+     "id": "taylor-fritz",
+     "rate": 0.482
+    },
+    {
+     "id": "alex-de-minaur",
+     "rate": 0.482
+    },
+    {
+     "id": "jiri-lehecka",
+     "rate": 0.482
+    },
+    {
+     "id": "alejandro-davidovich-fokina",
+     "rate": 0.482
+    },
+    {
+     "id": "naomi-osaka",
+     "rate": 0.482
+    },
+    {
+     "id": "andy-murray",
+     "rate": 0.469
+    },
+    {
+     "id": "flavio-cobolli",
+     "rate": 0.469
+    },
+    {
+     "id": "casper-ruud",
+     "rate": 0.469
+    },
+    {
+     "id": "belinda-bencic",
+     "rate": 0.469
+    },
+    {
+     "id": "john-mcenroe",
+     "rate": 0.465
+    },
+    {
+     "id": "bjorn-borg",
+     "rate": 0.465
+    },
+    {
+     "id": "ben-shelton",
+     "rate": 0.465
+    },
+    {
+     "id": "felix-auger-aliassime",
+     "rate": 0.465
+    },
+    {
+     "id": "linda-noskova",
+     "rate": 0.456
+    },
+    {
+     "id": "margaret-court",
+     "rate": 0.443
+    },
+    {
+     "id": "diana-shnaider",
+     "rate": 0.439
+    },
+    {
+     "id": "iva-jovic",
+     "rate": 0.43
+    },
+    {
+     "id": "daniil-medvedev",
+     "rate": 0.408
+    },
+    {
+     "id": "chris-evert",
+     "rate": 0.399
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "rates": [
+    {
+     "id": "andre-agassi",
+     "rate": 0.583
+    },
+    {
+     "id": "brandon-nakashima",
+     "rate": 0.579
+    },
+    {
+     "id": "carlos-alcaraz",
+     "rate": 0.575
+    },
+    {
+     "id": "arthur-fils",
+     "rate": 0.575
+    },
+    {
+     "id": "billie-jean-king",
+     "rate": 0.57
+    },
+    {
+     "id": "alex-de-minaur",
+     "rate": 0.57
+    },
+    {
+     "id": "maja-chwalinska",
+     "rate": 0.566
+    },
+    {
+     "id": "diana-shnaider",
+     "rate": 0.561
+    },
+    {
+     "id": "sorana-cirstea",
+     "rate": 0.557
+    },
+    {
+     "id": "roger-federer",
+     "rate": 0.553
+    },
+    {
+     "id": "rafael-nadal",
+     "rate": 0.553
+    },
+    {
+     "id": "maria-sharapova",
+     "rate": 0.548
+    },
+    {
+     "id": "daniil-medvedev",
+     "rate": 0.544
+    },
+    {
+     "id": "martina-navratilova",
+     "rate": 0.539
+    },
+    {
+     "id": "chris-evert",
+     "rate": 0.539
+    },
+    {
+     "id": "rafael-jodar",
+     "rate": 0.539
+    },
+    {
+     "id": "karolina-muchova",
+     "rate": 0.539
+    },
+    {
+     "id": "alexandra-eala",
+     "rate": 0.539
+    },
+    {
+     "id": "steffi-graf",
+     "rate": 0.535
+    },
+    {
+     "id": "marta-kostyuk",
+     "rate": 0.522
+    },
+    {
+     "id": "john-mcenroe",
+     "rate": 0.518
+    },
+    {
+     "id": "margaret-court",
+     "rate": 0.518
+    },
+    {
+     "id": "jannik-sinner",
+     "rate": 0.518
+    },
+    {
+     "id": "tommy-paul",
+     "rate": 0.518
+    },
+    {
+     "id": "elina-svitolina",
+     "rate": 0.518
+    },
+    {
+     "id": "leylah-fernandez",
+     "rate": 0.518
+    },
+    {
+     "id": "venus-williams",
+     "rate": 0.509
+    },
+    {
+     "id": "alejandro-davidovich-fokina",
+     "rate": 0.509
+    },
+    {
+     "id": "iva-jovic",
+     "rate": 0.509
+    },
+    {
+     "id": "belinda-bencic",
+     "rate": 0.504
+    },
+    {
+     "id": "taylor-fritz",
+     "rate": 0.496
+    },
+    {
+     "id": "jakub-mensik",
+     "rate": 0.496
+    },
+    {
+     "id": "coco-gauff",
+     "rate": 0.496
+    },
+    {
+     "id": "madison-keys",
+     "rate": 0.496
+    },
+    {
+     "id": "novak-djokovic",
+     "rate": 0.491
+    },
+    {
+     "id": "bjorn-borg",
+     "rate": 0.491
+    },
+    {
+     "id": "mirra-andreeva",
+     "rate": 0.491
+    },
+    {
+     "id": "ben-shelton",
+     "rate": 0.487
+    },
+    {
+     "id": "flavio-cobolli",
+     "rate": 0.487
+    },
+    {
+     "id": "elise-mertens",
+     "rate": 0.487
+    },
+    {
+     "id": "rod-laver",
+     "rate": 0.482
+    },
+    {
+     "id": "francisco-cerundolo",
+     "rate": 0.482
+    },
+    {
+     "id": "jessica-pegula",
+     "rate": 0.482
+    },
+    {
+     "id": "jiri-lehecka",
+     "rate": 0.469
+    },
+    {
+     "id": "felix-auger-aliassime",
+     "rate": 0.469
+    },
+    {
+     "id": "elena-rybakina",
+     "rate": 0.469
+    },
+    {
+     "id": "andy-murray",
+     "rate": 0.465
+    },
+    {
+     "id": "martina-hingis",
+     "rate": 0.465
+    },
+    {
+     "id": "frances-tiafoe",
+     "rate": 0.465
+    },
+    {
+     "id": "serena-williams",
+     "rate": 0.452
+    },
+    {
+     "id": "monica-seles",
+     "rate": 0.434
+    },
+    {
+     "id": "alexander-zverev",
+     "rate": 0.434
+    },
+    {
+     "id": "casper-ruud",
+     "rate": 0.425
+    },
+    {
+     "id": "naomi-osaka",
+     "rate": 0.404
+    },
+    {
+     "id": "iga-swiatek",
+     "rate": 0.39
+    },
+    {
+     "id": "aryna-sabalenka",
+     "rate": 0.373
+    },
+    {
+     "id": "linda-noskova",
+     "rate": 0.364
+    },
+    {
+     "id": "pete-sampras",
+     "rate": 0.333
+    }
+   ]
+  }
+ ]
+}
