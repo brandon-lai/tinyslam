@@ -22,6 +22,8 @@ export interface NetStats {
   rttMs: number;
   lagMs: number; // how far the settled state trails the local tick
   inputsSent: number;
+  shiftedInputs: number; // settled ticks where the server applied something other than what this client sent
+  lastShiftTick: number;
 }
 
 export interface HitRecord {
@@ -54,7 +56,7 @@ export class NetClient {
   presence: Extract<ServerText, { t: "presence" }> | null = null;
   hits: HitRecord[] = [];
   rec: Recorder | null = null; // every settled input: the match's log for the post-match screen
-  stats: NetStats = { batches: 0, hashChecks: 0, desyncs: 0, hitChecks: 0, hitMismatches: 0, rttMs: 0, lagMs: 100, inputsSent: 0 };
+  stats: NetStats = { batches: 0, hashChecks: 0, desyncs: 0, hitChecks: 0, hitMismatches: 0, rttMs: 0, lagMs: 100, inputsSent: 0, shiftedInputs: 0, lastShiftTick: -1 };
   // clock: server match ms ≈ local now + offset
   offset = 0;
   private haveClock = false;
@@ -126,6 +128,12 @@ export class NetClient {
       step(s, pair);
       this.rec?.push(pair[0], pair[1]);
       this.oppLast = { b: pair[1 - this.seat].b, r: 0 };
+      // An input that reached the server after its 150 ms window lands on a later tick.
+      const sent = this.own.get(s.tick);
+      if (sent && (sent.b !== pair[this.seat].b || sent.r !== pair[this.seat].r)) {
+        this.stats.shiftedInputs++;
+        this.stats.lastShiftTick = s.tick;
+      }
       this.own.delete(s.tick);
       for (const e of s.events) {
         if (e.t === "hit" || e.t === "serve") this.settleHit(s);

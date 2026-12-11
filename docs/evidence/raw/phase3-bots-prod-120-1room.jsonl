@@ -1,0 +1,2 @@
+{"late":[1971,570],"ageHist":[[0,297,9632,1549,721],[0,367,9572,1546,715]],"room":"6k123n6n297t","points":27,"desyncs":0,"hashChecks":8214,"hitChecks":236,"hitMismatches":0,"winner":1,"reason":"played","ms":206745,"rtt":[116,129]}
+{"server":"https://tinyslam-server.flockfield-server.workers.dev","rooms":1,"oneWay":45,"jitter":15,"points":27,"hashChecks":8214,"desyncs":0,"hitChecks":236,"hitMismatches":0,"late":2541,"desyncsPer100Points":0,"wallS":207}

@@ -15,7 +15,7 @@ Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PR
 | --- | --- |
 | 1. Offline prototype: court, movement, hold-and-release, serving, shared sim, CPU 1–5 | Done. Tests and gate evidence below. |
 | 2. Pixel diorama: low-res pipeline, palette, outlines, dither; the floating club, crowd, surfaces, time and weather | Done. Gate evidence below; Brandon approved the look at checkpoint B. |
-| 3. Online alpha | Built and passing locally (10 rooms, 420 points, 0 desyncs). The Worker isn't deployed yet, so the live clubhouse says plainly that online play is unavailable. |
+| 3. Online alpha: match server, prediction, lag-compensated hits, private link matches, casual queue | Live. The match server runs on Cloudflare at https://tinyslam-server.flockfield-server.workers.dev. Gate evidence below. |
 | 4. Ranked beta | Not started. |
 
 Rally practice (Brandon's addition, below) is in. Out of scope, per the PRD: seasons as a
@@ -32,7 +32,23 @@ npm run dev -- -p 5240      # http://localhost:5240
 npx vitest run              # 84 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode
 ```
 
-With nothing configured the site plays fully offline against the CPU.
+With nothing configured the site plays fully offline against the CPU, and the online
+cards say plainly that online play is unavailable. To play online locally:
+
+```bash
+(cd server && npm install && npm run dev)                  # match server on :8790
+NEXT_PUBLIC_SERVER_URL=http://127.0.0.1:8790 npm run dev -- -p 5240
+npx tsx scripts/net-bot.ts http://127.0.0.1:8790 10 short 60 20        # 10 bot rooms, 120 ms RTT
+npx tsx scripts/e2e-browsers.ts http://127.0.0.1:8790 http://127.0.0.1:5240/settings 4 firefox
+npx tsx scripts/engines.ts                                 # same hash in Node, Worker, Chrome, Firefox, WebKit
+```
+
+`scripts/engines.ts` needs a hash Worker first: `cd server && npx wrangler dev
+../scripts/engines-worker.ts --port 8791 --ip 127.0.0.1 --name tinyslam-engines
+--compatibility-date 2026-10-01`. Playwright is pinned at 1.65.0 for Firefox and WebKit;
+Chrome runs through `channel: "chrome"` (the installed Google Chrome).
+Deploy the server with `cd server && npm run deploy`: it refuses a dirty or unpushed tree,
+stamps the commit's SHA, and checks that `/version` serves it.
 
 ## Layout
 
@@ -130,6 +146,25 @@ A missed ball brings a new feed after about a second, with no menu. **R** resets
 - **Not built:** the PRD's other two drills (serve targets, aim ladder).
 - Cmd and Ctrl chords now pass through to the browser in every mode, so Cmd+R and Ctrl+W are
   never read as game keys.
+
+### Online play
+
+The PRD's Netcode section, as built (`net/`, `server/`):
+
+| Decision | Why |
+| --- | --- |
+| The server settles tick *t* once both players' inputs up to *t* have arrived, or once *t* is 150 ms old, and never rolls back | A release that reaches the server within 150 ms is judged at the tick the player pressed it, against the ball they saw: the ball's flight is deterministic, so every machine shows the same ball at the same tick. That is the PRD's lag-compensated hit with a 150 ms rewind. Because nothing is ever rolled back, every hit, line call and score the server sends is final. |
+| A later input moves to the first unsettled tick and counts against the late player | The PRD's rule. A direction-only change folds into the queued input instead of stacking up. |
+| Inputs go up every tick at 60 Hz (8 bytes each, under 0.5 KB/s), so the server knows when a tick is complete. Settled inputs come down at 20 Hz in batches of three ticks, each with the server's state hash. Hits come down at once, with position, velocity, spin and the random seed | The client steps the same sim with the settled inputs, so its copy of the match is bit-identical to the server's, and every batch's hash checks that. Both clients run each hit's whole flight locally from the hit message. That needs every engine to compute the same thing, which `scripts/engines.ts` checks. |
+| Your own movement and swing are predicted, and drawn the frame you press. The opponent is drawn from the settled state, about 100 ms behind | The PRD's "opponent shown about 100 ms behind": half the round trip plus up to 50 ms of batching. |
+| The client never sends a score, a line call or a rating | The protocol has only inputs and pings. `/api/score`, `/api/ratings`, `/api/matches` and `/api/admin/*` answer 403. |
+| Room creation and sockets are accepted only from tinyslam.vercel.app, its preview deployments (`tinyslam-*-brandon-lais-projects.vercel.app`) and `localhost:5240`; other origins get 403 | So another site can't open rooms on this server. The preview rule is a pattern, so a branch deploy can play online without a config change. |
+| A dropped player pauses the match clock; after 30 s away they forfeit | The PRD's reconnect rule. Nobody loses points to a dropped connection while it's paused. |
+| The matchmaker queue is a table in one Durable Object's SQLite storage, not Redis | **A change from the PRD's architecture figure.** One Matchmaker object is single-threaded, so pairing needs no locks. It runs on Cloudflare's free plan, and it removes a second service to host. The rules are pure functions in `net/matchmaker.ts`, shared by the Durable Object and the population simulation. |
+| A pair matches when their rating gap fits the band of whichever of the two has waited longer | The PRD gives one widening band per search but not how two searches meet. The longer wait keeps the queue moving, without letting a newcomer pull in a far-off match the moment they arrive. |
+| "Your ping to the court" on the match-found screen is your own round trip to the match room | That's the lag you'll actually play with. A cross-region match adds a plain warning. |
+| Every finished room keeps its seed and input log in its own storage | A few KB per match, so Phase 5 replays can rebuild it exactly (`sim/log.ts`). Ranked results move to D1 with Phase 4. |
+| The test bots' injected latency is an ordered queue | WebSockets never reorder messages. An early version gave each message its own timer, and Node's whole-millisecond timers let two close messages swap, which showed up as false desyncs. |
 
 ### Tuning: changes from the PRD's starting values
 
@@ -233,3 +268,27 @@ The PRD's gate is "a still frame reads as pixel art at 1080p". Full numbers and 
 
 What only real eyes can judge: whether the island reads as one place at a glance, and
 whether the ball stays easy to follow at speed on every surface.
+
+## Phase 3 gate
+
+The PRD's gate is "fair at 120 ms ping, under 1 desync per 100 points". Full numbers in
+[docs/evidence/phase3.md](docs/evidence/phase3.md):
+
+- **Desyncs:** 0 in every run. That covers 420 points locally and 1,589 against the
+  production server. Production ran Node bots in 12 rooms at about 120 ms and in 10 rooms
+  at about 230 ms, plus a Firefox 159 and a WebKit 27.2 seat each playing a Node seat. A
+  desync is any 50 ms batch where a client's state hash differs from the server's.
+- **Fair:** each bot compares the grade its own prediction gave every one of its hits with
+  the grade the server settled. Of 1,278 own hits from the Firefox and WebKit runs at
+  about 120 ms, **none** was graded differently when the player's inputs had reached the
+  server within the 150 ms window. Every difference followed an input that arrived later,
+  which the PRD counts against the late player.
+- **Same answer in every engine:** three input logs replay to the same hash every 10 s,
+  and at the end, in Node, a Worker, Chrome, Firefox and WebKit (`scripts/engines.ts`).
+- **Refusals:** score, rating, match-result and admin routes answer 403; other origins
+  can't open rooms. The protocol has no message for a score, a call or a rating.
+
+What only real players can show: whether the opponent's 100 ms delay feels smooth, and how
+often a real connection's latency spikes turn a swing late. On this Mac's link (ping p95
+106 ms to Cloudflare) with 90 ms injected on top, 3 to 6% of one room's inputs reached the
+server more than 150 ms after they were pressed.

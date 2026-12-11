@@ -13,7 +13,7 @@ async function main() {
   const jitter = Number(process.env.JITTER ?? 20);
   const rooms = Number(roomsArg);
   const bundle = await build({
-    stdin: { contents: `import { playSeat } from "./bot-seat"; (globalThis as any).playSeat = playSeat;`, resolveDir: __dirname, loader: "ts" },
+    stdin: { contents: `import { playSeat } from "./bot-seat"; (globalThis as any).playSeat = playSeat;`, resolveDir: "scripts", loader: "ts" },
     bundle: true,
     format: "iife",
     write: false,
@@ -34,10 +34,10 @@ async function main() {
         await page.addScriptTag({ content: code });
         const tok = () => [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
         const node = playSeat({ base, room: id, token: tok(), name: "Node", cpuSeed: 300 + i * 2, oneWay, jitter, makeWs: (u) => new WebSocket(u, { headers: { Origin: ORIGIN } } as unknown as string[]) });
-        const inBrowser = page.evaluate(
-          (o) => (globalThis as unknown as { playSeat: (x: unknown) => Promise<SeatResult> }).playSeat({ ...o, makeWs: (u: string) => new WebSocket(u) }),
-          { base, room: id, token: tok(), name: which, cpuSeed: 301 + i * 2, oneWay, jitter },
-        );
+        // A string, not a function: tsx compiles functions with an injected __name helper
+        // that doesn't exist in the page.
+        const opts = JSON.stringify({ base, room: id, token: tok(), name: which, cpuSeed: 301 + i * 2, oneWay, jitter });
+        const inBrowser = page.evaluate(`playSeat({ ...${opts}, makeWs: (u) => new WebSocket(u) })`) as Promise<SeatResult>;
         const [a, b] = await Promise.all([node, inBrowser]);
         const health = await (await fetch(`${base}/health?room=${id}`)).json().catch(() => ({}));
         await page.close();
@@ -62,6 +62,8 @@ async function main() {
         hitMismatches: sum((s) => s.hitMismatches),
         ownHits: sum((s) => s.ownHits),
         gradeMismatches: sum((s) => s.gradeMismatches),
+        gradeMismatchesIntact: sum((s) => s.gradeMismatchesIntact),
+        shiftedInputs: sum((s) => s.shiftedInputs),
         finalHashesAgree: results.every((r) => r.sameFinalHash),
         oneWay,
         jitter,

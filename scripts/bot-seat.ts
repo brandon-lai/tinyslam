@@ -26,6 +26,12 @@ export interface SeatResult {
   hitMismatches: number;
   ownHits: number;
   gradeMismatches: number; // own hits the server graded differently from what this player saw
+  // ...of which the server had applied exactly the inputs this player sent for the three seconds
+  // before contact (every input inside the 150 ms window). Fairness means this is 0.
+  gradeMismatchesIntact: number;
+  shiftedInputs: number;
+  rttP50: number;
+  rttP95: number;
   winner: number;
   reason: string;
   finalHash: string;
@@ -54,6 +60,11 @@ export function link(oneWay: number, jitter: number) {
   };
 }
 
+function pct(xs: number[], q: number): number {
+  const a = [...xs].sort((x, y) => x - y);
+  return a.length ? Math.round(a[Math.min(a.length - 1, Math.floor(q * a.length))]) : 0;
+}
+
 export function playSeat(o: SeatOpts): Promise<SeatResult> {
   const up = link(o.oneWay, o.jitter);
   const down = link(o.oneWay, o.jitter);
@@ -65,13 +76,18 @@ export function playSeat(o: SeatOpts): Promise<SeatResult> {
   let points = 0;
   let ownHits = 0;
   let gradeMismatches = 0;
+  let gradeMismatchesIntact = 0;
+  const rtts: number[] = [];
   return new Promise<SeatResult>((resolve, reject) => {
     const c: NetClient = new NetClient((d) => up(() => ws.readyState === 1 && ws.send(d)), {
       onSettled(e) {
         if (e.t === "point") points++;
         if (e.t === "hit" && e.p === c.seat) {
           ownHits++;
-          if (predicted.get(c.conf!.tick) !== `${e.grade}:${e.ms}`) gradeMismatches++;
+          if (predicted.get(c.conf!.tick) !== `${e.grade}:${e.ms}`) {
+            gradeMismatches++;
+            if (c.stats.lastShiftTick < c.conf!.tick - 180) gradeMismatchesIntact++;
+          }
         }
       },
       onText(m) {
@@ -89,6 +105,10 @@ export function playSeat(o: SeatOpts): Promise<SeatResult> {
               hitMismatches: c.stats.hitMismatches,
               ownHits,
               gradeMismatches,
+              gradeMismatchesIntact,
+              shiftedInputs: c.stats.shiftedInputs,
+              rttP50: pct(rtts, 0.5),
+              rttP95: pct(rtts, 0.95),
               winner: m.winner,
               reason: m.reason,
               finalHash: c.conf ? hashState(c.conf) : "",
@@ -104,6 +124,7 @@ export function playSeat(o: SeatOpts): Promise<SeatResult> {
     ws.onerror = () => reject(new Error(`socket error in room ${o.room}`));
     const timer = setInterval(() => {
       c.tick(performance.now(), () => cpuInput(c.pred!, c.seat, cpu));
+      if (c.stats.rttMs && c.stats.rttMs !== rtts[rtts.length - 1]) rtts.push(c.stats.rttMs);
       for (const { e, tick } of c.drainPredicted()) if (e.t === "hit" && e.p === c.seat) predicted.set(tick, `${e.grade}:${e.ms}`);
     }, 16);
   });

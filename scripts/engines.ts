@@ -1,7 +1,7 @@
 // Cross-engine determinism: one seed plus one input log must give the identical state hash in
 // Node, a Cloudflare Worker (local `wrangler dev`), Chrome, Firefox and WebKit.
 //   npx tsx scripts/engines.ts [worker-url=http://127.0.0.1:8791]
-// Start the Worker first: cd server && npx wrangler dev ../scripts/engines-worker.ts --port 8791 --ip 127.0.0.1
+// Start the Worker first: cd server && npx wrangler dev ../scripts/engines-worker.ts --port 8791 --ip 127.0.0.1 --name tinyslam-engines --compatibility-date 2026-10-01
 import { build } from "esbuild";
 import { writeFileSync } from "node:fs";
 import { chromium, firefox, webkit } from "playwright";
