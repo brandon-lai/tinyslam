@@ -231,15 +231,11 @@ export function Rail({
           </ToggleGroupItem>
         </ToggleGroup>
         <div className="mt-2 flex gap-2">
-          <Button
-            variant="outline"
-            className="h-11 flex-1"
-            onClick={() => onRotate(-1)}
-            disabled={settings.view !== "classic"}
-            aria-label="Turn view left"
-          >
-            ⟲
-          </Button>
+          {settings.view === "classic" ? (
+            <Button variant="outline" className="h-11 flex-1" onClick={() => onRotate(-1)} aria-label="Turn view left">
+              ⟲
+            </Button>
+          ) : null}
           <Button
             variant="outline"
             className="h-11 flex-1"
@@ -264,15 +260,11 @@ export function Rail({
           >
             +
           </Button>
-          <Button
-            variant="outline"
-            className="h-11 flex-1"
-            onClick={() => onRotate(1)}
-            disabled={settings.view !== "classic"}
-            aria-label="Turn view right"
-          >
-            ⟳
-          </Button>
+          {settings.view === "classic" ? (
+            <Button variant="outline" className="h-11 flex-1" onClick={() => onRotate(1)} aria-label="Turn view right">
+              ⟳
+            </Button>
+          ) : null}
         </div>
       </Section>
     </aside>

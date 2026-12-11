@@ -36,14 +36,14 @@ function RatingLine({ r, you, names }: { r: NonNullable<OnlineEnd["ratings"]>; y
   const other =
     n(opp) > 10 ? `${Math.round(r.before[opp])} → ${Math.round(r.after[opp])}` : n(opp) === 10 ? `placed at ${Math.round(r.after[opp])}` : `placement ${n(opp)}/10`;
   return (
-    <p className="mt-3 rounded-[8px] bg-card px-3 py-2 text-[15px] tabular-nums">
+    <p className="mt-3 border-t border-[var(--rule)] pt-3 text-[15px] tabular-nums">
       {n(you) > 10 ? (
         <>
           Rating {Math.round(r.before[you])} → <strong className="font-semibold">{Math.round(r.after[you])}</strong> ({signed(r.after[you] - r.before[you])}).{" "}
         </>
       ) : n(you) === 10 ? (
         <>
-          Placement done: <strong className="font-semibold">you&apos;re rated {Math.round(r.after[you])}</strong>.{" "}
+          Placement done: <strong className="font-semibold">you’re rated {Math.round(r.after[you])}</strong>.{" "}
         </>
       ) : (
         <>
@@ -89,7 +89,7 @@ export function PostMatch({ result, you, onRematch, online }: { result: MatchRes
         <p className="mt-1 text-lg text-muted-foreground tabular-nums">
           {[
             result.sets.map((s) => `${s[you]}–${s[1 - you]}`).join(", "),
-            online?.reason === "forfeit" ? (won ? "Your opponent didn't come back within 30 seconds." : "You were away for more than 30 seconds, so the match was forfeited.") : "",
+            online?.reason === "forfeit" ? (won ? "Your opponent didn’t come back within 30 seconds." : "You were away for more than 30 seconds, so the match was forfeited.") : "",
           ]
             .filter(Boolean)
             .join(". ")}
@@ -114,10 +114,10 @@ export function PostMatch({ result, you, onRematch, online }: { result: MatchRes
             ))}
           </tbody>
         </table>
-        <p className="mt-4 text-sm text-muted-foreground">{online ? "Kept by the match server and on this device" : "Saved on this device"}: seed {result.seed >>> 0} and a {Math.max(1, Math.round(result.logBytes / 1024))} KB input log, so this match can be replayed later.</p>
+        <p className="mt-4 text-sm text-muted-foreground">{online ? "Saved by the match server and on this device." : "Saved on this device."}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2 font-sans">
           <Button variant="outline" className="h-11" render={<Link href="/" />}>
-            Clubhouse
+            Back to the clubhouse
           </Button>
           {online ? (
             <Button ref={ref} className="h-11" render={<Link href={online.again.href} />}>

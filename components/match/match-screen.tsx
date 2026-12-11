@@ -492,7 +492,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
           match={online ? { players: online.players, you: hud.you, pingMs, mode: online.mode } : undefined}
           ladder={ladder}
           top={practice ? <DrillRailTop d={hud.drill} partner={PARTNER_NAME} /> : undefined}
-          quiet={practice ? (practice.drill.focus === "serve" ? "Serve when you're ready." : "First ball coming.") : undefined}
+          quiet={practice ? (practice.drill.focus === "serve" ? "Serve when you’re ready." : "First ball coming.") : undefined}
         />
       </div>
       <Dialog open={menuOpen} onOpenChange={(o) => openMenu(o)}>
@@ -581,8 +581,8 @@ function NoWebGL() {
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 p-6">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/still-day.png" alt="The Tinyslam island: a pixel-art tennis club floating on a cream page." className="w-full rounded-[10px] [image-rendering:pixelated] outline-1 -outline-offset-1 outline-[var(--rule)]" />
-      <h1 className="text-3xl">This browser can&apos;t draw the island</h1>
-      <p className="text-muted-foreground">Tinyslam draws the court with WebGL2, and this browser has it turned off or doesn&apos;t support it. Try a current Chrome, Firefox, Safari or Edge, and check that hardware acceleration is on.</p>
+      <h1 className="text-3xl">This browser can’t draw the island</h1>
+      <p className="text-muted-foreground">Tinyslam draws the court with WebGL2, and this browser has it turned off or doesn’t support it. Try a current Chrome, Firefox, Safari or Edge, and check that hardware acceleration is on.</p>
       <Button variant="outline" className="h-11 self-start" render={<Link href="/" />}>
         Back to the clubhouse
       </Button>

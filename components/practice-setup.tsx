@@ -63,7 +63,7 @@ export function PracticeSetup() {
         </Link>
         <h1 className="mt-4 text-3xl">Rally practice</h1>
         <p className="max-w-[56ch] text-muted-foreground">No score, no opponent trying to win. Groove your timing against {PARTNER_NAME}, who keeps every ball in play, or a ball machine on a steady rhythm. A miss brings a new ball after a second.</p>
-        <p className="mt-3 rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">Practice needs a physical keyboard, so it won&apos;t start on a phone. You can still set up a drill here and open it on a laptop.</p>
+        <p className="mt-3 rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">Practice needs a physical keyboard, so it won’t start on a phone. You can still set up a drill here and open it on a laptop.</p>
       </div>
       <form onSubmit={start} aria-labelledby="drill" className="flex flex-col gap-5 rounded-[16px] bg-moss-tint p-6 shadow-[0_0_0_1px_var(--rule)]">
         <h2 id="drill" className="text-2xl">

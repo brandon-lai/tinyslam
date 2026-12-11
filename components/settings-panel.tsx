@@ -88,7 +88,7 @@ export function SoundSettings({ s }: { s: Settings }) {
       <Row label={`Volume: ${Math.round(s.volume * 100)}%`} htmlFor="vol">
         <Slider id="vol" className="w-40" min={0} max={1} step={0.05} value={[s.volume]} onValueChange={(v) => updateSettings({ volume: num(v) })} aria-label="Volume" />
       </Row>
-      <Row label="Umpire calls" hint="Spoken by your browser's voice." htmlFor="ump">
+      <Row label="Umpire calls" hint="Spoken by your browser’s voice." htmlFor="ump">
         <Switch id="ump" checked={s.umpire} onCheckedChange={(v) => updateSettings({ umpire: v })} />
       </Row>
       <Row label="Crowd" htmlFor="crowd">

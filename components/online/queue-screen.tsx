@@ -121,9 +121,10 @@ export function QueueScreen({ ranked, account, children }: { ranked: boolean; ac
       ) : null}
       {stage.k === "setup" ? children : null}
       {stage.k === "searching" ? (
-        <div className="flex flex-col gap-4" role="status">
+        <div className="flex flex-col gap-4">
+          {/* The seconds tick four times a second, so they stay out of the live region; only the band and region sentences (which change every 10 s at most) are announced. */}
           <p className="text-xl tabular-nums">Looking for a player… {Math.floor(waited / 1000)} s</p>
-          <p className="text-[15px] text-muted-foreground">
+          <p className="text-[15px] text-muted-foreground" role="status">
             {ranked ? `Within ${band(waited)} rating points of you; the search widens every 10 seconds. ` : "Near your level first; the search widens every 10 seconds. "}
             {waited > 45_000 ? "Now looking in other regions too, so the ping may be higher." : "Same region first, for a low ping."}
           </p>
@@ -157,8 +158,11 @@ export function QueueScreen({ ranked, account, children }: { ranked: boolean; ac
         </div>
       ) : null}
       {stage.k === "cooldown" ? (
-        <div className="flex flex-col gap-4" role="status">
-          <p className="text-[15px]">
+        <div className="flex flex-col gap-4">
+          <p className="sr-only" role="status">
+            You {stage.reason}, so you can queue again in {Math.max(1, Math.ceil((stage.until - now) / 60_000))} {Math.ceil((stage.until - now) / 60_000) > 1 ? "minutes" : "minute"}.
+          </p>
+          <p className="text-[15px]" aria-hidden>
             You {stage.reason}, so you can queue again in {Math.max(0, Math.ceil((stage.until - now) / 1000))} s.
           </p>
           <Button variant="outline" className="h-11 self-start" disabled={now < stage.until} onClick={() => setStage({ k: "setup" })}>

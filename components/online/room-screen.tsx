@@ -67,7 +67,7 @@ export function RoomScreen({ id }: { id: string }) {
         if (r.started || r.players.every((p) => p.name !== "Waiting…")) return setStage({ k: "missing", why: "Both seats are taken." });
         setStage({ k: "join" });
       })
-      .catch((e: Error) => !off && setStage({ k: "missing", why: /no such room|not found|404/.test(e.message) ? "There's no match at this link. Check it, or make a new one." : `Couldn't reach the match server: ${e.message}` }));
+      .catch((e: Error) => !off && setStage({ k: "missing", why: /no such room|not found|404/.test(e.message) ? "There’s no match at this link. Check it, or make a new one." : `Couldn’t reach the match server: ${e.message}` }));
     return () => {
       off = true;
     };
@@ -90,7 +90,7 @@ export function RoomScreen({ id }: { id: string }) {
   const mine = seatToken(id);
 
   return (
-    <OnlineShell title={stage.k === "waiting" ? (info?.mode === "private" ? "Waiting for your friend" : "Opening the court") : stage.k === "missing" ? "Can't open this match" : "Join the match"} lede={conditions ? `A ${info?.mode} match: ${conditions}.` : undefined}>
+    <OnlineShell title={stage.k === "waiting" ? (info?.mode === "private" ? "Waiting for your friend" : "Opening the court") : stage.k === "missing" ? "Can’t open this match" : "Join the match"} lede={conditions ? `A ${info?.mode} match: ${conditions}.` : undefined}>
       <NarrowOnline />
       {stage.k === "loading" ? <p className="text-muted-foreground">Finding the match…</p> : null}
       {stage.k === "missing" ? (
@@ -129,7 +129,7 @@ export function RoomScreen({ id }: { id: string }) {
               </li>
             ))}
           </ul>
-          <p className="text-[15px] text-muted-foreground">The match starts by itself when you&apos;re both here, after a three-second count. Esc opens settings; online play never pauses.</p>
+          <p className="text-[15px] text-muted-foreground">The match starts by itself when you’re both here, after a three-second count. Esc opens settings; online play never pauses.</p>
         </div>
       ) : null}
     </OnlineShell>

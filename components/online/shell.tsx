@@ -29,7 +29,7 @@ export function OnlineShell({ title, lede, children }: { title: string; lede?: s
 export function Unavailable() {
   return (
     <div className="flex flex-col gap-4">
-      <p className="rounded-[10px] bg-moss-tint p-4 text-[15px]">Online play isn&apos;t switched on for this deployment: it has no match server configured. Practice against the club still works fully offline.</p>
+      <p className="rounded-[10px] bg-moss-tint p-4 text-[15px]">Online play isn’t switched on for this deployment: it has no match server configured. Practice against the club still works fully offline.</p>
       <Button variant="outline" className="h-11 self-start" render={<Link href="/" />}>
         Back to the clubhouse
       </Button>
@@ -38,7 +38,7 @@ export function Unavailable() {
 }
 
 export function NarrowOnline() {
-  return <p className="rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">Matches need a physical keyboard, so there&apos;s no touch play on phones yet. Open this page on a laptop or desktop, at least 700 pixels wide, to play.</p>;
+  return <p className="rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">Matches need a physical keyboard, so there’s no touch play on phones yet. Open this page on a laptop or desktop, at least 700 pixels wide, to play.</p>;
 }
 
 export function useLoadout(): [Loadout, (p: Partial<Loadout>) => void] {

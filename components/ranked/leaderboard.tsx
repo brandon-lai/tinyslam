@@ -43,7 +43,7 @@ function Board({ scope, you }: { scope: Scope; you: string | null }) {
   if ("error" in data)
     return (
       <p role="alert" className="py-4 text-[15px] text-destructive">
-        Couldn&apos;t load the board: {data.error}
+        Couldn’t load the board: {data.error}
       </p>
     );
   const where = scope === "region" ? (CONTINENT[data.region ?? ""] ?? "your region") : null;
@@ -99,7 +99,7 @@ export function Leaderboard() {
         <TabsList className="w-full">
           <TabsTrigger value="global">Everyone</TabsTrigger>
           <TabsTrigger value="region">Your region</TabsTrigger>
-          <TabsTrigger value="movers">This week&apos;s movers</TabsTrigger>
+          <TabsTrigger value="movers">This week’s movers</TabsTrigger>
         </TabsList>
         <TabsContent value="global">{scope === "global" ? <Board scope="global" you={you} /> : null}</TabsContent>
         <TabsContent value="region">{scope === "region" ? <Board scope="region" you={you} /> : null}</TabsContent>

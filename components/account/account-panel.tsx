@@ -30,7 +30,7 @@ export function SignInPanel({ onDone }: { onDone?: (a: Account) => void }) {
     }
   };
 
-  if (!supported) return <p className="rounded-[10px] bg-moss-tint p-4 text-[15px]">This browser can&apos;t use passkeys, which Tinyslam accounts are made of. Casual and private matches still work without an account.</p>;
+  if (!supported) return <p className="rounded-[10px] bg-moss-tint p-4 text-[15px]">This browser can’t use passkeys, which Tinyslam accounts are made of. Casual and private matches still work without an account.</p>;
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +49,7 @@ export function SignInPanel({ onDone }: { onDone?: (a: Account) => void }) {
           </Label>
           <Input id="acct-name" value={name} maxLength={16} autoComplete="username webauthn" aria-invalid={error !== null && busy === null && !NAME_RULE.test(name.trim()) ? true : undefined} aria-describedby="acct-name-help" onChange={(e) => setName(e.target.value)} />
           <p id="acct-name-help" className="text-[13px] text-muted-foreground">
-            3 to 16 characters, starting with a letter or digit; spaces, dots, dashes and underscores are fine after that. Everyone sees it, and it can&apos;t be changed yet.
+            3 to 16 characters, starting with a letter or digit; spaces, dots, dashes and underscores are fine after that. Everyone sees it, and it can’t be changed yet.
           </p>
         </div>
         <Button type="submit" className="h-11 text-[15px]" disabled={busy !== null}>

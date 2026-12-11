@@ -108,7 +108,9 @@ board, chalk lines on clay, and the keycaps under their fingers.
 **Mirror test.** A neighbouring "browser tennis game" would go dark arcade with neon.
 Tinyslam is a cream page with ink-green and a stadium LED board. The decision that
 moved it away from "cream and serif, generated": the type pairs a serif with a pixel face
-on an 8 px grid, and every number on screen is on the LED board, not in the serif.
+on an 8 px grid, and every live number in a match (games, points, serve speed) is on the LED
+board, not in the serif. Tables after the match and on profiles stay in the serif, with
+tabular figures, because they are read rather than glanced at.
 
 **The diorama's palette** is separate from the chrome's tokens: 32 fixed colours in
 `game/pixel.ts`, sampled from the island's own materials (grass, clay, court blues, roof
@@ -144,7 +146,15 @@ and never smoothed. Display sizes are fluid in CSS (`text-4xl` → `text-5xl`), 
 
 Concentric radii: keycap 4, control 8, panel 10, card 14, form 16 (form = control + its
 8 px inset). Depth is a 1 px ring in `--rule` (ink at 12%) plus a soft shadow, never a
-visible border with a shadow. Real borders only on dividers, inputs and the selected toggle.
+visible border with a shadow. Real borders only on dividers, inputs and outline buttons:
+an outline button is a control, and its 1 px edge (no shadow) marks it as one, the same way
+an input's does. Inputs, switches and radios use `--input` (L 0.58), which measures 3.19:1
+on moss-tint and 3.89:1 on paper (WCAG 1.4.11). Choice groups sit on a `--muted` track
+with the `--rule` ring, so an unselected option still reads as a button.
+
+Focus is the global 2 px `--green-700` outline at a 2 px offset on every control (about
+8:1 on paper, 6.65:1 on moss-tint). The stock shadcn half-opacity ring measured 2.45:1 and
+was removed from buttons and toggles; the other controls use a solid `--ring`.
 
 ## Motion
 

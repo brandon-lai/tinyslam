@@ -72,10 +72,10 @@ export function Clubhouse({ online }: { online: boolean }) {
           Tennis on a floating island, played on the keyboard.
         </h1>
         <p className="max-w-[52ch] text-lg text-muted-foreground">
-          Hold a shot key to wind up and let go as the ball arrives. Release within 30 ms of the perfect moment and the ball flies. Run with W A S D, aim by holding a direction, tap Shift for power.
+          Hold a shot key to wind up and let go as the ball arrives. Release within 30 ms of the perfect moment and the ball flies. Run with W A S D, aim by holding a direction, tap Shift for power.
         </p>
         <p className="rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">
-          Tinyslam needs a physical keyboard, so there&apos;s no touch play on phones yet. Open it on a laptop or desktop to play; you can still look around here.
+          Tinyslam needs a physical keyboard, so there’s no touch play on phones yet. Open it on a laptop or desktop to play; you can still look around here.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button className="h-11 px-5 text-[15px]" render={<Link href="/play?tutorial=1" />}>
@@ -89,7 +89,7 @@ export function Clubhouse({ online }: { online: boolean }) {
         <img src="/still-day.png" width={1200} height={675} alt="A Tinyslam match: two players rally on a hard court at the centre of a small club island." className="mt-2 w-full rounded-[10px] [image-rendering:pixelated] outline-1 -outline-offset-1 outline-[var(--rule)]" />
       </section>
 
-      <form onSubmit={play} aria-labelledby="club" className="flex flex-col gap-5 self-start rounded-[16px] bg-moss-tint p-6 shadow-[0_0_0_1px_var(--rule)]">
+      <form onSubmit={play} aria-labelledby="club" className="flex flex-col gap-5 self-start lg:row-span-2 rounded-[16px] bg-moss-tint p-6 shadow-[0_0_0_1px_var(--rule)]">
         <div>
           <h2 id="club" className="text-2xl">
             Play the club
@@ -148,7 +148,7 @@ export function Clubhouse({ online }: { online: boolean }) {
         </div>
         <div className="grid gap-2 border-t border-[var(--rule)] pt-4">
           <h3 className="text-lg">Play a style</h3>
-          <p className="text-[15px] text-muted-foreground">Legends and today&apos;s top 20 men and women, each with their own way of playing, at any level.</p>
+          <p className="text-[15px] text-muted-foreground">Legends and today’s top 20 men and women, each with their own way of playing, at any level.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="h-11 bg-card px-4 text-[15px]" render={<Link href="/bots" />}>
               See all the styles
@@ -162,12 +162,12 @@ export function Clubhouse({ online }: { online: boolean }) {
         </div>
       </form>
 
-      <section aria-labelledby="online" className="lg:col-span-2">
+      <section aria-labelledby="online">
         <h2 id="online" className="text-2xl">
           Play people
         </h2>
-        {online ? null : <p className="mt-1 max-w-[60ch] text-[15px] text-muted-foreground">Online play isn&apos;t switched on for this deployment yet. Practice against the club works fully offline.</p>}
-        <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
+        {online ? null : <p className="mt-1 max-w-[60ch] text-[15px] text-muted-foreground">Online play isn’t switched on for this deployment yet. Practice against the club works fully offline.</p>}
+        <ul className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3 lg:grid-cols-1">
           <OnlineMode title="Private match" body="Send a friend a link. Pick the court, time and weather. No rating." on={online} href="/online/private" />
           <OnlineMode title="Casual" body="Join the queue and play whoever is near your level. No rating." on={online} href="/online/casual" />
           <OnlineMode title="Ranked" body="Signed in with a passkey. Best of three short sets on a random surface, rated with Glicko-2." on={online} href="/online/ranked" />

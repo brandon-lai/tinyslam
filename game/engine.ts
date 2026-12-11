@@ -152,7 +152,7 @@ export function commentaryFor(e: SimEvent, s: MatchState): string | null {
     case "rallyEnd": {
       if (e.count === 0) return null;
       const serve = s.cfg.drill?.focus === "serve";
-      const why = e.reason === "net" ? "the net" : e.reason.startsWith("out") ? (serve ? "a serve out" : "a ball out") : e.reason === "winner" ? (e.by === 0 ? "a ball the partner couldn't reach" : "a ball you didn't reach") : e.reason;
+      const why = e.reason === "net" ? "the net" : e.reason.startsWith("out") ? (serve ? "a serve out" : "a ball out") : e.reason === "winner" ? (e.by === 0 ? "a ball the partner couldn’t reach" : "a ball you didn’t reach") : e.reason;
       return e.best && e.count >= 5 ? `New best: ${e.count}, ended by ${why}` : `${e.count} in a row, ended by ${why}`;
     }
     default:

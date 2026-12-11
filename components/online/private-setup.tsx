@@ -25,7 +25,7 @@ export function PrivateSetup() {
       saveSeatToken(r.id, newToken());
       router.push(`/online/room?id=${r.id}`);
     } catch (x) {
-      setErr(`Couldn't make the match: ${(x as Error).message} Try again in a moment.`);
+      setErr(`Couldn’t make the match: ${(x as Error).message} Try again in a moment.`);
       setBusy(false);
     }
   };

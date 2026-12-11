@@ -19,8 +19,8 @@ const LEVEL_NOTE = ["Gentle", "Steady", "Club", "Strong", "Sharp"];
 
 const GROUPS: { id: string; title: string; ids: string[] }[] = [
   { id: "legends", title: "Legends", ids: ROSTER.groups.legends },
-  { id: "men", title: "Men's top 20", ids: ROSTER.groups.men.map((r) => r.id) },
-  { id: "women", title: "Women's top 20", ids: ROSTER.groups.women.map((r) => r.id) },
+  { id: "men", title: "Men’s top 20", ids: ROSTER.groups.men.map((r) => r.id) },
+  { id: "women", title: "Women’s top 20", ids: ROSTER.groups.women.map((r) => r.id) },
 ];
 
 const ASOF = new Date(ROSTER.rankingDate + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -71,7 +71,7 @@ export function BotsGallery() {
           {BOTS.length} opponents, each playing the way a famous player does: where they serve, how often they come in, what they do with a short ball. Pick how sharp they are separately; at the same level no style wins much more than its share.
         </p>
         <p className="max-w-[60ch] text-[15px] text-muted-foreground">{NOT_AFFILIATED}</p>
-        <p className="rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">Matches need a physical keyboard, so they won&apos;t start on a phone. You can still browse the styles here.</p>
+        <p className="rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">Matches need a physical keyboard, so they won’t start on a phone. You can still browse the styles here.</p>
       </div>
 
       <div className="grid gap-5 rounded-[16px] bg-moss-tint p-5 shadow-[0_0_0_1px_var(--rule)] md:grid-cols-[1fr_auto] md:items-end">
