@@ -111,7 +111,9 @@ describe("stamina (PRD: 100; power 6, lunge 4, a little per metre)", () => {
       for (let k = 0; k < 60; k++) step(s, [{ b: IN.UP, r: 0 }, { b: 0, r: 0 }]);
       return Math.abs(s.players[0].vy);
     };
-    expect(speed(29) / speed(31)).toBeCloseTo(0.9, 2);
+    // The fresh runner starts at 35: a second of running costs about 1.2 stamina, so from 31
+    // it would itself cross under 30 before the end.
+    expect(speed(29) / speed(35)).toBeCloseTo(0.9, 2);
     const charge = (st: number) => {
       const s = incoming();
       s.players[0].stamina = st;

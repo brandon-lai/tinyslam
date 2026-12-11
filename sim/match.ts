@@ -48,6 +48,7 @@ import {
   TICK_HZ,
   TICK_MS,
   TIRED_SPEED,
+  RUN_SPEED,
   DASH_MS,
   DASH_SPEED,
   DASH_STAMINA,
@@ -607,7 +608,7 @@ function move(s: MatchState, i: number, dir: number): void {
     mx *= 0.7071067811865476;
     my *= 0.7071067811865476;
   }
-  let speed = 4.4 + (st.speed - 14) * 0.1;
+  let speed = (4.4 + (st.speed - 14) * 0.1) * RUN_SPEED;
   if (p.charging && !(s.phase === "serve")) speed *= CHARGE_MOVE;
   if (p.stamina < STAMINA_TIRED) speed *= TIRED_SPEED;
   if (s.phase === "dead" || s.phase === "changeover") speed *= 0.6;

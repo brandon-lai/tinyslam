@@ -117,17 +117,20 @@ the PRD leaves open or that measurement moved:
 | CPU | steering hysteresis; levels 4–5 aim nearer the lines and use power more; level 4 reacts faster (160 ms) with steadier timing | Without them the ladder didn't climb cleanly: L5 didn't beat L4 often enough. |
 | CPU serves, levels 1–2 | Pip and Wren serve kick only, at your body, released early on purpose (175 / 95 ms) so the sim's own early-release pace loss slows them: Pip tops out near 90 km/h, Wren near 106, with no aces in the test | Brandon's playtest (checkpoint A): the two easy levels served aces, so a beginner never got to rally. |
 | Body serves | a serve aimed at no side now allows for its own kick or slice curl, landing at the receiver | Kick and slice curled the ball about 1.5 m off the body, so "at the body" became an ace down the T. |
+| Base run speed (`RUN_SPEED`) | every archetype ×1.1: big server 4.84 m/s, baseliner 5.28, serve and volley 5.50, counterpuncher 6.60 | Brandon, after trying the dash: the base run should be faster. The archetype spread is kept, and the dash still multiplies on top (1.35×). |
 | Dash (not in the PRD) | double tap: first tap ≤ 150 ms, second press within 200 ms; 1.35× for 0.4 s; 5 stamina | Brandon asked for a sprint; see "Dash" above for why it isn't a held key. |
 | Close calls | the point holds 2 s (`REPLAY_S`) for the pixel replay | The replay is in the match rules, so the sim waits for it, and every client agrees on the timing. |
 
 **Match length conflict.** The PRD estimates ranked 8–12 min, short set 4–6, full set
 12–18. Tuned for ranked (the format the PRD's goals name), the simulated medians are
-ranked 12.3, short 4.9, full set 9.2 minutes (63 matches each). Stretching full sets to 12+
+ranked 12.5, short 5.9, full set 9.6 minutes (63 matches each). Stretching full sets to 12+
 would push ranked well past 12. Ranked wins; the full-set estimate is the one that gives.
 Ranked sits at the top of its estimate. The gate once read 10.9 from 21 matches, but single
 matches run 5 to 27 min, and 63 matches put the median at 12.0 before the dash and 12.3
 with it. The dash leaves points the same length (7.4 s of rally and 4.8 shots a point either
-way); the seeded matches just fall differently. The test allows 12.5 and says why. Real
+way); the seeded matches just fall differently. The 10% faster base run then did lengthen
+points: 5.2 shots a point instead of 4.4, and 10.1 s a point instead of 9.0, which puts ranked
+at 12.5 and short sets at 5.9. The test allows 13 and 6.5 and says why. Real
 players take longer between points than the CPU's 2.2 s, so expect real ranked matches to
 run a little longer than this.
 
@@ -157,15 +160,15 @@ The PRD's gate is "8 of 10 playtesters ask for another match". That needs people
 what can be measured (all from `tests/gate.test.ts` unless noted):
 
 - **Perfect rate:** a scripted player with human-like release noise (SD 60 ms, 240 ms
-  reaction) lands Perfect on **26.4%** of 458 hits (PRD target 20–40%). In a real browser through
+  reaction) lands Perfect on **29.1%** of 447 hits (PRD target 20–40%). In a real browser through
   the real keyboard path, the same noise lands **27%** (8 of 30, `docs/evidence/phase1-browser.json`).
 - **Input to swing start:** in the browser on a real GPU, the swing pose is drawn on the
   next frame after the keyup in **28 of 29** swings (one took two frames); the swing animation
   starts locally on keyup, before the sim confirms it.
-- **Match lengths** (median over 63 seeded simulated matches): ranked **12.3 min** (8–12,
-  see "Match length" above), short set **4.9** (4–6), full set **9.2** (12–18).
+- **Match lengths** (median over 63 seeded simulated matches): ranked **12.5 min** (8–12,
+  see "Match length" above), short set **5.9** (4–6), full set **9.6** (12–18).
 - **CPU ladder:** every level 1–5 plays full matches, and each beats the one below over 24
-  seeded matches: L2 v L1 22/24, L3 v L2 23/24, L4 v L3 21/24, L5 v L4 21/24.
+  seeded matches: L2 v L1 23/24, L3 v L2 24/24, L4 v L3 22/24, L5 v L4 22/24.
 - **Returnable easy serves:** levels 1 and 2 serve no faster than 95 and 112 km/h, always
   within 2 m of the receiver (`scripts/serves.ts` measures a scripted rookie returning them:
   Pip averages 81 km/h, Wren 98, and the rookie's only missed return came from drifting

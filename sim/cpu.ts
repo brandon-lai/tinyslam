@@ -4,7 +4,7 @@
 // spread, positioning error and shot choice, not in physics.
 // The same planner drives the casual "auto-move" assist and the scripted test players.
 
-import { CONTACT_AHEAD, COURT_HALF_L, DASH_GAP_MS, DASH_STAMINA, IN, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
+import { CONTACT_AHEAD, COURT_HALF_L, DASH_GAP_MS, DASH_STAMINA, IN, RUN_SPEED, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
 import { clamp, rngGauss, rngNext, type Rng } from "./math";
 import { ballPath, contactFor, tossApexMs, type Input, type MatchState } from "./match";
 
@@ -127,7 +127,7 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
   const p = s.players[i];
   const path = ballPath(s);
   const now = s.tick * TICK_MS;
-  const speed = 4.6;
+  const speed = 4.6 * RUN_SPEED; // the planner's typical run speed, scaled with the sim's
   let best = -1;
   let bestScore = 1e9;
   let bx = 0;

@@ -69,6 +69,9 @@ export const STAMINA_PER_M = 0.22; // "a little per metre"
 export const STAMINA_POINT = 30;
 export const STAMINA_TIRED = 30;
 export const TIRED_SPEED = 0.9;
+// Base run speed scale (ours). Brandon, after trying the dash: the base run should be faster.
+// Every archetype's speed is scaled by this, so the spread between them is kept.
+export const RUN_SPEED = 1.1;
 
 // Dash (ours, not in the PRD): double-tap a direction for a short burst. Brandon asked for a
 // sprint; a held sprint key would make the busiest chord four keys (W + D + Space + J), past
