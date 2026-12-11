@@ -20,6 +20,9 @@ no real player's face, outfit or likeness appears anywhere.
 | Silkscreen (Jason Kottke), Newsreader (Production Type) | CREDITS.md, DESIGN.md | OFL fonts credited by name. |
 | Google Fonts | CREDITS.md | Where the fonts are served from via next/font. |
 | Mark Glickman, Glicko-2 | README.md, CREDITS.md, code comments | The rating method and its author, credited. |
+| Centre Court | Rating tier name: ranked rail, post-match card, profile, leaderboard; net/rating.ts; README.md | The PRD's own tier table names the top tier "Centre Court". It's a generic term for a venue's main court, but it's also the name of Wimbledon's main show court, so it's listed for review. Swap it in `TIERS` if counsel prefers. |
+| SimpleWebAuthn (Matthew Miller), PeculiarVentures, GMO GlobalSign | CREDITS.md | Open-source passkey libraries credited under their licences. |
+| WebAuthn, W3C, passkeys | README.md, CREDITS.md, account screens ("passkey") | The sign-in standard. "Passkey" is the generic FIDO Alliance term, used as a plain word. |
 | Tommy Ettinger (Mulberry32); Fowler, Noll, Vo (FNV) | CREDITS.md | Public-domain algorithms credited. |
 | Claude, Copilot | git commit trailers | Tooling attribution in commit metadata only. |
 | ATP, WTA | /bots gallery and clubhouse footer (the not-affiliated line), the ranking label on current players ("No. 2, ATP, 7 Dec 2026"), README.md, docs/players.md, lib/roster.ts | Required wording: the line says the game is not affiliated with either tour, and the ranking label dates each current player's position. No tour logo, event name or "official" wording. |

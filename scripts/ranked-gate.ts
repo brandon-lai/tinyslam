@@ -48,6 +48,25 @@ function queueOnce(q: string): Promise<{ ws: WebSocket | null; first: any }> {
   });
 }
 
+// A queue socket that keeps every message, so a test can wait for a given type.
+function watch(q: string) {
+  const ws = new WebSocket(`${base.replace(/^http/, "ws")}/queue/ws?${q}`, { headers: { Origin: ORIGIN } } as unknown as string[]);
+  const msgs: any[] = [];
+  ws.onmessage = (e) => msgs.push(JSON.parse(String(e.data)));
+  const next = (t: string, ms = 20_000) =>
+    new Promise<any>((resolve, reject) => {
+      const t0 = Date.now();
+      const look = () => {
+        const m = msgs.find((x) => x.t === t);
+        if (m) return resolve(m);
+        if (Date.now() - t0 > ms) return reject(new Error(`no "${t}" message; got ${JSON.stringify(msgs)}`));
+        setTimeout(look, 50);
+      };
+      look();
+    });
+  return { ws, next };
+}
+
 function queueRanked(ticket: string, token: string): Promise<{ room: string; found: any }> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`${base.replace(/^http/, "ws")}/queue/ws?token=${token}&name=ignored&ranked=1&ticket=${encodeURIComponent(ticket)}`, { headers: { Origin: ORIGIN } } as unknown as string[]);
@@ -85,12 +104,26 @@ async function main() {
   check("a guest can still queue casual", g3.first?.t === "queued", g3.first);
   g3.ws?.close();
 
+  // Declining a found match: two minutes out of the queue, and the other player keeps their place.
+  const dTok = hex(16);
+  const d1 = watch(`token=${dTok}&name=x&ranked=0`);
+  const d2 = watch(`token=${hex(16)}&name=y&ranked=0`);
+  await Promise.all([d1.next("found"), d2.next("found")]);
+  d1.ws.send(JSON.stringify({ t: "decline" }));
+  const [cd1] = await Promise.all([d1.next("cooldown"), d2.next("requeued")]);
+  check("declining a found match costs 2 minutes; the other player is requeued", cd1.ms === 120_000, cd1);
+  const again = await queueOnce(`token=${dTok}&name=x&ranked=0`);
+  check("the decliner can't queue again until the 2 minutes are up", again.first?.t === "cooldown" && again.first.ms > 110_000, again.first);
+  d2.ws.close();
+  again.ws?.close();
+
   // Two accounts, one signed in again with its passkey.
   const tag = hex(2);
   const A = await register(`Gate ${tag} A`);
   const B = await register(`Gate ${tag} B`);
   check("sign-up returns a session and placement 0/10", !!A.token && A.account.placement === "Placement 0/10", A.account);
-  check("the same name can't be taken twice", (await post("/api/auth/register/options", { name: A.name.toUpperCase() })).status === 409);
+  const dup = await post("/api/auth/register/options", { name: A.name.toUpperCase() });
+  check("the same name can't be taken twice", dup.status === 409, dup.status);
   const lo = await post("/api/auth/login/options", {});
   const assertion = A.pk.get(lo.body.options);
   const lv = await post("/api/auth/login/verify", { cid: lo.body.cid, response: assertion });

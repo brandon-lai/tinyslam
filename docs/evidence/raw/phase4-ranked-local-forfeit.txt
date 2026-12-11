@@ -1,0 +1,33 @@
+ok   GET /api/me without a session is 401
+ok   POST /api/ticket without a session is 401
+ok   POST /api/ticket with a made-up session is 401
+ok   POST /api/ratings is refused 403
+ok   POST /api/matches is refused 403
+ok   POST /api/admin is refused 403
+ok   POST /api/scores is refused 403
+ok   POST /api/calls is refused 403
+ok   POST /api/matches/x/result is refused 403
+ok   sign-up without the web app's Origin is 403 403
+ok   a reserved name is refused
+ok   ranked queue without a ticket is refused "refused"
+ok   ranked queue with a forged ticket is refused "refused"
+ok   a guest can still queue casual {"t":"queued","since":1796978891397,"ranked":false}
+ok   declining a found match costs 2 minutes; the other player is requeued {"t":"cooldown","ms":120000,"reason":"declined a match"}
+ok   the decliner can't queue again until the 2 minutes are up {"t":"cooldown","ms":119945,"reason":"declined a match"}
+ok   sign-up returns a session and placement 0/10 {"name":"Gate fa8c A","rating":null,"placement":"Placement 0/10","tier":null,"matches":0,"wins":0,"losses":0,"region":"XX","cooldownMs":0}
+ok   the same name can't be taken twice 409
+ok   sign-in with the passkey works 200
+ok   a replayed sign-in is refused 400
+ok   /api/me answers with the new session
+ok   both found each other and got the same court {"room":"4f3d2u7e383n5b5l","waitMs":8}
+ok   the found message shows the opponent's account name {"name":"Gate fa8c B","placement":true}
+ok   the match ended (forfeit) {"ms":34583,"points":0,"desyncs":0,"winner":0,"reason":"forfeit","ratings":{"before":[1200,1200],"after":[1362.3108939062977,1037.6891060937023],"matches":[1,1]},"seat":0}
+ok   the end message carries both rating changes {"before":[1200,1200],"after":[1362.3108939062977,1037.6891060937023],"matches":[1,1]}
+ok   both accounts show placement 1/10 ["Placement 1/10","Placement 1/10"]
+ok   wins and losses add up
+ok   the profile lists the match [{"at":1796978925563,"won":true,"opponent":"Gate fa8c B","surface":"hard"}]
+ok   the ladder answers for a signed-in player
+ok   the leaderboard answers
+ok   one quit is free: the quitter can queue again 0
+ok   signing out ends the session
+{"base":"http://127.0.0.1:8790","origin":"http://localhost:5240","mode":"forfeit","match":{"ms":34583,"points":0,"desyncs":0,"winner":0,"reason":"forfeit","ratings":{"before":[1200,1200],"after":[1362.3108939062977,1037.6891060937023],"matches":[1,1]},"seat":0},"after":{"A":{"name":"Gate fa8c A","rating":null,"placement":"Placement 1/10","tier":null,"matches":1,"wins":1,"losses":0,"region":"NA","cooldownMs":0},"B":{"name":"Gate fa8c B","rating":null,"placement":"Placement 1/10","tier":null,"matches":1,"wins":0,"losses":1,"region":"NA","cooldownMs":0}},"failures":0}

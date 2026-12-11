@@ -19,7 +19,7 @@ Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PR
 | 4. Ranked beta: passkey accounts, matchmaker, Glicko-2, the club ladder, profiles, match stats, anti-abuse | Live. Accounts, matches and ratings are in Cloudflare D1. Gate evidence below. |
 
 Rally practice and the 58 player-style bots (Brandon's additions, below) are in. Out of scope, per the PRD: seasons as a
-running system, cosmetics and XP, the other drills, spectating,
+running system (the soft-reset formula is built and tested), a friends leaderboard (there's no friends system yet), cosmetics and XP, the other drills, spectating,
 whole-match replays, doubles, gamepad, touch, monetisation. Two cheap exceptions are in: the
 2 s close-call replay, and every finished match stores its seed and input log (a few KB) so
 Phase 5 replays can rebuild it exactly.
@@ -29,7 +29,7 @@ Phase 5 replays can rebuild it exactly.
 ```bash
 npm install
 npm run dev -- -p 5240      # http://localhost:5240
-npx vitest run              # 95 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode, bots
+npx vitest run              # 114 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode, bots, ratings, results
 ```
 
 With nothing configured the site plays fully offline against the CPU, and the online
@@ -42,6 +42,21 @@ npx tsx scripts/net-bot.ts http://127.0.0.1:8790 10 short 60 20        # 10 bot 
 npx tsx scripts/e2e-browsers.ts http://127.0.0.1:8790 http://127.0.0.1:5240/settings 4 firefox
 npx tsx scripts/engines.ts                                 # same hash in Node, Worker, Chrome, Firefox, WebKit
 ```
+
+Ranked locally needs the D1 schema and a ticket secret:
+
+```bash
+cd server
+npx wrangler d1 migrations apply tinyslam-db --local
+echo "TICKET_SECRET=$(openssl rand -hex 32)" > .dev.vars     # git-ignored
+cd .. && ORIGIN=http://localhost:5240 npx tsx scripts/ranked-gate.ts http://127.0.0.1:8790 forfeit
+npx tsx scripts/e2e-ranked.ts http://localhost:5240 /tmp/e2e-ranked play   # two Chrome sessions with virtual passkeys
+npx tsx scripts/queue-gate.ts                              # the queue-time population runs
+```
+
+Without a server URL, the Ranked screen says online play is unavailable, like the other
+online modes. With a server but no D1 or secret, account routes answer 503 and sign-up says
+"Accounts aren't set up on this server."; casual and private play are unaffected.
 
 `scripts/engines.ts` needs a hash Worker first: `cd server && npx wrangler dev
 ../scripts/engines-worker.ts --port 8791 --ip 127.0.0.1 --name tinyslam-engines
@@ -218,7 +233,7 @@ The PRD's Netcode section, as built (`net/`, `server/`):
 | Sign-up is limited to 6 accounts an hour and sign-in to 30 attempts an hour per address (an HMAC of the IP and the day with a server secret, never the IP itself) | Cheap brakes on smurf farms and passkey-guessing, with no raw IP stored. |
 | **Cloudflare D1 instead of the PRD's Postgres** | **A change from the PRD's architecture.** Both free Supabase projects on the account are live products, so a hosted Postgres wasn't available. D1 sits next to the Worker, needs no connection pool, and is free at this size. The SQL in `server/migrations/0001_init.sql` sticks to types and statements Postgres also accepts (`TEXT`, `INTEGER`, `BIGINT`, `DOUBLE PRECISION`, `ON CONFLICT`, `RETURNING`), so moving later is a dump and a connection string. |
 | The rating update is one D1 batch at match end, run only by the match room | D1 runs a batch as one transaction. It writes the match row, both accounts and both history rows together. A unique index on (account, ranked match number) means a replayed result or two results racing for one account can't both commit; the loser retries from the fresh rating. Tested against a real local D1 (`tests/results.test.ts`). No route accepts a rating, score or result from a client. |
-| Glicko-2 with τ = 0.5, each match its own rating period, and an RD floor of 50 | Glickman's method as published. One period per match is how online games run it, so the number moves after every match. The RD floor keeps a settled player's even-match swing near 8 points, like Elo with K = 16, the PRD's settled rate. Without the floor, RD sinks toward 30 and ratings freeze. |
+| Glicko-2 with τ = 0.5, each match its own rating period, and an RD floor of 50 | Glickman's method as published. One period per match is how online games run it, so the number moves after every match. The RD floor keeps a settled player's even-match swing near 7 points, like Elo with K = 16, the PRD's settled rate. Without the floor, RD sinks toward 30 and ratings freeze. |
 | After 14 days without ranked, each idle day adds one empty rating period when you return, and you leave the leaderboard until you play | The PRD's "certainty drops", using Glickman's rule for a period with no games. |
 | Placement hides the number everywhere, not only on your own screen | The PRD's "Placement 3/10". The match-found card says "in placement", the rail and the post-match card say "Placement n/10", and the profile chart starts at match 10, so nothing reveals the hidden number. |
 | Ranked is the PRD's format on a random surface; time and weather are scenery | Rain changes the bounce only in casual (PRD). The surface is random so ratings reflect all-court play, and the profile shows W–L by surface. |
@@ -353,3 +368,24 @@ What only real players can show: whether the opponent's 100 ms delay feels smoot
 often a real connection's latency spikes turn a swing late. On this Mac's link (ping p95
 106 ms to Cloudflare) with 90 ms injected on top, 3 to 6% of one room's inputs reached the
 server more than 150 ms after they were pressed.
+
+## Phase 4 gate
+
+The PRD's gate is "median queue under 60 s at peak". Real peak can't be measured before
+launch, so a synthetic population queues against the matchmaker's own pairing functions.
+Full numbers in [docs/evidence/phase4.md](docs/evidence/phase4.md):
+
+- **Queue:** 200 players at peak wait a median of **7 s**, 100 players 10 s, and 40
+  players 21 s (five seeds each). No pair is matched outside the rating band, and no pair
+  meets more than twice an hour.
+- **Ratings:** Glicko-2 matches the worked example in Glickman's paper. Placement, the
+  14-day rule, the soft reset, the tiers, the band, the region rule, the decline timeout
+  and quit cooldowns each have a test.
+- **One transaction, server only:** the result, both ratings and both history rows are
+  written in one D1 batch, tested against a real local D1 for a replay, a race and a
+  rollback. No route accepts a score, a call, a result or a rating.
+- **End to end:** two passkey accounts play a whole ranked match through the real match
+  room, with 0 desyncs, and both see the same rating change.
+
+What only real players can show: the real peak size and rating spread, and whether a
+passkey sign-up feels as quick as it measures.
