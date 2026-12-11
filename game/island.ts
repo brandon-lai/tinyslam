@@ -15,8 +15,8 @@ export const DOUBLES_HALF_W = COURT_HALF_W + 1.37;
 export const FENCE_X = DOUBLES_HALF_W + 3.7; // run-off beside the court
 export const FENCE_Y = COURT_HALF_L + 6.7; // run-off behind the baselines
 const PATH_W = 1.6;
-export const ISLAND_HALF_X = 21.5;
-export const ISLAND_HALF_Y = 25;
+export const ISLAND_HALF_X = 18.5;
+export const ISLAND_HALF_Y = 23;
 
 // Layer 1 holds things that must not draw outlines: translucent fence mesh, rain, rings,
 // blob shadows, glows. The normal/depth pass renders layer 0 only.
@@ -63,6 +63,23 @@ function outline(n: number, hx: number, hy: number, jitter: number, r: () => num
     const s = Math.sin(a);
     const k = 1 + (r() - 0.5) * jitter;
     pts.push([hx * Math.sign(c) * Math.pow(Math.abs(c), 0.35) * k, hy * Math.sign(s) * Math.pow(Math.abs(s), 0.35) * k]);
+  }
+  return pts;
+}
+
+// Square-cornered outline of the island, sampled along each side so lower rings can jitter.
+function rectRing(hx: number, hy: number, perSide: number): [number, number][] {
+  const pts: [number, number][] = [];
+  const corners: [number, number][] = [
+    [hx, -hy],
+    [hx, hy],
+    [-hx, hy],
+    [-hx, -hy],
+  ];
+  for (let c = 0; c < 4; c++) {
+    const [x0, y0] = corners[(c + 3) % 4];
+    const [x1, y1] = corners[c];
+    for (let i = 0; i < perSide; i++) pts.push([x0 + ((x1 - x0) * i) / perSide, y0 + ((y1 - y0) * i) / perSide]);
   }
   return pts;
 }
@@ -144,6 +161,7 @@ export class Diorama {
   hemi = new THREE.HemisphereLight(0xfff6e0, 0x4a5a40, 1.5);
   sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
   private floods: THREE.PointLight[] = [];
+  private pool = new THREE.SpotLight(0xf6f2dc, 0, 0, 0.5, 0.45, 0);
   private lampHeads: THREE.MeshLambertMaterial;
   private windowMat: THREE.MeshLambertMaterial;
   private glowMat: THREE.MeshBasicMaterial;
@@ -165,22 +183,24 @@ export class Diorama {
     const r = rng(20251210);
     const g = this.group;
 
-    // --- island: grass top, soil band, rocky underside -------------------------------
-    const top = outline(40, ISLAND_HALF_X, ISLAND_HALF_Y, 0.025, r);
-    g.add(flat(shapeOf(top), lambert(0x4f7a43), 0));
-    const soil = top.map(([x, y]) => [x * 0.995, y * 0.995] as [number, number]);
-    const rings: { pts: [number, number][]; z: number; mat: THREE.Material }[] = [{ pts: soil, z: -1.1, mat: lambert(0x6b4a33) }];
+    // --- island: a square-cornered slab packed to the club's edges -------------------------
+    // Grass top, a thin vertical face (soil over grey rock), then a darker underside that
+    // tapers to a point. Lower rings lean in at most ~50°, so a camera 30° up still sees them.
+    const top = rectRing(ISLAND_HALF_X, ISLAND_HALF_Y, 12);
+    g.add(flat(shapeOf(top), lambert(0x5a9a48), 0));
     const rockA = lambert(0x57504a);
     const rockB = lambert(0x3a3532);
+    const rings: { pts: [number, number][]; z: number; mat: THREE.Material }[] = [
+      { pts: top, z: -1.0, mat: lambert(0x6b4a33) },
+      { pts: top, z: -2.8, mat: lambert(0x8a857a) },
+    ];
     [
-      // Steep walls: a camera 30° up only sees faces that lean out less than 60°.
-      [0.97, -3.2],
-      [0.93, -6.2],
-      [0.86, -9.4],
-      [0.72, -12.4],
+      [0.9, -5.0],
+      [0.76, -8.0],
+      [0.56, -11.0],
     ].forEach(([k, z], i) => {
-      const pts = soil.map(([x, y]) => {
-        const j = 0.92 + r() * 0.14;
+      const pts = top.map(([x, y]) => {
+        const j = 0.94 + r() * 0.1;
         return [x * k * j, y * k * j] as [number, number];
       });
       rings.push({ pts, z, mat: i % 2 ? rockB : rockA });
@@ -194,11 +214,11 @@ export class Diorama {
       above = ring.pts;
       za = ring.z;
     }
-    g.add(new THREE.Mesh(tip(above, za, 1.5, -2, -17), rockB));
+    g.add(new THREE.Mesh(tip(above, za, 1.5, -2, -15), rockB));
     // a few hanging rocks under the island
     for (let i = 0; i < 6; i++) {
       const rk = new THREE.Mesh(new THREE.TetrahedronGeometry(0.8 + r() * 0.9), rockB);
-      rk.position.copy(V((r() - 0.5) * 18, (r() - 0.5) * 24, -15 - r() * 4));
+      rk.position.copy(V((r() - 0.5) * 16, (r() - 0.5) * 22, -13 - r() * 3));
       rk.rotation.set(r() * 3, r() * 3, r() * 3);
       g.add(rk);
     }
@@ -213,7 +233,8 @@ export class Diorama {
     // --- fence: posts, rails, translucent chain-link ------------------------------------
     const post = lambert(0x22302a);
     const fenceH = 2.6;
-    const meshMat = new THREE.MeshBasicMaterial({ color: 0x1c2e23, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+    const meshMat = new THREE.MeshBasicMaterial({ color: 0x1a2a22, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+    const hedge = lambert(0x22392a);
     const sides: [number, number, number, number][] = [
       [-FENCE_X, -FENCE_Y, FENCE_X, -FENCE_Y],
       [FENCE_X, -FENCE_Y, FENCE_X, FENCE_Y],
@@ -234,6 +255,10 @@ export class Diorama {
       panel.position.copy(V((x0 + x1) / 2, (y0 + y1) / 2, fenceH / 2));
       panel.rotation.y = along ? Math.PI / 2 : 0;
       g.add(noOutline(panel));
+      // a low dark hedge along the outside of the fence base
+      const hx = along ? x0 + Math.sign(x0) * 0.35 : (x0 + x1) / 2;
+      const hy = along ? (y0 + y1) / 2 : y0 + Math.sign(y0) * 0.35;
+      g.add(block(along ? 0.45 : len, along ? len : 0.45, 0.6, hedge, hx, hy));
     }
 
     // --- floodlight towers at the fence corners ------------------------------------------
@@ -249,7 +274,7 @@ export class Diorama {
       g.add(block(0.22, 0.22, 9, post, x, y));
       const head = block(1.3, 0.5, 0.7, this.floodHeads, x - sx * 0.3, y, 9);
       g.add(head);
-      const light = new THREE.PointLight(0xfff3d0, 0, 44, 1);
+      const light = new THREE.PointLight(0xfff3d0, 0, 22, 1);
       light.position.copy(V(x - sx * 1.2, y, 9));
       this.floods.push(light);
       g.add(light);
@@ -261,10 +286,11 @@ export class Diorama {
     const stone = lambert(0x7d7a70);
     const tiers = 4;
     const bl = 17;
-    for (let k = 0; k < tiers; k++) g.add(block(1.1, bl, 0.5 * (k + 1), k % 2 ? stone : wood, bx0 + 0.55 + k * 1.1, 0));
+    const stoneLight = lambert(0xb9ad97);
+    for (let k = 0; k < tiers; k++) g.add(block(1.1, bl, 0.5 * (k + 1), k % 2 ? stone : stoneLight, bx0 + 0.55 + k * 1.1, 0));
     g.add(block(0.3, bl, 3.6, lambert(0x3a4046), bx0 + tiers * 1.1 + 0.15, 0));
     // A canopy over the back rows only, so the crowd stays visible from above.
-    const roofMat = lambert(0x4a5258);
+    const roofMat = lambert(0xe9e2cf);
     const roof = block(2.6, bl + 0.8, 0.16, roofMat, bx0 + tiers * 1.1 - 1.0, 0, 4.1);
     roof.rotation.z = 0.08;
     g.add(roof);
@@ -307,7 +333,7 @@ export class Diorama {
     this.crowd = { body, head, umbrella, base: seats, phase: seats.map(() => r() * Math.PI * 2), hasUmbrella };
 
     // --- clubhouse and terrace on the −x side --------------------------------------------
-    const cx0 = -ISLAND_HALF_X + 2.2;
+    const cx0 = -ISLAND_HALF_X + 0.9;
     const cx1 = -FENCE_X - PATH_W - 1.6;
     const cy0 = 3;
     const cy1 = 15;
@@ -318,9 +344,9 @@ export class Diorama {
     const roofGeo = new THREE.CylinderGeometry(1, 1, cy1 - cy0 + 0.8, 3, 1);
     roofGeo.rotateX(Math.PI / 2);
     roofGeo.rotateZ(Math.PI / 2);
-    roofGeo.scale((cx1 - cx0 + 0.9) / Math.sqrt(3), 1.25, 1);
-    const roofM = new THREE.Mesh(roofGeo, lambert(0x34404a));
-    roofM.position.copy(V(ccx, ccy, 3.4 + 0.62));
+    roofGeo.scale((cx1 - cx0 + 0.9) / Math.sqrt(3), 1.7, 1);
+    const roofM = new THREE.Mesh(roofGeo, lambert(0xb03a2e));
+    roofM.position.copy(V(ccx, ccy, 3.4 + 0.84));
     roofM.castShadow = true;
     g.add(roofM);
     this.windowMat = lambert(0x2e3d4a, { emissive: 0x000000 });
@@ -371,41 +397,23 @@ export class Diorama {
     g.add(sitter);
 
     // --- conifers along both long sides (never across the ends, where they'd hide a player)
-    const foliageGeo = (() => {
-      const parts = [
-        [1.5, 2.6, 2.2],
-        [1.15, 2.3, 4.0],
-        [0.8, 2.0, 5.6],
-      ].map(([rad, h, y]) => {
-        const c = new THREE.ConeGeometry(rad, h, 7);
-        c.translate(0, y, 0);
-        return c;
-      });
-      const pos: number[] = [];
-      for (const p of parts) pos.push(...(p.toNonIndexed().getAttribute("position").array as Float32Array));
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      geo.computeVertexNormals();
-      return geo;
-    })();
-    const trunkGeo = new THREE.BoxGeometry(0.3, 1.4, 0.3);
-    trunkGeo.translate(0, 0.7, 0);
+    // Slim cones in a row behind the stand. The other long side stays open: after a turn
+    // it faces the camera, and a pine there would stand in front of the clubhouse.
+    const foliageGeo = new THREE.ConeGeometry(0.85, 5.6, 6);
+    foliageGeo.translate(0, 1.0 + 2.8, 0);
+    const trunkGeo = new THREE.BoxGeometry(0.26, 1.2, 0.26);
+    trunkGeo.translate(0, 0.6, 0);
     const spots: [number, number, number][] = [];
-    for (let y = -ISLAND_HALF_Y + 3; y <= ISLAND_HALF_Y - 3; y += 2.6 + r() * 0.8) spots.push([ISLAND_HALF_X - 1.6 - r() * 1.2, y, 1.1 + r() * 0.5]);
-    for (let y = -ISLAND_HALF_Y + 3; y <= ISLAND_HALF_Y - 3; y += 2.8 + r() * 0.8) {
-      // Only beyond the clubhouse: the rest of this side faces the Classic camera.
-      if (y < cy1 + 1.5) continue;
-      spots.push([-ISLAND_HALF_X + 1.6 + r() * 1.2, y, 1.0 + r() * 0.45]);
-    }
-    spots.push([cx0 + 0.6, cy1 + 2.4, 1.2], [cx1 - 0.6, cy1 + 2.6, 1.0]);
+    for (let y = -ISLAND_HALF_Y + 1.6; y <= ISLAND_HALF_Y - 1.4; y += 2.15) spots.push([ISLAND_HALF_X - 1.0, y, 0.9 + r() * 0.3]);
+    for (let y = -ISLAND_HALF_Y + 2.6; y <= ISLAND_HALF_Y - 2.4; y += 4.3) spots.push([ISLAND_HALF_X - 2.3, y, 0.75 + r() * 0.2]);
     const fol = new THREE.InstancedMesh(foliageGeo, lambert(0xffffff), spots.length);
     const trunks = new THREE.InstancedMesh(trunkGeo, wood, spots.length);
     const tm = new THREE.Matrix4();
     spots.forEach(([x, y, s], i) => {
-      tm.compose(V(x, y, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(s, s * (1.05 + r() * 0.25), s));
+      tm.compose(V(x, y, 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6), new THREE.Vector3(s, s * (1.0 + r() * 0.2), s));
       fol.setMatrixAt(i, tm);
       trunks.setMatrixAt(i, tm);
-      fol.setColorAt(i, new THREE.Color(r() < 0.5 ? 0x22392a : 0x2f4f35));
+      fol.setColorAt(i, new THREE.Color(r() < 0.5 ? 0x3b6b3a : 0x2f4f35));
     });
     fol.castShadow = trunks.castShadow = true;
     g.add(fol, trunks);
@@ -470,6 +478,35 @@ export class Diorama {
       for (const py of [-1.4, 1.4]) g.add(block(0.12, 0.12, 2.2, post, sbx, py));
     }
 
+    // --- a painted name on the island's near face -----------------------------------------
+    if (typeof document !== "undefined") {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 16;
+      const x = c.getContext("2d");
+      if (x) {
+        x.fillStyle = "#8a857a";
+        x.fillRect(0, 0, c.width, c.height);
+        x.fillStyle = "#f4f1e6";
+        x.font = "bold 13px monospace";
+        x.textAlign = "center";
+        x.textBaseline = "middle";
+        x.fillText("TINYSLAM LTC", c.width / 2, c.height / 2 + 1);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = tex.minFilter = THREE.NearestFilter;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      for (const face of [0, 1]) {
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.75), new THREE.MeshLambertMaterial({ map: tex }));
+        if (face === 0) plane.position.copy(V(0, -ISLAND_HALF_Y - 0.03, -1.9));
+        else {
+          plane.position.copy(V(ISLAND_HALF_X + 0.03, 0, -1.9));
+          plane.rotation.y = Math.PI / 2;
+        }
+        g.add(plane);
+      }
+    }
+
     // --- benches, a sitter, a bike, path lamps ---------------------------------------------
     const by = -(FENCE_Y + PATH_W + 1.6);
     for (const x of [-7, 6.5]) {
@@ -523,8 +560,9 @@ export class Diorama {
     g.add(noOutline(this.puddles));
 
     // --- rain: falling streaks around the island -------------------------------------------
-    const dropGeo = new THREE.BoxGeometry(0.04, 0.7, 0.04);
-    this.rain = new THREE.InstancedMesh(dropGeo, new THREE.MeshBasicMaterial({ color: 0xd6dde6, transparent: true, opacity: 0.8 }), 900);
+    const dropGeo = new THREE.BoxGeometry(0.03, 0.9, 0.03);
+    dropGeo.rotateZ(0.22);
+    this.rain = new THREE.InstancedMesh(dropGeo, new THREE.MeshBasicMaterial({ color: 0xe9eef2, transparent: true, opacity: 0.45, depthWrite: false }), 900);
     this.rain.frustumCulled = false;
     for (let i = 0; i < 900; i++) this.drops.push({ x: (r() - 0.5) * 2 * (ISLAND_HALF_X + 4), y: (r() - 0.5) * 2 * (ISLAND_HALF_Y + 4), z: r() * 22, v: 16 + r() * 6 });
     this.rain.visible = false;
@@ -543,6 +581,9 @@ export class Diorama {
     this.sun.shadow.bias = -0.0008;
     this.sun.shadow.normalBias = 0.04;
     g.add(this.sun, this.sun.target);
+    this.pool.position.copy(V(0, 0, 40));
+    this.pool.target.position.set(0, 0, 0);
+    g.add(this.pool, this.pool.target);
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && m.layers.mask === 1) m.receiveShadow = true;
@@ -555,32 +596,37 @@ export class Diorama {
     this.weather = weather;
     const wet = weather === "rain";
     const lit = time !== "day";
+    // Each time of day gets its own light, checked against the references: day bright and
+    // saturated, dusk warm, night dark away from the court with real light sources.
     if (time === "day") {
-      this.hemi.color.setHex(wet ? 0xc9d2d8 : 0xfff6e0);
-      this.hemi.groundColor.setHex(wet ? 0x3a4638 : 0x4a5a40);
-      this.hemi.intensity = wet ? 1.15 : 1.5;
-      this.sun.color.setHex(wet ? 0xdfe6ea : 0xfff1d6);
-      this.sun.intensity = wet ? 0.7 : 2.2;
+      this.hemi.color.setHex(wet ? 0xe4eaee : 0xfff8ea);
+      this.hemi.groundColor.setHex(wet ? 0x4a5a48 : 0x5a6a48);
+      this.hemi.intensity = wet ? 1.75 : 1.9;
+      this.sun.color.setHex(wet ? 0xe8eef2 : 0xfff4dc);
+      this.sun.intensity = wet ? 1.2 : 2.6;
       this.sun.position.copy(V(-14, -10, 30));
     } else if (time === "dusk") {
-      this.hemi.color.setHex(0xf0b890);
-      this.hemi.groundColor.setHex(0x3a3a48);
-      this.hemi.intensity = 0.95;
-      this.sun.color.setHex(0xff9a5a);
-      this.sun.intensity = wet ? 1.0 : 1.9;
-      this.sun.position.copy(V(-34, 6, 9));
+      this.hemi.color.setHex(0xffd9b4);
+      this.hemi.groundColor.setHex(0x4a4048);
+      this.hemi.intensity = wet ? 1.2 : 1.35;
+      this.sun.color.setHex(0xffb070);
+      this.sun.intensity = wet ? 1.3 : 2.3;
+      this.sun.position.copy(V(-34, 6, 12));
     } else {
-      this.hemi.color.setHex(0x40568a);
-      this.hemi.groundColor.setHex(0x101a14);
-      this.hemi.intensity = 0.55;
+      this.hemi.color.setHex(0x2a3a60);
+      this.hemi.groundColor.setHex(0x0a120c);
+      this.hemi.intensity = wet ? 0.5 : 0.42;
       this.sun.color.setHex(0x8fa6d8);
-      this.sun.intensity = 0.3;
+      this.sun.intensity = 0.22;
       this.sun.position.copy(V(18, 20, 30));
     }
     this.sun.target.position.set(0, 0, 0);
     for (const f of this.floods) // Decay 1, not the physical 2: four corner towers then light the court nearly evenly,
     // so the palette does not band the falloff into a dark stripe across the net.
-    f.intensity = time === "night" ? 20 : time === "dusk" ? 7 : 0;
+    f.intensity = time === "night" ? 14 : time === "dusk" ? 4 : 0;
+    // The pool: one wide unshadowed spot over the court lights it and the grass around it
+    // evenly, and leaves the island's edges dark.
+    this.pool.intensity = time === "night" ? 2.6 : time === "dusk" ? 0.5 : 0;
     this.floodHeads.emissive.setHex(time === "day" ? 0x000000 : 0xfff3d0);
     this.windowMat.emissive.setHex(lit ? 0xf2c46a : 0x000000);
     this.windowMat.color.setHex(lit ? 0xf2c46a : 0x2e3d4a);
@@ -652,7 +698,8 @@ export class Diorama {
       this.drops.forEach((d, i) => {
         d.z -= d.v * dt;
         if (d.z < 0) d.z += 22;
-        m.makeTranslation(V(d.x, d.y, d.z));
+        // wind: the streaks lean 0.22 rad, so they drift the same way as they fall
+        m.makeTranslation(V(d.x + (22 - d.z) * 0.22, d.y, d.z));
         this.rain.setMatrixAt(i, m);
       });
       this.rain.instanceMatrix.needsUpdate = true;

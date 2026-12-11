@@ -7,10 +7,16 @@ import { NO_OUTLINE } from "./island";
 
 // 32 colours, sampled from the island's own materials and the reference's night and day.
 export const PALETTE = [
-  "#0f1a14", "#1a2a22", "#22392a", "#2f4f35", "#3b5e37", "#4f7a43", "#6f9a52", "#a7b98a",
-  "#f4f1e6", "#e9e2cf", "#d6ccb4", "#b9ad97", "#7d7a70", "#57504a", "#3a3532", "#6b4a33",
-  "#8a6040", "#b8643f", "#cf8358", "#2b5078", "#3d6f9e", "#6a93bf", "#d9a77e", "#a49373",
-  "#b5523b", "#7a3326", "#e5ec4c", "#f2c46a", "#263a5c", "#c0ab86", "#a9bccb", "#34404a",
+  // greens, near-black to sunlit grass
+  "#0f1a14", "#1a2a22", "#22392a", "#2f4f35", "#3b6b3a", "#4f8a43", "#6fae52", "#9fcf6a",
+  // paper, stone and rock
+  "#f4f1e6", "#e9e2cf", "#d6ccb4", "#b9ad97", "#8a857a", "#57504a", "#3a3532",
+  // wood, clay, roof tile, skin, lamp light, ball
+  "#6b4a33", "#8a6040", "#b8643f", "#b03a2e", "#7a3326", "#cf8358", "#f2c46a", "#d9a77e", "#e5ec4c",
+  // court blues, slate, rain
+  "#263a5c", "#2b5078", "#3d6f9e", "#5b8fc8", "#a9bccb", "#34404a",
+  // gravel tans
+  "#a49373", "#c0ab86",
 ] as const;
 
 export interface PixelOptions {

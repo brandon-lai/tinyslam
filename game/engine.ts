@@ -421,7 +421,7 @@ export class OfflineEngine {
       serving,
       tossZ,
       you: i === this.you,
-      shirt: i === this.you ? 0xf2ede0 : 0xb5523b,
+      shirt: i === this.you ? 0x2f4f35 : 0xb5523b,
       moving: Math.min(1, speed / 4),
       runPhase: this.runPhase[i],
     };

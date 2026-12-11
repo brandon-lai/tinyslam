@@ -47,7 +47,7 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, z, -y);
 
 export const SURFACE_COLORS: Record<Surface, { court: number; out: number }> = {
   clay: { court: 0xb8643f, out: 0xa65a3a },
-  hard: { court: 0x3d6f9e, out: 0x4f7f62 },
+  hard: { court: 0x3d6f9e, out: 0x4f8a43 },
   grass: { court: 0x5e8c43, out: 0x527c3b },
 };
 
@@ -62,8 +62,8 @@ function box(w: number, h: number, d: number, color: number): THREE.Mesh {
 const ELEV = (30 * Math.PI) / 180;
 // The framing box (sim metres): the fenced court plus the near benches. The camera scale
 // fits it into the free screen, so a 1080p screen shows players about 16 art pixels tall.
-const VIEW_HALF_X = 21;
-const VIEW_HALF_Y = 31;
+const VIEW_HALF_X = 19.5;
+const VIEW_HALF_Y = 28;
 // The changeover turn steps in 15° increments in pixel mode, so the pixel grid never
 // swims through a half-turned frame (the PRD's shimmer risk: rotate only in steps).
 const TURN_STEP = Math.PI / 12;
@@ -81,8 +81,11 @@ class PlayerModel {
 
   constructor(shirt: number) {
     const skin = 0xd9a77e;
+    // Tennis whites for both players, so they read against any court; the accent colour
+    // (cap and wristbands) tells them apart along with the chevron and ring.
     this.shirtMat = new THREE.MeshLambertMaterial({ color: shirt });
-    const shorts = box(0.42, 0.28, 0.26, 0x2a2f2a);
+    const whites = new THREE.MeshLambertMaterial({ color: 0xf4f1e6 });
+    const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.3, 0.28), whites);
     shorts.position.y = 0.88;
     for (const sx of [-0.11, 0.11]) {
       const leg = box(0.14, 0.78, 0.16, skin);
@@ -91,16 +94,20 @@ class PlayerModel {
       this.legs.push(leg);
       this.body.add(leg);
     }
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.58, 0.28), this.shirtMat);
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.6, 0.3), whites);
     torso.position.y = 1.3;
     const head = box(0.26, 0.28, 0.26, skin);
     head.position.y = 1.76;
-    const hair = box(0.28, 0.1, 0.28, 0x3a2a1e);
-    hair.position.y = 1.91;
+    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.34), this.shirtMat);
+    hair.position.set(0, 1.92, 0.03);
+    shorts.castShadow = torso.castShadow = hair.castShadow = true;
     this.body.add(shorts, torso, head, hair);
     // racket: pivot at the shoulder of the hitting arm
     const arm = box(0.1, 0.55, 0.1, skin);
     arm.position.y = -0.27;
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.1, 0.13), this.shirtMat);
+    band.position.y = -0.48;
+    this.racketPivot.add(band);
     const handle = box(0.04, 0.32, 0.04, 0x2b2b2b);
     handle.position.y = -0.7;
     const frame = box(0.3, 0.36, 0.04, 0x1f3b2c);
@@ -231,6 +238,20 @@ export class CourtRenderer {
     this.courtMat.polygonOffset = true;
     this.courtMat.polygonOffsetFactor = -1;
     this.courtMat.polygonOffsetUnits = -2;
+    // A fine speckle, as painted courts have: about one texel per art pixel, fixed seed.
+    const sp = new Uint8Array(64 * 64 * 4);
+    let seed = 7;
+    for (let i = 0; i < 64 * 64; i++) {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      const v = (seed >>> 16) % 100 < 18 ? 226 : (seed >>> 16) % 100 > 90 ? 255 : 242;
+      sp.set([v, v, v, 255], i * 4);
+    }
+    const speckle = new THREE.DataTexture(sp, 64, 64);
+    speckle.wrapS = speckle.wrapT = THREE.RepeatWrapping;
+    speckle.magFilter = speckle.minFilter = THREE.NearestFilter;
+    speckle.repeat.set((COURT_HALF_W * 2 + 2.74) / 7.5, (COURT_HALF_L * 2) / 7.5);
+    speckle.needsUpdate = true;
+    this.courtMat.map = speckle;
     const court = new THREE.Mesh(new THREE.PlaneGeometry(COURT_HALF_W * 2 + 2.74, COURT_HALF_L * 2), this.courtMat);
     court.rotation.x = -Math.PI / 2;
     court.position.y = 0.02;
