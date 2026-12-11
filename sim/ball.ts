@@ -52,7 +52,7 @@ function substep(b: Ball, cond: Conditions, out: BallEvent[] | null): void {
   const hs = fsqrt(b.vx * b.vx + b.vy * b.vy);
   let ax = -DRAG_K * sp * b.vx;
   let ay = -DRAG_K * sp * b.vy;
-  let az = -GRAVITY - DRAG_K * sp * b.vz - MAGNUS_K * b.spin * hs;
+  const az = -GRAVITY - DRAG_K * sp * b.vz - MAGNUS_K * b.spin * hs;
   if (b.side !== 0 && hs > 0.001) {
     // Curve perpendicular to horizontal travel.
     const px = -b.vy / hs;

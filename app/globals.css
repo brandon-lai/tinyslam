@@ -18,6 +18,9 @@
     --color-led: var(--led);
     --color-led-on: var(--led-on);
     --color-led-dim: var(--led-dim);
+    --color-led-cell: var(--led-cell);
+    --color-scrim-soft: var(--scrim-soft);
+    --shadow-led: 0 2px 0 var(--led-edge), 0 8px 24px -12px var(--scrim);
     --color-clay: var(--clay);
     --color-ink-2: var(--ink-2);
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -79,7 +82,9 @@
     --moss-tint: oklch(0.90 0.035 120);
     --led: oklch(0.24 0.035 158);
     --led-on: oklch(0.89 0.17 112);
-    --led-dim: oklch(0.62 0.06 140);
+    --led-dim: oklch(0.7 0.06 140);
+    --led-cell: oklch(0.3 0.04 158);
+    --led-edge: oklch(0.18 0.03 158);
     --clay: oklch(0.50 0.12 40);
     --red-600: oklch(0.50 0.16 28);
     --key-edge: oklch(0.24 0.03 150 / 0.22);
@@ -140,6 +145,7 @@
     scrollbar-color: var(--moss) var(--paper-2);
     accent-color: var(--green-700);
     caret-color: var(--green-700);
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground;
@@ -218,7 +224,7 @@
   top: 0;
   font-size: 8px;
   line-height: 1;
-  padding: 4px 4px 3px;
+  padding: 4px;
   background: var(--led);
   color: var(--led-on);
   border-radius: 2px;
@@ -231,7 +237,7 @@
   -webkit-font-smoothing: none;
   font-size: 16px;
   line-height: 1;
-  padding: 4px 6px 3px;
+  padding: 4px 8px;
   border-radius: 2px;
   background: var(--led);
   color: var(--grade-good);

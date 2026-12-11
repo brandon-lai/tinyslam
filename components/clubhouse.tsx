@@ -40,6 +40,8 @@ export function Clubhouse({ online }: { online: boolean }) {
     initSettings();
     try {
       const v = JSON.parse(localStorage.getItem(SETUP_KEY) ?? "null");
+      // Saved setup lives in localStorage, which only exists after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (v && typeof v === "object") setSetup({ ...DEFAULT_SETUP, ...v });
     } catch {}
   }, []);
@@ -61,10 +63,13 @@ export function Clubhouse({ online }: { online: boolean }) {
       <section aria-labelledby="hero" className="flex flex-col gap-5">
         <p className="pixel text-[16px] leading-none text-primary">TINYSLAM</p>
         <h1 id="hero" className="max-w-[18ch] text-4xl leading-[1.1] md:text-5xl">
-          Tennis on a floating island, played with six keys.
+          Tennis on a floating island, played on the keyboard.
         </h1>
         <p className="max-w-[52ch] text-lg text-muted-foreground">
           Hold a shot key to wind up and let go as the ball arrives. Release within 30 ms of the perfect moment and the ball flies. Run with W A S D, aim by holding a direction, tap Shift for power.
+        </p>
+        <p className="rounded-[10px] bg-moss-tint p-3 text-[15px] min-[700px]:hidden">
+          Tinyslam needs a physical keyboard, so there&apos;s no touch play on phones yet. Open it on a laptop or desktop to play; you can still look around here.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button className="h-11 px-5 text-[15px]" render={<Link href="/play?tutorial=1" />}>

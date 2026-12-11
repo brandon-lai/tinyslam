@@ -1,0 +1,42 @@
+# Credits
+
+Everything in Tinyslam is original work or under an open licence. No sprites, sounds,
+fonts or logos were taken from anywhere else.
+
+## Fonts (SIL Open Font License 1.1)
+
+- **Silkscreen** by Jason Kottke. Pixel labels, keycaps and the scoreboard. Served through
+  `next/font/google`. https://fonts.google.com/specimen/Silkscreen
+- **Newsreader** by Production Type. Menus, sentences and the post-match card. Served
+  through `next/font/google`. https://fonts.google.com/specimen/Newsreader
+
+## Sound
+
+All sound is synthesised at runtime with the Web Audio API in `game/audio.ts` (noise
+bursts, filtered clicks and swells). There are no recordings. Umpire calls use the
+browser's own speech synthesis voice, so the voice belongs to the player's operating system.
+
+## Libraries whose licences ask for a notice
+
+- three.js (MIT), © 2010–present three.js authors. Rendering.
+- Next.js (MIT), © Vercel, Inc.
+- React (MIT), © Meta Platforms, Inc. and affiliates.
+- Base UI (MIT), © MUI and contributors. Dialog, select, slider, tabs, switch, toggles.
+- shadcn/ui (MIT), © shadcn. Component recipes, restyled.
+- Tailwind CSS (MIT), © Tailwind Labs, Inc.
+- class-variance-authority (Apache-2.0), © Joe Bell.
+- lucide-react (ISC), © Lucide contributors.
+- tw-animate-css (MIT), © Luca Bockmann.
+
+The full licence texts ship inside each package under `node_modules/<name>/LICENSE`.
+
+## Methods and papers
+
+- **Mulberry32** (public domain, Tommy Ettinger) for the sim's seeded random numbers.
+- **FNV-1a** (public domain, Fowler, Noll and Vo) for the sim state hash.
+
+## Inspiration
+
+The PRD's reference post compares two builds by other people, both called "Love All". Their
+look (a pixel-art club island on a cream page, and a menu style in muted greens and serif)
+inspired Tinyslam's direction. No code, art, names or copy were taken from either.

@@ -1,21 +1,125 @@
-# Next.js template
+# Tinyslam
 
-This is a Next.js template with shadcn/ui.
+**Tinyslam is keyboard tennis on a tiny floating club island: you hold a shot key to wind
+up and let go as the ball arrives, and the timing of that release decides the shot.**
+Play the club's CPU members offline, a friend by link, a casual queue, or the ranked ladder.
 
-## Adding components
+Live: https://tinyslam.vercel.app · Design: [DESIGN.md](DESIGN.md) · Credits: [CREDITS.md](CREDITS.md) · Real names: [NAMES.md](NAMES.md)
 
-To add components to your app, run the following command:
+Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PRD's phases
+1 to 4, built in its order: offline prototype, pixel diorama, online alpha, ranked beta.
+
+## Status
+
+| Phase | State |
+| --- | --- |
+| 1. Offline prototype: court, movement, hold-and-release, serving, shared sim, CPU 1–5 | Done. Tests and gate evidence below. |
+| 2. Pixel diorama | In progress. |
+| 3. Online alpha | Not started. The clubhouse says plainly that online play is unavailable. |
+| 4. Ranked beta | Not started. |
+
+Out of scope, per the PRD: seasons as a running system, cosmetics and XP, drills, spectating,
+whole-match replays, doubles, gamepad, touch, monetisation. Two cheap exceptions are in: the
+2 s close-call replay, and every finished match stores its seed and input log (a few KB) so
+Phase 5 replays can rebuild it exactly.
+
+## Run it
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev -- -p 5240      # http://localhost:5240
+npx vitest run              # 67 tests: rules, hitting, serving, surfaces, players, determinism, gate
 ```
 
-This will place the ui components in the `components` directory.
+With nothing configured the site plays fully offline against the CPU.
 
-## Using components
+## Layout
 
-To use the components in your app, import them as follows:
+- `sim/`: the one deterministic simulation. 60 Hz fixed step, seeded random numbers
+  (Mulberry32), state hash (FNV-1a). No dependencies, no DOM, runs in the browser, the
+  Worker and Node. It uses only `+ − × ÷`, `Math.sqrt` (correctly rounded everywhere),
+  `floor`, `abs`, `min`, `max` and `imul`, never `Math.sin`/`exp`/`pow`, whose results can
+  differ between V8, SpiderMonkey and JavaScriptCore.
+- `game/`: the browser side. `input.ts` (keys by `KeyboardEvent.code`, rebindable),
+  `engine.ts` (the offline loop, interpolation, replay, island turn), `render.ts` (three.js),
+  `audio.ts` (Web Audio synthesis).
+- `app/`, `components/`, `lib/`: the Next.js interface on shadcn/ui (Base UI).
+- `tests/`: Vitest. `scripts/browser/bot.js`: a scripted player that drives the real
+  keyboard path in a browser.
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+## Decisions
+
+### The name: Tinyslam
+
+A tiny grand slam on a floating island. It answers the PRD's open question "Final name.
+'Love All' is taken by the reference builds." Netcord (an arcade tennis app), Courtlet (a
+padel scorer), Skylob (a NASA photo app), Rallyrock ("Rally Rock 'N Racing") and Tennisle
+(a tennis quiz site) were taken. TinySLAM is a robotics algorithm, not a product.
+
+### The PRD's open questions
+
+| Question | Answer | Why |
+| --- | --- | --- |
+| Final name | Tinyslam | Above. |
+| Court-aligned camera or classic diagonal by default? | Court-aligned, with you always at the near end; Classic diagonal is one switch away in settings and the rail. | Screen-relative keys (A is always left on screen) map one to one onto the court only when the court is square to the screen. In the diagonal, "up" runs at 45° to the lines, so aiming down the line needs two keys. The diagonal stays for players who want the look. |
+| Hand-drawn sprites or low-poly models through the pixel shader? | Low-poly models through the pixel pass. | One model gives every camera step, the 180° changeover turn and the serve, swing and run poses without an eight-angle sprite sheet per pose; the outline and shading come from depth and normals, so players match the island. |
+| Glicko-2 from day one, or Elo first? | Glicko-2 from day one (Phase 4). | The PRD's placement (3 of 10 matches), inactivity and soft-reset rules are all about rating uncertainty, which Elo doesn't have. |
+| Doubles in v2: separate rating per mode? | Yes: a separate Glicko-2 rating per player for doubles, never mixed with singles. A team's rating for matchmaking is the mean of its two players. | Doubles skill differs from singles skill; sharing one number lets one mode's results distort the other. |
+| Gamepad in v2? | Yes, in v2. | Actions are already abstract (`game/input.ts`); a Gamepad API source can feed the same per-tick sample. Analogue triggers suit hold-and-release, but release timing needs a polling-rate test first. |
+| Hosting: Colyseus on Fly.io or Durable Objects? | Cloudflare Workers with Durable Objects: one object per match room, one matchmaker. | A Durable Object is a single-threaded authoritative loop with WebSockets, which is exactly a match room; the same TypeScript sim runs inside it; it runs on the free plan with SQLite storage; and D1 sits next to it. Colyseus would need a long-running VM to operate and pay for. |
+
+### The four-key chord: power is a latch
+
+The PRD's default controls make W + D + Shift + J the busiest chord, but its risk table
+says to keep the default map within 3 keys at once. Both can't hold for a diagonal power
+shot. Tinyslam keeps the 3-key limit: **tapping Shift arms the next shot as a power shot**
+(the POWER tag and the lit keycap show it), so the busiest chord is direction + shot key.
+Holding Shift through the swing still works for players who prefer it. Why this reading:
+a four-key chord ghosts on many laptop keyboards (dropped keys mid-swing would be the worst
+possible bug in a timing game), and power is a decision made before the swing, not during
+it. The comment is in `sim/match.ts` `handleInput`.
+
+### Tuning: changes from the PRD's starting values
+
+The PRD calls its numbers "starting values for playtesting". The table values (timing
+windows, stamina costs, surface speeds, serve bands) are unchanged; these are the values
+the PRD leaves open or that measurement moved:
+
+| Value | Now | Why |
+| --- | --- | --- |
+| Scatter at full pace (`SCATTER_M`) | 0.56 m per unit | At the first guess, Good-timed rallies sprayed long; Perfect has to visibly land where aimed. |
+| Launch-angle scatter | 1.1 | Same reason, vertical. |
+| Shot pace | raised for every shot type (now topspin 22–30 m/s and flat 26–36, from no charge to full) | Rallies felt floaty at the first values; these keep a baseline exchange near 1 s per shot. |
+| Dead ball / umpire call | 0.4 s / 0.5 s | Long enough to read the call, short enough that ranked lands in 8–12 min. |
+| Shot solving | adds topspin (up to 1.8) before cutting pace to keep a ball in | Otherwise a hard deep shot became a slow loop; topspin is what a real player does. |
+| Net clearance margin | 0.45 m | Fewer cheap net errors on Good timing. |
+| CPU | steering hysteresis; levels 4–5 aim nearer the lines and use power more | Without them the ladder didn't climb cleanly: L5 didn't beat L4 often enough. |
+| Close calls | the point holds 2 s (`REPLAY_S`) for the pixel replay | The replay is in the match rules, so the sim waits for it, and every client agrees on the timing. |
+
+**Match length conflict.** The PRD estimates ranked 8–12 min, short set 4–6, full set
+12–18. Tuned for ranked (the format the PRD's goals name), the simulated medians are
+ranked 11.1, short 4.6, full set 8.7 minutes. Stretching full sets to 12+ would push ranked
+past 12. Ranked wins; the full-set estimate is the one that gives.
+
+**Rain.** It changes the bounce in every unranked mode (practice, private, casual); ranked
+is always dry. The PRD says "casual only"; practice and private share casual's rules here
+because they are also unrated.
+
+## Phase 1 gate
+
+The PRD's gate is "8 of 10 playtesters ask for another match". That needs people; this is
+what can be measured (all from `tests/gate.test.ts` unless noted):
+
+- **Perfect rate:** a scripted player with human-like release noise (SD 60 ms, 240 ms
+  reaction) lands Perfect on **33.0%** of hits (PRD target 20–40%). In a real browser through
+  the real keyboard path, the same noise lands **27%** (8 of 30, `docs/evidence/phase1-browser.json`).
+- **Input to swing start:** in the browser on a real GPU, the swing pose is drawn on the
+  next frame after the keyup in **28 of 29** swings (one took two frames); the swing animation
+  starts locally on keyup, before the sim confirms it.
+- **Match lengths** (median over seeded simulated matches): ranked **11.1 min** (8–12),
+  short set **4.6** (4–6), full set **8.7** (12–18, see the conflict above).
+- **CPU ladder:** every level 1–5 plays full matches, and each beats the one below over 24
+  seeded matches: L2 v L1 21/24, L3 v L2 22/24, L4 v L3 21/24, L5 v L4 22/24.
+
+What only real players can show: whether hold-and-release is fun, whether the 30 ms Perfect
+window feels fair or stingy, and whether the latch reads naturally.

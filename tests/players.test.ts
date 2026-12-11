@@ -3,9 +3,9 @@ import { ARCHETYPES, ARCHETYPE_IDS, IN, STAMINA_PER_M, TICK_MS } from "../sim/co
 import { chargeFraction, newMatch, scatterSigma, step, tossApexMs, type Input, type MatchState } from "../sim/match";
 import { cfgOf } from "./harness";
 import { collect, hitOf, incoming, swingAt } from "./setup";
-import { contactFor } from "../sim/match";
+import { contactFor, type PlayerConfig } from "../sim/match";
 
-const lefty = (on: boolean) => ({ players: [{ name: "A", archetype: "baseliner" as const, lefty: on }, { name: "B", archetype: "baseliner" as const, lefty: false }] as [any, any] });
+const lefty = (on: boolean) => ({ players: [{ name: "A", archetype: "baseliner" as const, lefty: on }, { name: "B", archetype: "baseliner" as const, lefty: false }] as [PlayerConfig, PlayerConfig] });
 
 describe("archetypes (PRD table)", () => {
   it("each spends exactly 100 points, as tabled", () => {

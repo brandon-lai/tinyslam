@@ -104,6 +104,8 @@ export function KeySettings({ onChange }: { onChange?: (k: Keymap) => void }) {
   const [keys, setKeys] = useState<Keymap>(DEFAULT_KEYS);
   const [wait, setWait] = useState<Action | null>(null);
   const [note, setNote] = useState("");
+  // Saved keys live in localStorage, which only exists after hydration.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setKeys(loadKeys()), []);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sound, spokenCall } from "@/game/audio";
 import { OfflineEngine, type HudState } from "@/game/engine";
 import { Keyboard, loadKeys, loadLayoutMap, type Action, type Keymap } from "@/game/input";
@@ -72,11 +72,13 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
   const stageRef = useRef<Stage>("loading");
   const yawRef = useRef({ steps: 0, shown: 0 });
   const tStepRef = useRef(0);
-  const moveRef = useRef({ x: 0, y: 0, dist: 0 });
+  const moveRef = useRef({ x: NaN, y: NaN, dist: 0 });
   const tutServeRef = useRef(false);
-  stageRef.current = stage;
-  menuRef.current = menuOpen;
-  tStepRef.current = tStep;
+  useLayoutEffect(() => {
+    stageRef.current = stage;
+    menuRef.current = menuOpen;
+    tStepRef.current = tStep;
+  });
 
   const cfgSetup = useMemo<Setup>(() => (tutorial ? { ...setup, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup), [setup, tutorial]);
   const opponent = CLUB[cfgSetup.level - 1];
@@ -116,6 +118,8 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
   useEffect(() => {
     initSettings();
     if (window.matchMedia("(max-width: 699px)").matches) {
+      // The viewport is only known after mount, so this effect has to set state.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStage("narrow");
       return;
     }
@@ -137,6 +141,8 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
 
     void import("@/game/render").then(({ CourtRenderer }) => {
       if (disposed || !canvasRef.current) return;
+      // Declared before the keyboard it is built from; the callbacks read it later.
+      // eslint-disable-next-line prefer-const
       let engine: OfflineEngine;
       const kb = new Keyboard({
         shownSimMs: (w) => engine.shownSimMs(w),
@@ -226,7 +232,7 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
       if (tutorial && TUTORIAL_STEPS[tStepRef.current]?.id === "move") {
         const p = engine.s.players[0];
         const m = moveRef.current;
-        m.dist += Math.hypot(p.x - m.x, p.y - m.y);
+        if (!Number.isNaN(m.x) && engine.s.phase === "rally") m.dist += Math.hypot(p.x - m.x, p.y - m.y);
         m.x = p.x;
         m.y = p.y;
         if (m.dist > 4 && m.dist < 1e6) {
@@ -327,6 +333,7 @@ export function MatchScreen({ setup, tutorial = false }: { setup: Setup; tutoria
   const rematch = () => {
     setResult(null);
     setTStep(tutorial ? 0 : tStep);
+    moveRef.current = { x: NaN, y: NaN, dist: 0 };
     setStage("loading");
     setRound((r) => r + 1);
   };
