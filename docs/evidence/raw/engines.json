@@ -1,0 +1,34 @@
+{
+  "when": "2026-12-11T05:57:02.898Z",
+  "goldenExpected": "cddcfd1c",
+  "node": "v22.22.2",
+  "userAgents": {
+    "chrome": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "firefox": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:159.0) Gecko/20100101 Firefox/159.0",
+    "webkit": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15"
+  },
+  "results": {
+    "golden": {
+      "node": "cddcfd1c (14400 ticks, 24 samples)",
+      "worker": "cddcfd1c (14400 ticks, 24 samples)",
+      "chrome": "cddcfd1c (14400 ticks, 24 samples)",
+      "firefox": "cddcfd1c (14400 ticks, 24 samples)",
+      "webkit": "cddcfd1c (14400 ticks, 24 samples)"
+    },
+    "clay full set, left-handed": {
+      "node": "4b61778e (33876 ticks, 56 samples)",
+      "worker": "4b61778e (33876 ticks, 56 samples)",
+      "chrome": "4b61778e (33876 ticks, 56 samples)",
+      "firefox": "4b61778e (33876 ticks, 56 samples)",
+      "webkit": "4b61778e (33876 ticks, 56 samples)"
+    },
+    "rally practice, brisk partner": {
+      "node": "66acea03 (10800 ticks, 18 samples)",
+      "worker": "66acea03 (10800 ticks, 18 samples)",
+      "chrome": "66acea03 (10800 ticks, 18 samples)",
+      "firefox": "66acea03 (10800 ticks, 18 samples)",
+      "webkit": "66acea03 (10800 ticks, 18 samples)"
+    }
+  },
+  "allAgree": true
+}

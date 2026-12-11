@@ -23,7 +23,8 @@ describe("determinism (one seed + one input log → one state hash)", () => {
   });
 
   it("matches the golden hash every engine is checked against", () => {
-    // The same log replays in the Worker, Chrome, Firefox and WebKit (see tests/engines).
+    // The same log replays in the Worker, Chrome, Firefox and WebKit: scripts/engines.ts,
+    // evidence in docs/evidence/raw/engines.json.
     const r = runMatch(GOLDEN.cfg, GOLDEN.a, GOLDEN.b, 4);
     expect(hashState(r.s)).toBe(GOLDEN.hash);
   });
