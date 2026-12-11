@@ -29,7 +29,7 @@ Phase 5 replays can rebuild it exactly.
 ```bash
 npm install
 npm run dev -- -p 5240      # http://localhost:5240
-npx vitest run              # 94 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode, bots
+npx vitest run              # 95 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode, bots
 ```
 
 With nothing configured the site plays fully offline against the CPU, and the online

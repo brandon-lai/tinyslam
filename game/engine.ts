@@ -123,10 +123,12 @@ export interface LocalInput {
 
 // Commentary lines from sim events. Plain and short: it scrolls in the right rail.
 export function commentaryFor(e: SimEvent, s: MatchState): string | null {
-  const n = (p: number) => s.cfg.players[p].name;
+  // Offline, your own name is "You": lower-case it mid-sentence and conjugate for it.
+  const n = (p: number) => (s.cfg.players[p].name === "You" ? "you" : s.cfg.players[p].name);
+  const you = (p: number) => s.cfg.players[p].name === "You";
   switch (e.t) {
     case "serve":
-      return e.grade === "perfect" ? `${n(e.p)} finds the sweet spot: ${e.kmh} km/h` : null;
+      return e.grade === "perfect" ? (you(e.p) ? `You find the sweet spot: ${e.kmh} km/h` : `${n(e.p)} finds the sweet spot: ${e.kmh} km/h`) : null;
     case "fault":
       return e.double ? `Double fault, ${n(e.p)}` : e.reason.includes("close") ? "Fault, by a whisker" : null;
     case "let":
@@ -135,16 +137,16 @@ export function commentaryFor(e: SimEvent, s: MatchState): string | null {
       const w = n(e.w);
       if (e.reason === "ace") return `Ace from ${w}`;
       if (e.reason === "double fault") return null;
-      if (e.close) return `Out by a hair. Point ${w}`;
-      if (e.reason === "winner") return e.rally >= 9 ? `${w} wins a ${e.rally}-shot rally` : `Clean winner, ${w}`;
-      if (e.reason === "net") return `Into the net. Point ${w}`;
-      if (e.reason === "out") return e.rally >= 9 ? `Long rally ends wide. Point ${w}` : `Long. Point ${w}`;
+      if (e.close) return `Out by a hair. Point to ${w}`;
+      if (e.reason === "winner") return e.rally >= 9 ? (you(e.w) ? `You win a ${e.rally}-shot rally` : `${w} wins a ${e.rally}-shot rally`) : `Clean winner, ${w}`;
+      if (e.reason === "net") return `Into the net. Point to ${w}`;
+      if (e.reason === "out") return e.rally >= 9 ? `Long rally ends wide. Point to ${w}` : `Long. Point to ${w}`;
       return null;
     }
     case "changeover":
       return "Change of ends";
     case "match":
-      return `Game, set and match: ${n(e.w)}`;
+      return (you(e.w) ? "Game, set and match to you" : `Game, set and match: ${n(e.w)}`);
     case "clockWarning":
       return `Serve clock warning, ${n(e.p)}`;
     case "rallyEnd": {
