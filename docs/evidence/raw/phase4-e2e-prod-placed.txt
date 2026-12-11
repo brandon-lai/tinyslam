@@ -1,0 +1,26 @@
+10:14:30 Lob pmlj: sign up
+10:14:32 Volley pmlj: sign up
+10:14:33 B: sign out and back in with the passkey
+10:14:35 account B: TINYSLAM Your account An account is only for ranked. Practice, casual and private matches never need one. Signed in as Volley pmlj. Placement 0/10 0 ranked matches, 0 won, 0 lost. Your rating shows af
+10:14:35 seed placed: UPDATE accounts SET matches = 10, wins = 5, losses = 5 WHERE name IN ('Lob pmlj', 'Volley pmlj') (--remote)
+10:14:36 both queue
+10:14:37 found A: Match found: Volley pmlj (1200) On clay. Your ping to the court: 48 ms. Accept (15 s) Decline Declining or letting the timer run out keeps you out of the queue for 2 minutes.
+10:14:47 in the match https://tinyslam.vercel.app/online/room?id=12010v3v7q5c3j1v
+10:14:54 rail A: RANKED MATCH Lob pmlj (you) 1200 Volley pmlj 1200 Ping 35 ms CLUB LADDER 1 Volley rq3r 1362 – Lob pmlj 1200 2 Lob rq3r 1038 COURT Clay Slow and high. You can slide. TIME AND WEATHER Day, dry COMMENTARY Quiet on court. First serve coming. VI
+10:15:24 1 min:  Lob pmlj (you) 0 0 Volley pmlj 1 0
+10:16:24 2 min:  Lob pmlj (you) 0 15 Volley pmlj 2 30
+10:17:24 3 min:  Lob pmlj (you) 1 0 Volley pmlj 3 15
+10:18:24 4 min:  Lob pmlj (you) 1 1 0 Volley pmlj 4 0 0
+10:19:24 5 min:  Lob pmlj (you) 1 1 30 Volley pmlj 4 1 15
+10:20:24 6 min:  Lob pmlj (you) 1 2 40 Volley pmlj 4 2 0
+10:21:24 7 min:  Lob pmlj (you) 1 3 40 Volley pmlj 4 3 30
+10:22:24 8 min:  Lob pmlj (you) 1 4 1 Volley pmlj 4 4 1
+10:23:24 9 min:  Lob pmlj (you) 1 4 6 Volley pmlj 4 4 6
+10:23:55 post-match B: BEST OF THREE SHORT SETS · 9 MIN Game, set and match to you. 4–1, 5–4 Rating 1200 → 1362 (+162). Lob pmlj: 1200 → 1038. Match statistics Lob pmlj Volley pmlj Points won 37 48 Winners 19 20 Unforced errors 13 7 Aces 4 11 Double faults 0 0 First serves in 100% 1
+10:23:57 post-match A: BEST OF THREE SHORT SETS · 9 MIN Volley pmlj takes it. 1–4, 4–5 Rating 1200 → 1038 (−162). Volley pmlj: 1200 → 1362. Match statistics Lob pmlj Volley pmlj Points won 37 48 Winners 19 20 Unforced errors 13 7 Aces 4 11 Double faults 0 0 First serves in 100% 100%
+10:23:57 rating line A: Rating 1200 → 1038 (−162). Volley pmlj: 1200 → 1362
+10:23:57 rating line B: Rating 1200 → 1362 (+162). Lob pmlj: 1200 → 1038
+10:23:59 profile A: TINYSLAM Lob pmlj Playing ranked since December 11, 2026. 1038 · Club 11 ranked matches, 5 won, 6 lost. The rating chart starts after placement and needs two matches to draw. By surface Clay 0–1 Hard court 0–0 Grass 0–0 Across 1 ranked match Aces 4 Winners 19 Unforced errors 13 Double faults 0 Perfe
+10:24:01 leaderboard: TINYSLAM Leaderboard Placed players who have played ranked in the last 14 days. Everyone Your region This week’s movers Ratings # Player Rating W–L 1 Volley rq3r · County 1362 6–5 2 Volley pmlj · Coun
+10:24:01 OK
+EXIT 0

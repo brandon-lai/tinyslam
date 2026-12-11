@@ -387,7 +387,9 @@ Full numbers in [docs/evidence/phase4.md](docs/evidence/phase4.md):
 - **End to end:** two passkey accounts play a whole ranked match through the real match
   room, with 0 desyncs, and both see the same rating change. In production, two browser
   sessions signed up, queued and played a full ranked match (decided 10–4 in the match
-  tiebreak); production D1 holds the update, 1200 → 1362.3 and 1200 → 1037.7.
+  tiebreak); production D1 holds the update, 1200 → 1362.3 and 1200 → 1037.7. A second
+  production pair, seeded past placement in D1, played a full match, and both post-match
+  screens show the number move: 1200 → 1362 (+162) and 1200 → 1038 (−162).
 
 What only real players can show: the real peak size and rating spread, and whether a
 passkey sign-up feels as quick as it measures.

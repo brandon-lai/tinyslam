@@ -1,0 +1,40 @@
+## Web (GET, expect 200; unknown 404)
+/                            200
+/play                        200
+/play?cpu=3                  200
+/practice                    200
+/practice/rally              200
+/settings                    200
+/bots                        200
+/online/private              200
+/online/casual               200
+/online/ranked               200
+/online/room?id=abcdefgh     200
+/account                     200
+/leaderboard                 200
+/profile/Lob%20rq3r          200
+/opengraph-image.png         200
+/icon.png                    200
+/apple-icon.png              200
+/no-such-page                404
+## Worker reads (expect 200)
+/version                     200
+/health                      200
+/api/ladder                  200
+/api/leaderboard             200
+/api/profile/Lob%20rq3r      200
+## Must refuse
+POST /api/ratings (origin, no auth)                        403
+POST /api/matches (origin, no auth)                        403
+POST /api/score (origin)                                   403
+POST /api/calls (origin)                                   403
+GET /api/admin/accounts (origin)                           403
+POST /api/admin/reset (bearer junk)                        403
+GET /api/me (no session)                                   401
+GET /api/me (bad bearer)                                   401
+POST /api/ticket (no session)                              401
+POST /api/rooms (no origin)                                403
+POST /api/rooms (evil origin)                              403
+POST /api/auth/register/verify (forged)                    400
+POST /api/leaderboard (write)                              405
+GET /queue/ws (not ws)                                     426

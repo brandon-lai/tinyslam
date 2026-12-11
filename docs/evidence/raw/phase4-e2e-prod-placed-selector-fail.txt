@@ -1,0 +1,32 @@
+10:06:37 Lob rq3r: sign up
+10:06:40 Volley rq3r: sign up
+10:06:41 B: sign out and back in with the passkey
+10:06:42 account B: TINYSLAM Your account An account is only for ranked. Practice, casual and private matches never need one. Signed in as Volley rq3r. Placement 0/10 0 ranked matches, 0 won, 0 lost. Your rating shows af
+10:06:42 seed placed: UPDATE accounts SET matches = 10, wins = 5, losses = 5 WHERE name IN ('Lob rq3r', 'Volley rq3r') (--remote)
+10:06:44 both queue
+10:06:45 found A: Match found: Volley rq3r (1200) On a hard court. Your ping to the court: 36 ms. Accept (15 s) Decline Declining or letting the timer run out keeps you out of the queue for 2 minutes.
+10:06:54 in the match https://tinyslam.vercel.app/online/room?id=606o4l631n0e6k0p
+10:07:00 rail A: RANKED MATCH Lob rq3r (you) 1200 Volley rq3r 1200 Ping 38 ms CLUB LADDER – Lob rq3r 1200 COURT Hard court Medium pace, true bounce. TIME AND WEATHER Day, dry COMMENTARY Quiet on court. First serve coming. VIEW Court Classic − +
+10:07:30 1 min:  Lob rq3r (you) 0 30 Volley rq3r 0 40
+10:08:30 2 min:  Lob rq3r (you) 1 30 Volley rq3r 1 15
+10:09:30 3 min:  Lob rq3r (you) 1 0 Volley rq3r 3 0
+10:10:30 4 min:  Lob rq3r (you) 1 0 30 Volley rq3r 4 0 30
+10:11:30 5 min:  Lob rq3r (you) 1 0 15 Volley rq3r 4 2 30
+10:12:30 6 min:  Lob rq3r (you) 1 1 30 Volley rq3r 4 3 0
+10:13:30 7 min:  Lob rq3r (you) 1 2 Volley rq3r 4 4 WIN
+10:13:32 post-match B: BEST OF THREE SHORT SETS · 7 MIN Game, set and match to you. 4–1, 4–2 Rating 1200 → 1362 (+162). Lob rq3r: 1200 → 1038. Match statistics Lob rq3r Volley rq3r Points won 29 38 Winners 14 12 Unforced errors 13 6 Aces 3 4 Double faults 0 0 First serves in 100% 10
+10:13:33 post-match A: BEST OF THREE SHORT SETS · 7 MIN Volley rq3r takes it. 1–4, 2–4 Rating 1200 → 1038 (−162). Volley rq3r: 1200 → 1362. Match statistics Lob rq3r Volley rq3r Points won 29 38 Winners 14 12 Unforced errors 13 6 Aces 3 4 Double faults 0 0 First serves in 100% 100% 
+page 0 at failure: Tinyslam match: Lob rq3r against Volley rq3r Lob rq3r (you) 1 2 Volley rq3r 4 4 WIN 112 KM/H W A S D MOVE · TAP TWICE: DASH J K L I HOLD, RELEASE: TOP · SLICE · LOB · DROP Shift TAP FOR POWER Esc SETTINGS BEST OF THREE SHORT SETS · 7 MIN Volley rq3r takes it. 1–4, 2–4 Rating 1200 → 1038 (−162). Volley rq3r: 1200 → 1362. Match statistics Lob rq3r Volley rq3r Points won 29 38 Winners 14 12 Unforced 
+page 1 at failure: Tinyslam match: Lob rq3r against Volley rq3r Lob rq3r 1 2 Volley rq3r (you) 4 4 WIN 112 KM/H W A S D MOVE · TAP TWICE: DASH J K L I HOLD, RELEASE: TOP · SLICE · LOB · DROP Shift TAP FOR POWER Esc SETTINGS BEST OF THREE SHORT SETS · 7 MIN Game, set and match to you. 4–1, 4–2 Rating 1200 → 1362 (+162). Lob rq3r: 1200 → 1038. Match statistics Lob rq3r Volley rq3r Points won 29 38 Winners 14 12 Unforc
+locator.innerText: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('section[aria-labelledby=pm-title] p.bg-card').first()
+
+    at text (/Users/brandon/Documents/Dev/tinyslam/scripts/e2e-ranked.ts:32:79)
+    at main (/Users/brandon/Documents/Dev/tinyslam/scripts/e2e-ranked.ts:120:29) {
+  log: [
+    "  - waiting for locator('section[aria-labelledby=pm-title] p.bg-card').first()"
+  ],
+  name: 'TimeoutError'
+}
+EXIT 1

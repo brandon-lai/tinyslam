@@ -117,9 +117,11 @@ async function main() {
     step(`post-match A: ${(await text(a, "section[aria-labelledby=pm-title]")).slice(0, 260)}`);
     if (process.env.PLACED && mode === "play") {
       for (const [i, p] of pages.entries()) {
-        const line = (await text(p, "section[aria-labelledby=pm-title] p.bg-card")).trim();
-        step(`rating line ${"AB"[i]}: ${line}`);
-        if (!/Rating \d+ → \d+ \([+−±-]\d+\)/.test(line)) throw new Error(`no rating change on ${names[i]}'s post-match: ${line}`);
+        // Match the sentence, not a class: the rating line's styling has changed before.
+        const all = await text(p, "section[aria-labelledby=pm-title]");
+        const line = all.match(/Rating \d+ → \d+ \([+−±-]\d+\)\.[^.]*\d+ → \d+/)?.[0];
+        step(`rating line ${"AB"[i]}: ${line ?? "(none)"}`);
+        if (!line) throw new Error(`no rating change on ${names[i]}'s post-match: ${all.slice(0, 300)}`);
       }
     }
 
