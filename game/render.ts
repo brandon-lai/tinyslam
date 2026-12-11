@@ -62,8 +62,8 @@ function box(w: number, h: number, d: number, color: number): THREE.Mesh {
 const ELEV = (30 * Math.PI) / 180;
 // The framing box (sim metres): the fenced court plus the near benches. The camera scale
 // fits it into the free screen, so a 1080p screen shows players about 16 art pixels tall.
-const VIEW_HALF_X = 19.5;
-const VIEW_HALF_Y = 28;
+const VIEW_HALF_X = 20.7;
+const VIEW_HALF_Y = 29.7;
 // The changeover turn steps in 15° increments in pixel mode, so the pixel grid never
 // swims through a half-turned frame (the PRD's shimmer risk: rotate only in steps).
 const TURN_STEP = Math.PI / 12;
