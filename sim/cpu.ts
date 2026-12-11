@@ -18,23 +18,24 @@ export interface CpuProfile {
   power: number; // chance of the power modifier on a sitter
   variety: number; // chance of slice/lob/drop when they fit
   serveSd: number; // ms spread on the serve release
+  iq: number; // chance of playing safe when stretched or rushed
   firstServe: ServeKind[];
 }
 
 // Level table. Timing spread is the lever that matters most; the rest keep low levels
 // from looking robotic and high levels from being unfair (no level reads your inputs).
 export const CPU_LEVELS: CpuProfile[] = [
-  { reactMs: 330, timingSd: 75, timingBias: -15, lapse: 0.1, posSd: 0.55, aim: 0.05, power: 0, variety: 0.05, serveSd: 90, firstServe: ["kick"] },
-  { reactMs: 270, timingSd: 55, timingBias: -10, lapse: 0.06, posSd: 0.4, aim: 0.25, power: 0.05, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"] },
-  { reactMs: 210, timingSd: 40, timingBias: -6, lapse: 0.04, posSd: 0.28, aim: 0.45, power: 0.15, variety: 0.15, serveSd: 55, firstServe: ["kick", "slice", "flat"] },
-  { reactMs: 160, timingSd: 28, timingBias: -3, lapse: 0.025, posSd: 0.18, aim: 0.6, power: 0.25, variety: 0.2, serveSd: 42, firstServe: ["slice", "flat"] },
-  { reactMs: 120, timingSd: 18, timingBias: 0, lapse: 0.015, posSd: 0.1, aim: 0.72, power: 0.35, variety: 0.22, serveSd: 32, firstServe: ["flat", "slice"] },
+  { reactMs: 330, timingSd: 75, timingBias: -15, lapse: 0.1, posSd: 0.55, aim: 0.05, power: 0, variety: 0.05, iq: 0, serveSd: 90, firstServe: ["kick"] },
+  { reactMs: 270, timingSd: 55, timingBias: -10, lapse: 0.06, posSd: 0.4, aim: 0.25, power: 0.05, variety: 0.1, iq: 0.3, serveSd: 70, firstServe: ["kick", "slice"] },
+  { reactMs: 210, timingSd: 40, timingBias: -6, lapse: 0.04, posSd: 0.28, aim: 0.4, power: 0.1, variety: 0.15, iq: 0.55, serveSd: 55, firstServe: ["kick", "slice", "flat"] },
+  { reactMs: 170, timingSd: 32, timingBias: -4, lapse: 0.03, posSd: 0.2, aim: 0.62, power: 0.24, variety: 0.2, iq: 0.75, serveSd: 42, firstServe: ["slice", "flat"] },
+  { reactMs: 110, timingSd: 16, timingBias: 0, lapse: 0.01, posSd: 0.06, aim: 0.75, power: 0.34, variety: 0.22, iq: 0.95, serveSd: 28, firstServe: ["flat", "slice"] },
 ];
 
 // A person with ordinary anticipation-timing noise (coincidence-timing studies put the
 // spread of a timed key release against a moving target at roughly 40–70 ms), used by the
 // Perfect-rate gate test. Positioning is human-ish too.
-export const HUMAN: CpuProfile = { reactMs: 240, timingSd: 60, timingBias: -10, lapse: 0.05, posSd: 0.3, aim: 0.4, power: 0.1, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"] };
+export const HUMAN: CpuProfile = { iq: 0.4, reactMs: 240, timingSd: 60, timingBias: -10, lapse: 0.05, posSd: 0.3, aim: 0.4, power: 0.1, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"] };
 
 export interface Cpu {
   prof: CpuProfile;
@@ -100,10 +101,15 @@ export function steer(s: MatchState, i: number, tx: number, ty: number, dead = 0
   let b = 0;
   const stopX = (vX * (vX < 0 ? -vX : vX)) / 60;
   const stopD = (vD * (vD < 0 ? -vD : vD)) / 60;
-  if (X - stopX > dead) b |= IN.RIGHT;
-  else if (X - stopX < -dead) b |= IN.LEFT;
-  if (D - stopD > dead) b |= IN.UP;
-  else if (D - stopD < -dead) b |= IN.DOWN;
+  // Hysteresis, like a person: start moving past the dead zone, keep the key down until
+  // the stop would land on the spot. Without it the keys chatter every other tick.
+  const ex = X - stopX;
+  const ed = D - stopD;
+  const d = p.dir;
+  if (ex > (d & IN.RIGHT ? 0 : dead)) b |= IN.RIGHT;
+  else if (ex < -(d & IN.LEFT ? 0 : dead)) b |= IN.LEFT;
+  if (ed > (d & IN.UP ? 0 : dead)) b |= IN.UP;
+  else if (ed < -(d & IN.DOWN ? 0 : dead)) b |= IN.DOWN;
   return b;
 }
 
@@ -150,6 +156,7 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
     }
   }
   c.plannedFor = s.ballVersion;
+  const tight = best < 0 || bestScore >= 100;
   if (best < 0) {
     c.tx = p.x;
     c.ty = p.y;
@@ -182,6 +189,13 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
   if (a < 0.35 + c.prof.aim * 0.4) c.aim = oX > 0.6 ? IN.LEFT : oX < -0.6 ? IN.RIGHT : rngNext(c.rng) < 0.5 ? IN.LEFT : IN.RIGHT;
   else if (a < 0.45 + c.prof.aim * 0.4) c.aim = IN.UP;
   if (c.aim && rngNext(c.rng) < c.prof.aim) c.aimMs = 330;
+  if (tight && rngNext(c.rng) < c.prof.iq) {
+    // Stretched: block it back deep and central with a slice or a lob.
+    c.key = oppAtNet ? IN.L : IN.K;
+    c.shift = false;
+    c.aim = 0;
+    c.aimMs = 0;
+  }
   c.err = timingErr(c);
   c.chargeMs = c.key === IN.J || c.key === IN.K ? 300 + rngNext(c.rng) * 300 : 250;
 }
@@ -203,7 +217,7 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
     if (s.score.server === i) {
       if (c.plannedPoint !== s.phaseTick) {
         c.plannedPoint = s.phaseTick;
-        c.serveAt = s.tick + Math.round((300 + rngNext(c.rng) * 500) / TICK_MS);
+        c.serveAt = s.tick + Math.round((250 + rngNext(c.rng) * 400) / TICK_MS);
         const opts = s.serveNum === 2 ? (["kick"] as ServeKind[]) : c.prof.firstServe;
         c.serveKind = opts[Math.floor(rngNext(c.rng) * opts.length)];
         const a = rngNext(c.rng);

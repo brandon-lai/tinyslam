@@ -79,8 +79,8 @@ export const SERVE_CLOCK_S = 15; // PRD
 export const TOSS_CATCH_Z = 1.7; // a toss let fall below this is caught (no fault)
 
 // Point flow timing (seconds). Tuned so match lengths land in the PRD's estimates.
-export const DEAD_BALL_S = 0.5;
-export const CALL_S = 0.6;
+export const DEAD_BALL_S = 0.4;
+export const CALL_S = 0.5;
 export const CHANGEOVER_S = 2.4;
 export const SET_BREAK_S = 3.0;
 

@@ -16,6 +16,10 @@ import {
 } from "./constants";
 import { clamp, fsqrt } from "./math";
 
+export const MAX_TOPSPIN = 1.8;
+// A solved shot must clear the net by at least this share of its nominal clearance.
+export const NET_MARGIN_MIN = 0.45;
+
 export interface Ball {
   x: number;
   y: number;
@@ -167,6 +171,7 @@ export interface Launch {
   vy: number;
   vz: number;
   pace: number;
+  spin: number;
   netMargin: number;
 }
 
@@ -188,11 +193,12 @@ export function solveLaunch(
   crossesNet: boolean,
 ): Launch {
   let p = pace;
+  let sp = spin;
   let best: Launch | null = null;
   // Curve correction: aim point shifts against the lateral drift of a curving ball.
   let ax = tx;
   let ay = ty;
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 16; attempt++) {
     for (let corr = 0; corr < (side !== 0 ? 3 : 1); corr++) {
       const dx = ax - x0;
       const dy = ay - y0;
@@ -204,21 +210,24 @@ export function solveLaunch(
       let land = { x: 0, y: 0, t: 0, netZ: 0 };
       for (let i = 0; i < 26; i++) {
         const vz = (lo + hi) / 2;
-        const b: Ball = { x: x0, y: y0, z: z0, vx: ux * p, vy: uy * p, vz, spin, side, bounces: 0, netTouch: false, stopped: false };
+        const b: Ball = { x: x0, y: y0, z: z0, vx: ux * p, vy: uy * p, vz, spin: sp, side, bounces: 0, netTouch: false, stopped: false };
         land = landing(b, cond, 300);
         const ld = (land.x - x0) * ux + (land.y - y0) * uy;
         if (ld < d) lo = vz;
         else hi = vz;
       }
       const vz = (lo + hi) / 2;
-      best = { vx: ux * p, vy: uy * p, vz, pace: p, netMargin: crossesNet ? land.netZ : 99 };
+      best = { vx: ux * p, vy: uy * p, vz, pace: p, spin: sp, netMargin: crossesNet ? land.netZ : 99 };
       if (side !== 0) {
         ax += tx - land.x;
         ay += ty - land.y;
       }
     }
-    if (!crossesNet || best!.netMargin >= clearance * 0.6) return best!;
-    p *= 0.92;
+    if (!crossesNet || best!.netMargin >= clearance * NET_MARGIN_MIN) return best!;
+    // Too fast to dip in over the net: roll more topspin first (keeps the pace a good
+    // contact earned), and only then take pace off.
+    if (sp >= 0 && sp < MAX_TOPSPIN) sp = sp + 0.2 > MAX_TOPSPIN ? MAX_TOPSPIN : sp + 0.2;
+    else p *= 0.92;
     if (p < 6) break;
   }
   return best!;

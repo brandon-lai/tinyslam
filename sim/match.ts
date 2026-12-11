@@ -138,7 +138,7 @@ export type Phase = "serve" | "rally" | "dead" | "changeover" | "over";
 export type SimEvent =
   | { t: "toss"; p: number; kind: ServeKind }
   | { t: "serve"; p: number; kind: ServeKind; kmh: number; grade: Grade; tx: number; ty: number }
-  | { t: "hit"; p: number; shot: ShotType; grade: Grade; ms: number; kmh: number; lunge: boolean; tx: number; ty: number; power: boolean }
+  | { t: "hit"; p: number; shot: ShotType; grade: Grade; ms: number; kmh: number; lunge: boolean; tx: number; ty: number; power: boolean; fh: boolean }
   | { t: "swing"; p: number; key: number }
   | { t: "whiff"; p: number }
   | { t: "bounce"; x: number; y: number; n: number; out: boolean; close: boolean }
@@ -424,6 +424,16 @@ export function contactFor(s: MatchState, i: number, px?: number, py?: number): 
   return null;
 }
 
+// Landing scatter σ in metres (PRD Aim: grows with pace, power, low stamina, poor timing
+// and lunges; shrinks with Perfect timing and the Touch stat).
+export function scatterSigma(paceN: number, power: boolean, tired: boolean, lunge: boolean, grade: Grade, touch: number, shot: ShotType): number {
+  let sigma = SCATTER_M * (1 + 0.9 * paceN + (power ? 0.6 : 0) + (tired ? 0.6 : 0) + (lunge ? 0.8 : 0));
+  sigma *= grade === "perfect" ? 0.4 : grade === "good" ? 1 : 1.5;
+  sigma *= 1.25 - touch / 40;
+  if (shot === "drop" || shot === "volley") sigma *= 0.8;
+  return sigma;
+}
+
 export function gradeFor(dtMs: number, perfect: number, widen: number): Grade {
   const a = dtMs < 0 ? -dtMs : dtMs;
   if (a <= perfect * widen) return "perfect";
@@ -685,10 +695,7 @@ function resolveHit(s: MatchState, i: number): void {
     X += (p.cDt < 0 ? -contactSide : contactSide) * 0.3 * ((a - PERFECT_MS) / (GOOD_MS - PERFECT_MS));
   }
   // Scatter (PRD: grows with pace, power, low stamina, poor timing, lunges; shrinks with Perfect and Touch)
-  let sigma = SCATTER_M * (1 + 0.9 * paceN + (power ? 0.6 : 0) + (p.stamina < STAMINA_TIRED ? 0.6 : 0) + (lunge ? 0.8 : 0));
-  sigma *= grade === "perfect" ? 0.4 : grade === "good" ? 1 : 1.5;
-  sigma *= 1.25 - st.touch / 40;
-  if (shot === "drop" || shot === "volley") sigma *= 0.8;
+  const sigma = scatterSigma(paceN, power, p.stamina < STAMINA_TIRED, lunge, grade, st.touch, shot);
   X += rngGauss(s.rng) * sigma;
   D += rngGauss(s.rng) * sigma * 1.3;
   if (grade === "miss") {
@@ -706,7 +713,7 @@ function resolveHit(s: MatchState, i: number): void {
   // Height error: the same scatter applied to the launch angle, which is what puts
   // low-margin shots (flat, power, drops) into the net and floats tired ones long.
   ball.vz = launch.vz + rngGauss(s.rng) * sigma * LAUNCH_SCATTER;
-  ball.spin = spin;
+  ball.spin = launch.spin;
   ball.side = 0;
   ball.bounces = 0;
   ball.netTouch = false;
@@ -730,7 +737,9 @@ function resolveHit(s: MatchState, i: number): void {
   p.lastGradeTick = s.tick;
   p.lastMs = Math.round(p.cDt);
   const kmh = Math.round(fsqrt(launch.vx * launch.vx + launch.vy * launch.vy + launch.vz * launch.vz) * 3.6);
-  s.events.push({ t: "hit", p: i, shot, grade, ms: Math.round(p.cDt), kmh, lunge, tx, ty, power });
+  // Forehand when the ball is on the hitting hand's side; a left-hander mirrors it.
+  const fh = lateral * p.hand >= 0;
+  s.events.push({ t: "hit", p: i, shot, grade, ms: Math.round(p.cDt), kmh, lunge, tx, ty, power, fh });
 }
 
 // ——— serving ———
@@ -805,7 +814,7 @@ function serveRelease(s: MatchState, i: number, tr: number, b: number): void {
   ball.vx = launch.vx;
   ball.vy = launch.vy;
   ball.vz = launch.vz;
-  ball.spin = def.spin;
+  ball.spin = launch.spin;
   ball.side = side;
   ball.bounces = 0;
   ball.netTouch = false;
@@ -1004,3 +1013,10 @@ export function receiverIdx(s: MatchState): number {
 }
 
 export { COURT_HALF_L, COURT_HALF_W, SERVICE_LINE };
+
+// A ball launched from (x0,y0,z0) to land at (tx,ty) — used by tests, the tutorial feeder
+// and the practice ball machine.
+export function solveLaunchFor(s: MatchState, x0: number, y0: number, z0: number, tx: number, ty: number, pace: number, spin: number): Ball {
+  const l = solveLaunch(x0, y0, z0, tx, ty, pace, spin, 0, 0.6, s.cond, true);
+  return { x: x0, y: y0, z: z0, vx: l.vx, vy: l.vy, vz: l.vz, spin: l.spin, side: 0, bounces: 0, netTouch: false, stopped: false };
+}
