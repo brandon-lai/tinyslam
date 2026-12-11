@@ -580,6 +580,9 @@ function playSound(sound: Sound, e: SimEvent, s: MatchState, you: number): void 
     case "serve":
       sound.hit(e.kmh / 3.6 / 1.4, e.grade);
       break;
+    case "dash":
+      sound.dash(s.cfg.surface);
+      break;
     case "swing":
       if (e.p !== you) sound.swish();
       break;

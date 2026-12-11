@@ -70,6 +70,15 @@ export const STAMINA_POINT = 30;
 export const STAMINA_TIRED = 30;
 export const TIRED_SPEED = 0.9;
 
+// Dash (ours, not in the PRD): double-tap a direction for a short burst. Brandon asked for a
+// sprint; a held sprint key would make the busiest chord four keys (W + D + Space + J), past
+// the PRD's three-key rule, so the burst comes from a double tap and adds no key to any chord.
+export const DASH_TAP_MS = 150; // the first tap: pressed and let go within this
+export const DASH_GAP_MS = 200; // the second press follows the first tap's release within this
+export const DASH_MS = 400;
+export const DASH_SPEED = 1.35;
+export const DASH_STAMINA = 5; // between a lunge (4) and a power shot (6)
+
 // Serving.
 export const TOSS_VZ = 6.0; // apex ≈ 0.61 s after toss, 2.83 m
 export const TOSS_Z0 = 1.0;

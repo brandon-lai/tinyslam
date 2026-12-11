@@ -103,6 +103,15 @@ export class Sound {
     this.noiseBurst(this.ctx!.currentTime, 0.16, 900, 0.8, 0.12, "bandpass");
   }
 
+  // A shoe scuffing off on a dash: grittier on clay, softer on grass.
+  dash(surface: Surface): void {
+    if (!this.ok()) return;
+    const t = this.ctx!.currentTime;
+    if (surface === "clay") this.noiseBurst(t, 0.12, 1400, 0.9, 0.22, "bandpass");
+    else if (surface === "grass") this.noiseBurst(t, 0.08, 700, 0.8, 0.14, "lowpass");
+    else this.noiseBurst(t, 0.07, 2600, 3, 0.16, "bandpass");
+  }
+
   bounce(surface: Surface, z = 1): void {
     if (!this.ok()) return;
     const t = this.ctx!.currentTime;

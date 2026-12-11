@@ -48,6 +48,11 @@ import {
   TICK_HZ,
   TICK_MS,
   TIRED_SPEED,
+  DASH_MS,
+  DASH_SPEED,
+  DASH_STAMINA,
+  DASH_GAP_MS,
+  DASH_TAP_MS,
   TOSS_CATCH_Z,
   TOSS_VZ,
   TOSS_Z0,
@@ -59,6 +64,10 @@ import {
 } from "./constants";
 import { clamp, fsqrt, Hasher, lerp, rngGauss, rngNext, type Rng } from "./math";
 import { awardPoint, deuceSide, newScore, type FormatId, type PointResult, type Score } from "./rules";
+
+const DASH_TAP_TICKS = Math.round(DASH_TAP_MS / TICK_MS);
+const DASH_GAP_TICKS = Math.round(DASH_GAP_MS / TICK_MS);
+const DASH_TICKS = Math.round(DASH_MS / TICK_MS);
 
 export type Grade = "perfect" | "good" | "early" | "late" | "miss";
 export type TimeOfDay = "day" | "dusk" | "night";
@@ -113,6 +122,11 @@ export interface Player {
   prev: number; // previous buttons
   dir: number; // current direction bits
   dirSince: number; // tick the direction last changed
+  pressDir: number; // direction bits last pressed, and when (double-tap dash)
+  pressTick: number;
+  tapDir: number; // direction bits of a completed short tap, and when it was let go
+  tapTick: number;
+  dashUntil: number; // tick the current dash ends
   charging: number; // shot key bit being held, 0 = none
   chargeStart: number;
   chargeShift: boolean;
@@ -151,7 +165,8 @@ export type SimEvent =
   | { t: "point"; w: number; reason: string; rally: number; res: PointResult; close: { x: number; y: number } | null }
   | { t: "changeover" }
   | { t: "match"; w: number }
-  | { t: "caught"; p: number };
+  | { t: "caught"; p: number }
+  | { t: "dash"; p: number };
 
 export interface MatchState {
   cfg: MatchConfig;
@@ -214,6 +229,11 @@ function newPlayer(side: number, lefty: boolean): Player {
     prev: 0,
     dir: 0,
     dirSince: 0,
+    pressDir: 0,
+    pressTick: -999,
+    tapDir: 0,
+    tapTick: -999,
+    dashUntil: 0,
     charging: 0,
     chargeStart: 0,
     chargeShift: false,
@@ -499,6 +519,34 @@ function handleInput(s: MatchState, i: number, inp: Input): void {
     p.dir = dir;
     p.dirSince = s.tick;
   }
+  // Double-tap dash: a short tap of a direction, then the same direction again soon after.
+  // Letting go and re-pressing while running is not a tap, so it never dashes.
+  const released = p.prev & ~dir & 15;
+  if (released & p.pressDir && s.tick - p.pressTick <= DASH_TAP_TICKS) {
+    p.tapDir = released & p.pressDir;
+    p.tapTick = s.tick;
+  }
+  const tapped = dir & ~p.prev & 15;
+  if (tapped) {
+    if (
+      tapped & p.tapDir &&
+      s.tick - p.tapTick <= DASH_GAP_TICKS &&
+      s.phase === "rally" &&
+      // Not while winding up or swinging: the direction held then is aim, and a tap to aim
+      // must never spend stamina on a dash.
+      !p.charging &&
+      p.swing === 0 &&
+      s.tick >= p.dashUntil &&
+      p.stamina >= DASH_STAMINA
+    ) {
+      p.dashUntil = s.tick + DASH_TICKS;
+      p.stamina -= DASH_STAMINA;
+      p.tapDir = 0;
+      s.events.push({ t: "dash", p: i });
+    }
+    p.pressDir = tapped;
+    p.pressTick = s.tick;
+  }
   const isServer = s.score.server === i;
   // Power is a latch, not only a chord. The PRD's busiest default chord (W + D + Shift + J)
   // is four keys, which many laptop keyboards drop, while its risk table asks to keep the
@@ -563,6 +611,7 @@ function move(s: MatchState, i: number, dir: number): void {
   if (p.charging && !(s.phase === "serve")) speed *= CHARGE_MOVE;
   if (p.stamina < STAMINA_TIRED) speed *= TIRED_SPEED;
   if (s.phase === "dead" || s.phase === "changeover") speed *= 0.6;
+  else if (s.tick < p.dashUntil) speed *= DASH_SPEED;
   const tx = locked ? 0 : toCourtX(p.side, mx) * speed;
   const ty = locked ? 0 : toCourtY(p.side, my) * speed;
   const dvx = tx - p.vx;
@@ -1038,7 +1087,7 @@ export function hashState(s: MatchState): string {
   h.num(b.x).num(b.y).num(b.z).num(b.vx).num(b.vy).num(b.vz).num(b.spin).num(b.side).num(b.bounces);
   h.num(b.netTouch ? 1 : 0).num(b.stopped ? 1 : 0);
   for (const p of s.players) {
-    h.num(p.x).num(p.y).num(p.vx).num(p.vy).num(p.side).num(p.stamina).num(p.charging).num(p.swing).num(p.chargeStart).num(p.powerArmed ? 1 : 0);
+    h.num(p.x).num(p.y).num(p.vx).num(p.vy).num(p.side).num(p.stamina).num(p.charging).num(p.swing).num(p.chargeStart).num(p.powerArmed ? 1 : 0).num(p.dashUntil);
   }
   const sc = s.score;
   h.num(sc.games[0]).num(sc.games[1]).num(sc.points[0]).num(sc.points[1]).num(sc.server).num(sc.setsWon[0]).num(sc.setsWon[1]);

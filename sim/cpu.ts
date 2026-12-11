@@ -4,7 +4,7 @@
 // spread, positioning error and shot choice, not in physics.
 // The same planner drives the casual "auto-move" assist and the scripted test players.
 
-import { CONTACT_AHEAD, COURT_HALF_L, IN, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
+import { CONTACT_AHEAD, COURT_HALF_L, DASH_GAP_MS, DASH_STAMINA, IN, SERVE_PERFECT_MS, SERVICE_LINE, TICK_MS, type ServeKind } from "./constants";
 import { clamp, rngGauss, rngNext, type Rng } from "./math";
 import { ballPath, contactFor, tossApexMs, type Input, type MatchState } from "./match";
 
@@ -23,6 +23,7 @@ export interface CpuProfile {
   // Levels 1–2 roll the serve in: released this many ms before the sweet band, which
   // the sim turns into lost pace (the same rule a person gets), aimed at the receiver.
   serveEase?: number;
+  dash?: number; // chance of a deliberate double-tap dash when it can't reach a ball in time
 }
 
 // Level table. Timing spread is the lever that matters most; the rest keep low levels
@@ -30,15 +31,15 @@ export interface CpuProfile {
 export const CPU_LEVELS: CpuProfile[] = [
   { reactMs: 330, timingSd: 75, timingBias: -15, lapse: 0.1, posSd: 0.55, aim: 0.05, power: 0, variety: 0.05, iq: 0, serveSd: 90, firstServe: ["kick"], serveEase: 175 },
   { reactMs: 270, timingSd: 55, timingBias: -10, lapse: 0.06, posSd: 0.4, aim: 0.25, power: 0.05, variety: 0.1, iq: 0.3, serveSd: 70, firstServe: ["kick"], serveEase: 95 },
-  { reactMs: 210, timingSd: 40, timingBias: -6, lapse: 0.04, posSd: 0.28, aim: 0.4, power: 0.1, variety: 0.15, iq: 0.55, serveSd: 55, firstServe: ["kick", "slice", "flat"] },
-  { reactMs: 160, timingSd: 29, timingBias: -4, lapse: 0.025, posSd: 0.2, aim: 0.62, power: 0.24, variety: 0.2, iq: 0.75, serveSd: 42, firstServe: ["slice", "flat"] },
-  { reactMs: 110, timingSd: 16, timingBias: 0, lapse: 0.01, posSd: 0.06, aim: 0.75, power: 0.34, variety: 0.22, iq: 0.95, serveSd: 28, firstServe: ["flat", "slice"] },
+  { reactMs: 210, timingSd: 40, timingBias: -6, lapse: 0.04, posSd: 0.28, aim: 0.4, power: 0.1, variety: 0.15, iq: 0.55, serveSd: 55, firstServe: ["kick", "slice", "flat"], dash: 0.3 },
+  { reactMs: 160, timingSd: 29, timingBias: -4, lapse: 0.025, posSd: 0.2, aim: 0.62, power: 0.24, variety: 0.2, iq: 0.75, serveSd: 42, firstServe: ["slice", "flat"], dash: 0.6 },
+  { reactMs: 110, timingSd: 16, timingBias: 0, lapse: 0.01, posSd: 0.06, aim: 0.75, power: 0.34, variety: 0.22, iq: 0.95, serveSd: 28, firstServe: ["flat", "slice"], dash: 0.85 },
 ];
 
 // A person with ordinary anticipation-timing noise (coincidence-timing studies put the
 // spread of a timed key release against a moving target at roughly 40–70 ms), used by the
 // Perfect-rate gate test. Positioning is human-ish too.
-export const HUMAN: CpuProfile = { iq: 0.4, reactMs: 240, timingSd: 60, timingBias: -10, lapse: 0.05, posSd: 0.3, aim: 0.4, power: 0.1, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"] };
+export const HUMAN: CpuProfile = { iq: 0.4, reactMs: 240, timingSd: 60, timingBias: -10, lapse: 0.05, posSd: 0.3, aim: 0.4, power: 0.1, variety: 0.1, serveSd: 70, firstServe: ["kick", "slice"], dash: 0.3 };
 
 export interface Cpu {
   prof: CpuProfile;
@@ -60,6 +61,8 @@ export interface Cpu {
   serveErr: number;
   lastDir: number;
   assistOnly: boolean;
+  wantDash: boolean; // this ball needs a dash
+  dashStep: number; // 0 idle; 1–4 walking through the off/on/off/on double tap
 }
 
 export function newCpu(level: number | CpuProfile, seed: number, assistOnly = false): Cpu {
@@ -84,6 +87,8 @@ export function newCpu(level: number | CpuProfile, seed: number, assistOnly = fa
     serveErr: 0,
     lastDir: 0,
     assistOnly,
+    wantDash: false,
+    dashStep: 0,
   };
 }
 
@@ -160,6 +165,11 @@ function planRally(s: MatchState, i: number, c: Cpu): void {
   }
   c.plannedFor = s.ballVersion;
   const tight = best < 0 || bestScore >= 100;
+  // Far ball: a level that dashes double-taps toward it (the same input a person uses).
+  const run = best >= 0 ? Math.sqrt((bx - p.x) * (bx - p.x) + (by - p.y) * (by - p.y)) : 0;
+  const far = run >= 4.5 && run / speed + 0.25 > ((path.start + best) * TICK_MS - now) / 1000 - 0.15;
+  c.wantDash = far && p.stamina >= DASH_STAMINA + 10 && rngNext(c.rng) < (c.prof.dash ?? 0);
+  c.dashStep = 0;
   if (best < 0) {
     c.tx = p.x;
     c.ty = p.y;
@@ -208,6 +218,27 @@ function recoverSpot(s: MatchState, i: number): { x: number; y: number } {
   const b = s.ball;
   // Middle of the possible replies, a step behind the baseline.
   return { x: clamp(b.x * 0.35, -2, 2), y: p.side * (COURT_HALF_L + 0.6) };
+}
+
+const GAP_TICKS = Math.round(DASH_GAP_MS / TICK_MS);
+
+// Steering makes short taps as it settles on a spot. Pressing the same direction again right
+// after one would be a dash, so that one re-press waits until the window has passed.
+function unchatter(s: MatchState, i: number, dir: number): number {
+  const p = s.players[i];
+  const pressed = dir & ~p.prev & 15;
+  if (pressed & p.tapDir && s.tick + 1 - p.tapTick <= GAP_TICKS) return dir & ~(pressed & p.tapDir);
+  return dir;
+}
+
+// Deliberate dash: off, on, off, on along the main direction of travel, one tick each.
+function dashTaps(s: MatchState, i: number, c: Cpu, dir: number): number {
+  const p = s.players[i];
+  const main = dir & (IN.LEFT | IN.RIGHT) || dir & (IN.UP | IN.DOWN);
+  if (!main || s.tick < p.dashUntil) return unchatter(s, i, dir);
+  c.dashStep++;
+  if (c.dashStep >= 4) c.wantDash = false;
+  return c.dashStep & 1 ? dir & ~main : dir;
 }
 
 export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
@@ -264,6 +295,7 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
     const relT = c.tcPlan + c.err;
     let dir = steer(s, i, c.tx, c.ty);
     if (c.aim && now >= relT - c.aimMs) dir = c.aim;
+    else if (!holding) dir = c.wantDash ? dashTaps(s, i, c, dir) : unchatter(s, i, dir);
     b = dir;
     if (c.assistOnly) {
       c.lastDir = dir;
@@ -283,7 +315,7 @@ export function cpuInput(s: MatchState, i: number, c: Cpu): Input {
   }
   // Ball going away: recover.
   const spot = recoverSpot(s, i);
-  b = steer(s, i, spot.x, spot.y, 0.3);
+  b = unchatter(s, i, steer(s, i, spot.x, spot.y, 0.3));
   c.lastDir = b;
   return { b, r: 0 };
 }

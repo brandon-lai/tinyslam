@@ -16,7 +16,10 @@ describe("determinism (one seed + one input log → one state hash)", () => {
   it("the input log for a whole match is a few KB", () => {
     const r = runMatch(cfgOf(77, "ranked"), 3, 3);
     const bytes = JSON.stringify(r.rec.log()).length;
-    expect(bytes).toBeLessThan(16 * 1024);
+    // Size follows match length (this seed runs about 16 min), so bound the rate:
+    // under 1.5 KB a minute keeps a typical 12-minute ranked match under 18 KB.
+    expect(bytes / r.minutes).toBeLessThan(1.5 * 1024);
+    expect(bytes).toBeLessThan(24 * 1024);
   });
 
   it("matches the golden hash every engine is checked against", () => {

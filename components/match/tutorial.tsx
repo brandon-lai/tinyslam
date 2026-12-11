@@ -6,7 +6,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Button } from "@/components/ui/button";
 
 export const TUTORIAL_STEPS = [
-  { id: "move", title: "Move", body: (k: Keymap) => <>Hold <Kbd>{keyLabel(k.up[0])}</Kbd><Kbd>{keyLabel(k.left[0])}</Kbd><Kbd>{keyLabel(k.down[0])}</Kbd><Kbd>{keyLabel(k.right[0])}</Kbd> to run. You are the player with the green ring, at the near end.</> },
+  { id: "move", title: "Move", body: (k: Keymap) => <>Hold <Kbd>{keyLabel(k.up[0])}</Kbd><Kbd>{keyLabel(k.left[0])}</Kbd><Kbd>{keyLabel(k.down[0])}</Kbd><Kbd>{keyLabel(k.right[0])}</Kbd> to run, and tap a direction twice to dash. You are the player with the green ring, at the near end.</> },
   { id: "hit", title: "Hold, then release", body: (k: Keymap) => <>When the ball comes, hold <Kbd>{keyLabel(k.topspin[0])}</Kbd> to wind up and let go as it reaches you. The ring on the ground shows where it will bounce.</> },
   { id: "perfect", title: "Time it", body: () => <>Let go just as the ball meets your racket. Within 30 ms is Perfect, and the ball flies faster. Watch the word that pops up.</> },
   { id: "aim", title: "Aim", body: (k: Keymap) => <>Hold <Kbd>{keyLabel(k.left[0])}</Kbd> or <Kbd>{keyLabel(k.right[0])}</Kbd> as you let go to aim across the court. Hold the direction longer to go closer to the line.</> },

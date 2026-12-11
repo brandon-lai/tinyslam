@@ -28,7 +28,7 @@ export function Keycaps({ keys, powerArmed, serving }: { keys: Keymap; powerArme
         <Cap code={keys.down[0]} />
         <Cap code={keys.right[0]} />
       </span>
-      <Swap on={serving} a="SLIDE / AIM SERVE" b="MOVE / AIM" />
+      <Swap on={serving} a="SLIDE / AIM SERVE" b="MOVE · TAP TWICE: DASH" />
       <span className="flex gap-1">
         <Cap code={keys.topspin[0]} />
         <Cap code={keys.slice[0]} />

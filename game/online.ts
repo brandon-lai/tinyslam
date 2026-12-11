@@ -12,7 +12,7 @@ import { COURT_HALF_L as HALF_LENGTH } from "@/sim/constants";
 import { hudOf, OfflineEngine, snap, type EngineHooks, type LocalInput, type Snap } from "./engine";
 import type { FrameView } from "./render";
 
-const INSTANT = new Set(["swing", "hit", "serve", "whiff", "toss"]);
+const INSTANT = new Set(["swing", "hit", "serve", "whiff", "toss", "dash"]);
 
 interface HistRow {
   tick: number;

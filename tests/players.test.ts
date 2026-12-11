@@ -136,3 +136,46 @@ describe("aim scatter (PRD: grows with pace, power, stamina, timing, lunges; shr
     expect(scatterSigma(0.5, false, false, false, "good", 26, "topspin")).toBeLessThan(base);
   });
 });
+
+describe("dash (ours: double-tap a direction; no held sprint key, see README)", () => {
+  // Player 0's direction bits, one entry per tick; returns the state and the dash count.
+  const play = (seq: number[], prep?: (s: MatchState) => void) => {
+    const s = newMatch(cfgOf(3));
+    s.phase = "rally";
+    prep?.(s);
+    let dashes = 0;
+    for (const b of seq) {
+      step(s, [{ b, r: 0 }, { b: 0, r: 0 }]);
+      dashes += s.events.filter((e) => e.t === "dash" && e.p === 0).length;
+    }
+    return { s, dashes };
+  };
+  const ticks = (b: number, n: number) => Array<number>(n).fill(b);
+  const tapTap = [...ticks(IN.RIGHT, 4), ...ticks(0, 4), ...ticks(IN.RIGHT, 18)];
+
+  it("a short tap and a second press within 200 ms dashes: 1.35× speed for a stamina cost of 5", () => {
+    const plain = play(ticks(IN.RIGHT, 26));
+    const dash = play(tapTap);
+    expect(plain.dashes).toBe(0);
+    expect(dash.dashes).toBe(1);
+    expect(Math.abs(dash.s.players[0].vx) / Math.abs(plain.s.players[0].vx)).toBeCloseTo(1.35, 2);
+    // Running cost also applies; the dash itself is 5.
+    expect(plain.s.players[0].stamina - dash.s.players[0].stamina).toBeGreaterThan(4.5);
+  });
+
+  it("the burst ends after 0.4 s", () => {
+    const plain = play(ticks(IN.RIGHT, 60));
+    const dash = play([...tapTap, ...ticks(IN.RIGHT, 40)]);
+    expect(dash.s.players[0].vx).toBeCloseTo(plain.s.players[0].vx, 6);
+  });
+
+  it("letting go and re-pressing while running, or a slow second press, never dashes", () => {
+    expect(play([...ticks(IN.RIGHT, 20), ...ticks(0, 4), ...ticks(IN.RIGHT, 10)]).dashes).toBe(0);
+    expect(play([...ticks(IN.RIGHT, 4), ...ticks(0, 16), ...ticks(IN.RIGHT, 10)]).dashes).toBe(0);
+  });
+
+  it("never while winding up a shot (the direction then is aim) or before the serve", () => {
+    expect(play(tapTap.map((b) => b | IN.J)).dashes).toBe(0);
+    expect(play(tapTap, (s) => (s.phase = "serve")).dashes).toBe(0);
+  });
+});
