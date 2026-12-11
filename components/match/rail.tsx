@@ -54,6 +54,7 @@ export function Rail({
   match,
   top,
   quiet = "Quiet on court. First serve coming.",
+  bot,
 }: {
   hud: HudState
   opponentLevel: number
@@ -66,6 +67,7 @@ export function Rail({
   match?: RailMatch
   top?: React.ReactNode // replaces the ladder (rally practice)
   quiet?: string
+  bot?: { name: string; style: string; rank: string | null; sigs: string[] }
 }) {
   return (
     <aside
@@ -115,6 +117,16 @@ export function Rail({
               ? ": above 150 ms your late swings count against you."
               : ""}
           </p>
+        </Section>
+      ) : bot ? (
+        <Section title="OPPONENT">
+          <p>
+            {bot.name}
+            <span className="pixel ml-2 text-[8px] text-ink-2">LV {opponentLevel}</span>
+          </p>
+          {bot.rank ? <p className="text-[14px] text-muted-foreground">{bot.rank}</p> : null}
+          <p className="mt-1 text-[14px] text-muted-foreground">{bot.style}</p>
+          {bot.sigs.length ? <p className="mt-1 text-[14px]">{bot.sigs.join(" · ")}</p> : null}
         </Section>
       ) : (
         <Section title="CLUB LADDER">

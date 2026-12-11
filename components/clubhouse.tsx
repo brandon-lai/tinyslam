@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { ARCHETYPES, ARCHETYPE_IDS, type ArchetypeId } from "@/sim/constants";
 import { CLUB, DEFAULT_SETUP, setupToQuery, type Setup } from "@/lib/club";
 import { initSettings, useSettings } from "@/lib/settings";
+import { botById, botName, type Bot } from "@/lib/roster";
+import { LAST_BOT_KEY, NOT_AFFILIATED } from "@/components/bots-gallery";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -36,6 +38,7 @@ export function Clubhouse({ online }: { online: boolean }) {
   const router = useRouter();
   const s = useSettings();
   const [setup, setSetup] = useState<Setup>(DEFAULT_SETUP);
+  const [lastBot, setLastBot] = useState<{ bot: Bot; level: number } | null>(null);
   useEffect(() => {
     initSettings();
     try {
@@ -43,6 +46,9 @@ export function Clubhouse({ online }: { online: boolean }) {
       // Saved setup lives in localStorage, which only exists after hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (v && typeof v === "object") setSetup({ ...DEFAULT_SETUP, ...v });
+      const b = botById(localStorage.getItem(LAST_BOT_KEY));
+      const lv = Number(localStorage.getItem(LAST_BOT_KEY + ".level"));
+      if (b) setLastBot({ bot: b, level: lv >= 1 && lv <= 5 ? lv : 4 });
     } catch {}
   }, []);
   const set = (p: Partial<Setup>) =>
@@ -55,7 +61,7 @@ export function Clubhouse({ online }: { online: boolean }) {
     });
   const play = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/play?${setupToQuery(setup)}`);
+    router.push(`/play?${setupToQuery({ ...setup, bot: undefined })}`);
   };
 
   return (
@@ -140,6 +146,20 @@ export function Clubhouse({ online }: { online: boolean }) {
             Rally practice
           </Button>
         </div>
+        <div className="grid gap-2 border-t border-[var(--rule)] pt-4">
+          <h3 className="text-lg">Play a style</h3>
+          <p className="text-[15px] text-muted-foreground">Legends and today&apos;s top 20 men and women, each with their own way of playing, at any level.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="h-11 bg-card px-4 text-[15px]" render={<Link href="/bots" />}>
+              See all the styles
+            </Button>
+            {lastBot ? (
+              <Button variant="outline" className="h-11 bg-card px-4 text-[15px]" render={<Link href={`/play?${setupToQuery({ ...setup, level: lastBot.level, bot: lastBot.bot.id })}`} />}>
+                {botName(lastBot.bot)} again, level {lastBot.level}
+              </Button>
+            ) : null}
+          </div>
+        </div>
       </form>
 
       <section aria-labelledby="online" className="lg:col-span-2">
@@ -158,9 +178,13 @@ export function Clubhouse({ online }: { online: boolean }) {
         <Link href="/settings" className="underline-offset-4 hover:underline">
           Settings
         </Link>
+        <Link href="/bots" className="underline-offset-4 hover:underline">
+          Play a style
+        </Link>
         <a href="https://github.com/brandon-lai/tinyslam" className="underline-offset-4 hover:underline">
           Source and credits
         </a>
+        <p className="basis-full text-[14px]">{NOT_AFFILIATED}</p>
       </footer>
     </main>
   );

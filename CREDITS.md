@@ -42,6 +42,17 @@ The full licence texts ship inside each package under `node_modules/<name>/LICEN
   "Comprehensible rendering of 3-D shapes", SIGGRAPH 1990. Written from the method, not
   copied from any shader.
 
+## Data
+
+- **The Match Charting Project** by Jeff Sackmann and its volunteer charters, under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), read through
+  **Tennis Abstract** (tennisabstract.com). Its shot-by-shot counts set each player-style bot's
+  tendencies (serve placement, shot mix, net play, rally length). Tinyslam is free and
+  non-commercial; no charting data ships with it, only the tendencies derived from it, and
+  [docs/players.md](docs/players.md) links each bot's source page. Play styles inspired by
+  public match data. Not affiliated with or endorsed by any player, the ATP or the WTA.
+- **Ranking positions** of 7 Dec 2026 from the ATP and WTA singles rankings pages.
+
 ## Inspiration
 
 The PRD's reference post compares two builds by other people, both called "Love All". Their

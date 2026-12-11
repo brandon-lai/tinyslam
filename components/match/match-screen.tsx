@@ -10,7 +10,7 @@ import type { CourtRenderer } from "@/game/render";
 import type { InputLog } from "@/sim/log";
 import { contactFor, type MatchState, type SimEvent } from "@/sim/match";
 import { pointCall } from "@/sim/rules";
-import { CLUB, drillMatchConfig, matchConfig, PARTNER_NAME, type Practice, type Setup } from "@/lib/club";
+import { drillMatchConfig, matchConfig, opponentOf, PARTNER_NAME, type Practice, type Setup } from "@/lib/club";
 import { bestKey, loadBest, saveBest } from "@/lib/rally-best";
 import { PARTNER } from "@/sim/cpu";
 import { saveMatch } from "@/lib/history";
@@ -114,7 +114,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
   });
 
   const cfgSetup = useMemo<Setup>(() => (link ? setupOf({ link } as OnlineMatch) : practice ? practice.setup : tutorial ? { ...setup!, level: 1, format: "full", surface: "hard", time: "day", weather: "dry" } : setup!), [setup, tutorial, link, practice]);
-  const opponent = CLUB[cfgSetup.level - 1];
+  const opponent = useMemo(() => opponentOf(cfgSetup), [cfgSetup]);
 
   const openMenu = useCallback((open: boolean) => {
     setMenuOpen(open);
@@ -231,7 +231,10 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
         const { OnlineEngine } = await import("@/game/online");
         if (disposed || !canvasRef.current) return;
         engine = new OnlineEngine(link.net, kb, hooks);
-      } else engine = new OfflineEngine(cfg, practice ? PARTNER : cfgSetup.level, kb, hooks, 0);
+      } else {
+        engine = new OfflineEngine(cfg, practice ? PARTNER : opponent.cpu, kb, hooks, 0);
+        if (!practice && opponent.accent !== null) engine.oppShirt = opponent.accent;
+      }
       engineRef.current = engine;
       engine.reducedMotion = reduced.matches;
       const renderer = new CourtRenderer(canvasRef.current);
@@ -383,7 +386,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
       engineRef.current = null;
       kbRef.current = null;
     };
-  }, [round, cfgSetup, tutorial, hudStore, openMenu, tutorialEvent, link, practice, bestId]);
+  }, [round, cfgSetup, opponent, tutorial, hudStore, openMenu, tutorialEvent, link, practice, bestId]);
 
   // Ping, for the rail and the high-ping warning.
   useEffect(() => {
@@ -449,7 +452,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
-          <div ref={scoreRef}>{practice ? <DrillBoard d={hud.drill} best={Math.max(savedBest, hud.drill?.best ?? 0)} serveKmh={hud.serveKmh} /> : <Scoreboard hud={hud} />}</div>
+          <div ref={scoreRef}>{practice ? <DrillBoard d={hud.drill} best={Math.max(savedBest, hud.drill?.best ?? 0)} serveKmh={hud.serveKmh} /> : <Scoreboard hud={hud} led={opponent.bot && !link ? [undefined, opponent.name.split(" ").slice(1).join(" ") || opponent.name] : undefined} />}</div>
         </div>
         {hud.replay ? <div className="pixel pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 rounded-[4px] bg-led px-3 py-2 text-[16px] text-led-on">CLOSE CALL · REPLAY</div> : null}
         {s.hints && keys ? (
@@ -477,6 +480,7 @@ export function MatchScreen({ setup, tutorial = false, online, practice }: { set
         <Rail
           hud={hud}
           opponentLevel={opponent.level}
+          bot={opponent.bot && !link && !practice ? { name: opponent.name, ...opponent.bot } : undefined}
           surface={cfgSetup.surface}
           time={cfgSetup.time}
           weather={cfgSetup.weather}

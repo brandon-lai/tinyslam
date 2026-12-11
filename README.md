@@ -18,7 +18,7 @@ Built from Brandon's PRD "Rally Island: Pixel Diorama Tennis". The MVP is the PR
 | 3. Online alpha: match server, prediction, lag-compensated hits, private link matches, casual queue | Live. The match server runs on Cloudflare at https://tinyslam-server.flockfield-server.workers.dev. Gate evidence below. |
 | 4. Ranked beta | Not started. |
 
-Rally practice (Brandon's addition, below) is in. Out of scope, per the PRD: seasons as a
+Rally practice and the 58 player-style bots (Brandon's additions, below) are in. Out of scope, per the PRD: seasons as a
 running system, cosmetics and XP, the other drills, spectating,
 whole-match replays, doubles, gamepad, touch, monetisation. Two cheap exceptions are in: the
 2 s close-call replay, and every finished match stores its seed and input log (a few KB) so
@@ -29,7 +29,7 @@ Phase 5 replays can rebuild it exactly.
 ```bash
 npm install
 npm run dev -- -p 5240      # http://localhost:5240
-npx vitest run              # 84 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode
+npx vitest run              # 94 tests: rules, hitting, serving, surfaces, players, determinism, gate, drills, netcode, bots
 ```
 
 With nothing configured the site plays fully offline against the CPU, and the online
@@ -62,6 +62,7 @@ stamps the commit's SHA, and checks that `/version` serves it.
   scene and camera), `pixel.ts` (the pixel pipeline), `island.ts` (the floating club),
   `audio.ts` (Web Audio synthesis).
 - `app/`, `components/`, `lib/`: the Next.js interface on shadcn/ui (Base UI).
+- `data/roster.json`, `lib/roster.ts`, `sim/style.ts`: the player-style bots (below).
 - `tests/`: Vitest. `scripts/browser/bot.js`: a scripted player that drives the real
   keyboard path in a browser.
 
@@ -146,6 +147,47 @@ A missed ball brings a new feed after about a second, with no menu. **R** resets
 - **Not built:** the PRD's other two drills (serve targets, aim ladder).
 - Cmd and Ctrl chords now pass through to the browser in every mode, so Cmd+R and Ctrl+W are
   never read as game keys.
+
+### Player-style bots
+
+Brandon asked on 11 Dec for CPU opponents that play like real players: 20 legends, and the
+ATP and WTA top 20 of 7 Dec 2026. Alcaraz and Djokovic are in both lists and keep one bot
+each, so there are 58. Pick one at `/bots` (a filter, three groups, a level 1–5 picker), or
+replay the last one from the clubhouse. The gate is in
+[docs/evidence/bots.md](docs/evidence/bots.md); the player-to-source map is
+[docs/players.md](docs/players.md).
+
+- **A bot is a style on top of a CPU level.** The level (1–5) sets how well it times, reads
+  and places the ball, exactly as for the club's CPU. The style (`sim/style.ts`) sets what it
+  chooses: serve mix and placement, shot mix, return stance, recovery depth, net share,
+  patience, risk, defence, dash, and 2–4 signature habits. Tendencies come from the Match
+  Charting Project's counts on Tennis Abstract.
+- **Balance is per-level execution noise, not stats.** Before balancing, level-4 win rates
+  ran from 19% to 78%, because in CPU play accuracy beats pace. The stat budget and the
+  sim's pace and scatter rules are shared with people and were signed off in Phase 1, so I
+  left them alone. Each bot instead carries one noise multiplier per level, fitted by round
+  robin (`scripts/bots-balance.ts`). Result: no bot wins more than 61% of its matches against
+  the field at any level. The fit never touches a style choice.
+- **CPU changes** (bots only; the club CPU and the golden hash are unchanged): earlier
+  direction changes for redirectors, patience timing the flat ball, earlier inside-out
+  forehands, approach habits tied to net share, retriever dashes, and the "wide" serve
+  favouring each hand's natural slice court. Each is listed with its reason in the evidence.
+- **Names:** Brandon chose real names (11 Dec). Only the name is real. Every bot has an
+  invented `fallbackName`; `useFallbackNames` in `data/roster.json` switches all of them, and
+  `useFallback` switches one, so a takedown request is a data change. The gallery and the
+  clubhouse footer carry the line "Play styles inspired by public match data. Not affiliated
+  with or endorsed by any player, the ATP or the WTA." Every name is in [NAMES.md](NAMES.md).
+- **Portraits** are original 40×48 pixel figures (`game/portrait.ts`), rendered through the
+  game's own pixel pipeline and palette and baked to `public/bots/<id>.png` by
+  `scripts/portraits.ts` (needs `npm run dev`). They share only handedness and hair colour
+  with the player: no faces, outfits or logos. Each stands on its favourite surface.
+- **Accents from the palette:** each bot's cap and wristband colour is one of the game's 32
+  palette colours. The research's blues and purples all snapped to the same slate in the
+  pixel pass, and two greens sat too close to your own shirt, so I picked 12 palette colours
+  that stay apart from yours and from each other.
+- **In the match:** the LED board shows the surname, the rail shows an Opponent panel (level,
+  ranking, style line, habits) in place of the club ladder, and the ready card names them.
+- **Not in ranked.** Bots play only offline matches against you; ranked is people only.
 
 ### Online play
 

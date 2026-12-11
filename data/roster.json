@@ -243,7 +243,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#3f6f8f",
+    "accent": "#51665d",
     "hair": "#9a9590",
     "hairStyle": "short"
    },
@@ -308,7 +308,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#7a4e8c",
+    "accent": "#563523",
     "hair": "#2a1d16",
     "hairStyle": "short"
    },
@@ -373,7 +373,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#2f7d6d",
+    "accent": "#697d6f",
     "hair": "#6e4a2c",
     "hairStyle": "short"
    },
@@ -438,7 +438,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#a0663a",
+    "accent": "#926641",
     "hair": "#4a3222",
     "hairStyle": "short"
    },
@@ -503,7 +503,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#5b6b2f",
+    "accent": "#17222a",
     "hair": "#4a3222",
     "hairStyle": "short"
    },
@@ -568,7 +568,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#8f3f5a",
+    "accent": "#8e4f34",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -633,7 +633,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#3d5a99",
+    "accent": "#bbc0c1",
     "hair": "#2a1d16",
     "hairStyle": "short"
    },
@@ -698,7 +698,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#9a7b2d",
+    "accent": "#f2c46a",
     "hair": "#6e4a2c",
     "hairStyle": "short"
    },
@@ -763,7 +763,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#4f7f3f",
+    "accent": "#a95d3d",
     "hair": "#9a9590",
     "hairStyle": "short"
    },
@@ -828,7 +828,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#6b4a3a",
+    "accent": "#72432c",
     "hair": "#1d1d22",
     "hairStyle": "short"
    },
@@ -893,7 +893,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#2f6f9f",
+    "accent": "#82834c",
     "hair": "#8a4a2a",
     "hairStyle": "bun"
    },
@@ -958,7 +958,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#8a5a7a",
+    "accent": "#ba714a",
     "hair": "#4a3222",
     "hairStyle": "pony"
    },
@@ -1023,7 +1023,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#3f6f8f",
+    "accent": "#51665d",
     "hair": "#1d1d22",
     "hairStyle": "pony"
    },
@@ -1088,7 +1088,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#7a4e8c",
+    "accent": "#563523",
     "hair": "#2a1d16",
     "hairStyle": "pony"
    },
@@ -1152,7 +1152,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#2f7d6d",
+    "accent": "#697d6f",
     "hair": "#6e4a2c",
     "hairStyle": "bun"
    },
@@ -1217,7 +1217,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#a0663a",
+    "accent": "#926641",
     "hair": "#b08a52",
     "hairStyle": "pony"
    },
@@ -1282,7 +1282,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#5b6b2f",
+    "accent": "#17222a",
     "hair": "#6e4a2c",
     "hairStyle": "pony"
    },
@@ -1346,7 +1346,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#8f3f5a",
+    "accent": "#8e4f34",
     "hair": "#1d1d22",
     "hairStyle": "bun"
    },
@@ -1410,7 +1410,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#3d5a99",
+    "accent": "#bbc0c1",
     "hair": "#6e4a2c",
     "hairStyle": "bun"
    },
@@ -1475,7 +1475,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#9a7b2d",
+    "accent": "#f2c46a",
     "hair": "#9a9590",
     "hairStyle": "pony"
    },
@@ -1540,7 +1540,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#4f7f3f",
+    "accent": "#a95d3d",
     "hair": "#9a9590",
     "hairStyle": "short"
    },
@@ -1605,7 +1605,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#6b4a3a",
+    "accent": "#72432c",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -1671,7 +1671,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#2f6f9f",
+    "accent": "#82834c",
     "hair": "#d0b070",
     "hairStyle": "short"
    },
@@ -1737,7 +1737,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#8a5a7a",
+    "accent": "#ba714a",
     "hair": "#2a1d16",
     "hairStyle": "short"
    },
@@ -1802,7 +1802,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#3f6f8f",
+    "accent": "#51665d",
     "hair": "#6e4a2c",
     "hairStyle": "short"
    },
@@ -1868,7 +1868,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#7a4e8c",
+    "accent": "#563523",
     "hair": "#1d1d22",
     "hairStyle": "short"
    },
@@ -1934,7 +1934,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#2f7d6d",
+    "accent": "#697d6f",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -1999,7 +1999,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#a0663a",
+    "accent": "#926641",
     "hair": "#9a9590",
     "hairStyle": "short"
    },
@@ -2064,7 +2064,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#5b6b2f",
+    "accent": "#17222a",
     "hair": "#4a3222",
     "hairStyle": "short"
    },
@@ -2129,7 +2129,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#8f3f5a",
+    "accent": "#8e4f34",
     "hair": "#9a9590",
     "hairStyle": "short"
    },
@@ -2195,7 +2195,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#3d5a99",
+    "accent": "#bbc0c1",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -2260,7 +2260,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#9a7b2d",
+    "accent": "#f2c46a",
     "hair": "#4a3222",
     "hairStyle": "short"
    },
@@ -2325,7 +2325,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#4f7f3f",
+    "accent": "#a95d3d",
     "hair": "#1d1d22",
     "hairStyle": "short"
    },
@@ -2390,7 +2390,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#6b4a3a",
+    "accent": "#72432c",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -2456,7 +2456,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#2f6f9f",
+    "accent": "#82834c",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -2521,7 +2521,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#8a5a7a",
+    "accent": "#ba714a",
     "hair": "#4a3222",
     "hairStyle": "short"
    },
@@ -2586,7 +2586,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#3f6f8f",
+    "accent": "#51665d",
     "hair": "#9a9590",
     "hairStyle": "short"
    },
@@ -2651,7 +2651,7 @@
    "tour": "ATP",
    "useFallback": false,
    "look": {
-    "accent": "#7a4e8c",
+    "accent": "#563523",
     "hair": "#b08a52",
     "hairStyle": "short"
    },
@@ -2716,7 +2716,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#2f7d6d",
+    "accent": "#697d6f",
     "hair": "#6e4a2c",
     "hairStyle": "pony"
    },
@@ -2781,7 +2781,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#a0663a",
+    "accent": "#926641",
     "hair": "#8a4a2a",
     "hairStyle": "pony"
    },
@@ -2847,7 +2847,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#5b6b2f",
+    "accent": "#17222a",
     "hair": "#b08a52",
     "hairStyle": "bun"
    },
@@ -2913,7 +2913,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#8f3f5a",
+    "accent": "#8e4f34",
     "hair": "#1d1d22",
     "hairStyle": "bun"
    },
@@ -2979,7 +2979,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#3d5a99",
+    "accent": "#bbc0c1",
     "hair": "#4a3222",
     "hairStyle": "pony"
    },
@@ -3044,7 +3044,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#9a7b2d",
+    "accent": "#f2c46a",
     "hair": "#2a1d16",
     "hairStyle": "bun"
    },
@@ -3110,7 +3110,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#4f7f3f",
+    "accent": "#a95d3d",
     "hair": "#8a4a2a",
     "hairStyle": "bun"
    },
@@ -3176,7 +3176,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#6b4a3a",
+    "accent": "#72432c",
     "hair": "#d0b070",
     "hairStyle": "bun"
    },
@@ -3242,7 +3242,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#2f6f9f",
+    "accent": "#82834c",
     "hair": "#2a1d16",
     "hairStyle": "pony"
    },
@@ -3308,7 +3308,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#8a5a7a",
+    "accent": "#ba714a",
     "hair": "#d0b070",
     "hairStyle": "pony"
    },
@@ -3373,7 +3373,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#3f6f8f",
+    "accent": "#51665d",
     "hair": "#b08a52",
     "hairStyle": "pony"
    },
@@ -3439,7 +3439,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#7a4e8c",
+    "accent": "#563523",
     "hair": "#d0b070",
     "hairStyle": "pony"
    },
@@ -3504,7 +3504,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#2f7d6d",
+    "accent": "#697d6f",
     "hair": "#9a9590",
     "hairStyle": "bun"
    },
@@ -3569,7 +3569,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#a0663a",
+    "accent": "#926641",
     "hair": "#1d1d22",
     "hairStyle": "pony"
    },
@@ -3635,7 +3635,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#5b6b2f",
+    "accent": "#17222a",
     "hair": "#2a1d16",
     "hairStyle": "bun"
    },
@@ -3700,7 +3700,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#8f3f5a",
+    "accent": "#8e4f34",
     "hair": "#6e4a2c",
     "hairStyle": "bun"
    },
@@ -3765,7 +3765,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#3d5a99",
+    "accent": "#bbc0c1",
     "hair": "#6e4a2c",
     "hairStyle": "pony"
    },
@@ -3831,7 +3831,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#9a7b2d",
+    "accent": "#f2c46a",
     "hair": "#9a9590",
     "hairStyle": "bun"
    },
@@ -3896,7 +3896,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#4f7f3f",
+    "accent": "#a95d3d",
     "hair": "#9a9590",
     "hairStyle": "pony"
    },
@@ -3962,7 +3962,7 @@
    "tour": "WTA",
    "useFallback": false,
    "look": {
-    "accent": "#6b4a3a",
+    "accent": "#72432c",
     "hair": "#8a4a2a",
     "hairStyle": "pony"
    },

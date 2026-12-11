@@ -56,6 +56,12 @@ export function botName(b: Bot): string {
   return ROSTER.useFallbackNames || b.useFallback ? b.fallbackName : b.name;
 }
 
+// The one-line style for display. The data's later sentences explain the stat mapping and
+// stay out of the product.
+export function styleLine(b: Bot): string {
+  return (b.style.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? b.style).trim();
+}
+
 // "No. 4, ATP, 7 Dec 2026" for a current player; null for a legend.
 export function rankLabel(b: Bot): string | null {
   const g = b.tour === "WTA" ? ROSTER.groups.women : ROSTER.groups.men;

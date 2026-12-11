@@ -193,6 +193,7 @@ export class OfflineEngine {
   private history: { t: number; f: FrameView }[] = [];
   private replay: { at: number; start: number; focus: { x: number; y: number }; frames: { t: number; f: FrameView }[] | null } | null = null;
   over = false;
+  oppShirt = 0xb5523b; // a player-style bot wears its own accent
 
   constructor(cfg: MatchConfig, cpuLevel: number | CpuProfile, input: LocalInput, hooks: EngineHooks, you = 0) {
     this.s = newMatch(cfg);
@@ -455,7 +456,7 @@ export class OfflineEngine {
       serving,
       tossZ,
       you: i === this.you,
-      shirt: i === this.you ? 0x2f4f35 : 0xb5523b,
+      shirt: i === this.you ? 0x2f4f35 : this.oppShirt,
       moving: Math.min(1, speed / 4),
       runPhase: this.runPhase[i],
       machine: i !== this.you && s.cfg.drill?.feeder === "machine",

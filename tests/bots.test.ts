@@ -102,3 +102,19 @@ describe("balance keeps style from deciding strength", () => {
     expect(raw).toBeGreaterThan(fair + 0.15);
   });
 });
+
+describe("playing a bot", () => {
+  it("reads the bot from the URL, drops unknown ids, and builds the match from its stats and style", async () => {
+    const { matchConfig, opponentOf, setupFromParams, setupToQuery } = await import("../lib/club");
+    const s = setupFromParams(new URLSearchParams("cpu=2&bot=pete-sampras"));
+    expect(s.bot).toBe("pete-sampras");
+    expect(setupFromParams(new URLSearchParams(setupToQuery(s))).bot).toBe("pete-sampras");
+    expect(setupFromParams(new URLSearchParams("bot=nobody")).bot).toBeUndefined();
+    const b = botById("pete-sampras")!;
+    expect(matchConfig(s, 1, "practice").players[1]).toEqual(botPlayer(b));
+    const o = opponentOf(s);
+    expect(o.name).toBe(botName(b));
+    expect(o.cpu).toEqual(botProfile(2, styleOf(b)));
+    expect(opponentOf({ ...s, bot: undefined }).cpu).toBe(2);
+  });
+});

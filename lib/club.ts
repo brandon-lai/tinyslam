@@ -4,6 +4,8 @@ import type { ArchetypeId, Surface } from "@/sim/constants";
 import type { FormatId } from "@/sim/rules";
 import type { MatchConfig, Mode, TimeOfDay, Weather } from "@/sim/match";
 import { drillFromParams, drillToQuery, type DrillConfig } from "@/sim/drill";
+import { botById, botName, botPlayer, botProfile, rankLabel, SIG_LABEL, styleLine, styleOf } from "@/lib/roster";
+import type { CpuProfile } from "@/sim/cpu";
 
 export interface Member {
   level: number;
@@ -30,6 +32,7 @@ export interface Setup {
   weather: Weather;
   format: FormatId;
   name: string;
+  bot?: string; // a player-style bot's id; the level still comes from `level`
 }
 
 export const DEFAULT_SETUP: Setup = { level: 2, archetype: "baseliner", lefty: false, surface: "hard", time: "day", weather: "dry", format: "short", name: "You" };
@@ -51,17 +54,35 @@ export function setupFromParams(p: URLSearchParams): Setup {
     weather: g("weather") === "rain" ? "rain" : "dry",
     format: (FMT.has(g("format")) ? g("format") : DEFAULT_SETUP.format) as FormatId,
     name: (g("name") || "You").slice(0, 16),
+    bot: botById(g("bot"))?.id,
   };
 }
 
 export function setupToQuery(s: Setup): string {
   const q = new URLSearchParams({ cpu: String(s.level), arch: s.archetype, surface: s.surface, time: s.time, weather: s.weather, format: s.format });
   if (s.lefty) q.set("lefty", "1");
+  if (s.bot) q.set("bot", s.bot);
   return q.toString();
+}
+
+// Who you're playing: a club member (one per level) or a player-style bot at any level.
+export interface Opponent {
+  name: string;
+  level: number;
+  accent: number | null;
+  cpu: number | CpuProfile;
+  bot?: { style: string; rank: string | null; sigs: string[] };
+}
+
+export function opponentOf(s: Setup): Opponent {
+  const b = botById(s.bot);
+  if (b) return { name: botName(b), level: s.level, accent: parseInt(b.look.accent.slice(1), 16), cpu: botProfile(s.level, styleOf(b)), bot: { style: styleLine(b), rank: rankLabel(b), sigs: b.sigs.map((g) => SIG_LABEL[g]) } };
+  return { name: CLUB[s.level - 1].name, level: s.level, accent: null, cpu: s.level };
 }
 
 export function matchConfig(s: Setup, seed: number, mode: Mode = "practice"): MatchConfig {
   const m = CLUB[s.level - 1];
+  const b = botById(s.bot);
   return {
     seed,
     format: s.format,
@@ -71,7 +92,7 @@ export function matchConfig(s: Setup, seed: number, mode: Mode = "practice"): Ma
     mode,
     players: [
       { name: s.name, archetype: s.archetype, lefty: s.lefty },
-      { name: m.name, archetype: m.archetype, lefty: m.lefty },
+      b ? botPlayer(b) : { name: m.name, archetype: m.archetype, lefty: m.lefty },
     ],
     firstServer: seed & 1,
   };
