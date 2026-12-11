@@ -122,7 +122,8 @@ or a rating.
 (https://tinyslam.vercel.app with the live match server): make a private link, open it in
 the second tab, play, the second player leaves, the first wins by forfeit after 30 s and
 sees the post-match screen; then both join the casual queue, accept, and land in the same
-room. It passed at af76188, with the rail showing a 28 ms ping to the court.
+room. It passed at af76188, with the rail showing a 28 ms ping to the court, and again at
+91cd87d after Phase 4 shipped (17 ms ping; log in `raw/phase3-e2e-ui-prod.txt`).
 
 ## What only real players can show
 

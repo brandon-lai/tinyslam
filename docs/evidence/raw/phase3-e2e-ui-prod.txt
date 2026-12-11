@@ -1,0 +1,10 @@
+09:38:47 private: make the link
+09:38:49 share https://tinyslam.vercel.app/online/room?id=7k1v2v056f2t
+09:38:50 both in the match
+09:39:12 rail A: PRIVATE MATCH Ada (you) Bo Ping 17 ms COURT Hard court Medium pace, true bounce. TIME AND WEATHER Day, dry COMMENTARY Serve clock warning, Bo VIEW Court Classic ⟲ − + ⟳
+09:39:12 B leaves
+09:39:46 post-match A: Tinyslam match: Ada against Bo Ada (you) 0 0 Bo 0 0 — KM/H W A S D MOVE · TAP TWICE: DASH J K L I HOLD, RELEASE: TOP · SLICE · LOB · DROP Shift TAP FOR POWER Esc SETTINGS Love-all ONE SHORT SET · 1 MIN Game, set and match to you. Your opponent didn't come back within 30 seconds. Match statistics Ada
+09:39:46 casual: both queue
+09:40:05 casual urls https://tinyslam.vercel.app/online/room?id=2s42210q3q134p07 https://tinyslam.vercel.app/online/room?id=2s42210q3q134p07
+09:40:05 OK
+EXIT 0
