@@ -115,6 +115,7 @@ export interface Player {
   charging: number; // shot key bit being held, 0 = none
   chargeStart: number;
   chargeShift: boolean;
+  powerArmed: boolean; // Shift tapped since the last shot: the next shot is a power shot
   swing: number; // 0 idle, 1 committed (waiting for contact), 2 recovering
   swingTick: number;
   recoverUntil: number;
@@ -214,6 +215,7 @@ function newPlayer(side: number, lefty: boolean): Player {
     charging: 0,
     chargeStart: 0,
     chargeShift: false,
+    powerArmed: false,
     swing: 0,
     swingTick: -999,
     recoverUntil: 0,
@@ -494,6 +496,15 @@ function handleInput(s: MatchState, i: number, inp: Input): void {
     p.dirSince = s.tick;
   }
   const isServer = s.score.server === i;
+  // Power is a latch, not only a chord. The PRD's busiest default chord (W + D + Shift + J)
+  // is four keys, which many laptop keyboards drop, while its risk table asks to keep the
+  // default map within three. Tapping Shift any time before the release arms the next shot
+  // (tap again to disarm), so a diagonal power shot needs at most W + D + J held at once.
+  // Holding Shift through the shot still works for keyboards that cope.
+  if (pressed & IN.SHIFT && s.phase !== "over") {
+    if (p.charging) p.chargeShift = true;
+    else p.powerArmed = !p.powerArmed;
+  }
   // Shot key press → start charging (or toss).
   if (!p.charging && p.swing === 0 && pressed & SHOT_KEYS) {
     const key = pressed & IN.J ? IN.J : pressed & IN.K ? IN.K : pressed & IN.L ? IN.L : IN.I;
@@ -501,16 +512,19 @@ function handleInput(s: MatchState, i: number, inp: Input): void {
       if (key === IN.J || key === IN.K) {
         s.tossing = true;
         s.tossTick = s.tick;
-        s.serveKind = key === IN.K ? "slice" : b & IN.SHIFT ? "flat" : "kick";
+        const power = p.powerArmed || (b & IN.SHIFT) !== 0;
+        s.serveKind = key === IN.K ? "slice" : power ? "flat" : "kick";
         p.charging = key;
         p.chargeStart = s.tick;
-        p.chargeShift = (b & IN.SHIFT) !== 0;
+        p.chargeShift = power;
+        p.powerArmed = false;
         s.events.push({ t: "toss", p: i, kind: s.serveKind });
       }
     } else if (s.phase === "rally" || (s.phase === "serve" && !isServer && s.tossing)) {
       p.charging = key;
       p.chargeStart = s.tick;
-      p.chargeShift = (b & IN.SHIFT) !== 0;
+      p.chargeShift = p.powerArmed || (b & IN.SHIFT) !== 0;
+      p.powerArmed = false;
     }
   }
   // Release.
@@ -996,7 +1010,7 @@ export function hashState(s: MatchState): string {
   h.num(b.x).num(b.y).num(b.z).num(b.vx).num(b.vy).num(b.vz).num(b.spin).num(b.side).num(b.bounces);
   h.num(b.netTouch ? 1 : 0).num(b.stopped ? 1 : 0);
   for (const p of s.players) {
-    h.num(p.x).num(p.y).num(p.vx).num(p.vy).num(p.side).num(p.stamina).num(p.charging).num(p.swing).num(p.chargeStart);
+    h.num(p.x).num(p.y).num(p.vx).num(p.vy).num(p.side).num(p.stamina).num(p.charging).num(p.swing).num(p.chargeStart).num(p.powerArmed ? 1 : 0);
   }
   const sc = s.score;
   h.num(sc.games[0]).num(sc.games[1]).num(sc.points[0]).num(sc.points[1]).num(sc.server).num(sc.setsWon[0]).num(sc.setsWon[1]);

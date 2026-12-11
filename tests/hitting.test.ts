@@ -179,3 +179,27 @@ describe("aim (PRD: direction held at release; 300 ms pushes to the line)", () =
 });
 
 void toCourtX;
+
+describe("power latch (settles the PRD's four-key chord against its three-key rule)", () => {
+  it("tapping Shift before the shot makes it a power shot with only three keys ever held", () => {
+    const s = incoming();
+    const c = contactFor(s, 0)!;
+    step(s, [{ b: IN.SHIFT, r: 0 }, NONE]);
+    step(s, [{ b: 0, r: 0 }, NONE]);
+    expect(s.players[0].powerArmed).toBe(true);
+    const h = hitOf(swingAt(s, 0, IN.J, c.tc));
+    expect(h?.power).toBe(true);
+    expect(s.players[0].powerArmed).toBe(false);
+  });
+
+  it("a second tap disarms it, and the held chord still works", () => {
+    const s = incoming();
+    const c = contactFor(s, 0)!;
+    for (const b of [IN.SHIFT, 0, IN.SHIFT, 0]) step(s, [{ b, r: 0 }, NONE]);
+    expect(s.players[0].powerArmed).toBe(false);
+    expect(hitOf(swingAt(s, 0, IN.J, c.tc))?.power).toBe(false);
+    const s2 = incoming();
+    const c2 = contactFor(s2, 0)!;
+    expect(hitOf(swingAt(s2, 0, IN.J, c2.tc, IN.SHIFT))?.power).toBe(true);
+  });
+});
