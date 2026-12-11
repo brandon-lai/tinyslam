@@ -165,6 +165,7 @@ becomes a cross-fade. Key-driven actions (moving, swinging) never animate chrome
 
 - sloplint gate 20 ("no Hallmark stamp") is hallmark bookkeeping, a known false positive.
 - sloplint WARN 41 on `.serve-meter-band`: the band holds no text.
+- sloplint gate 19 on `profile.tsx` "By surface": the en dash there is a win–loss record (3–1), the same scoreline convention as the post-match score and the leaderboard's W–L column, not a prose dash. In sentences, records are written out ("3 won, 1 lost").
 - The Tab probe reports the opponent radios and the switches as nameless; they are named
   through `aria-labelledby` (Base UI), checked by resolving each id.
 - transitions-agent scored 87. The dialog stays centred and scales from 0.97 (it is a

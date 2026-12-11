@@ -88,7 +88,7 @@ export function AccountSummary({ account }: { account: Account }) {
         {account.tier ? <span className="text-muted-foreground"> · {account.tier}</span> : null}
       </p>
       <p className="text-[15px] text-muted-foreground tabular-nums">
-        {account.matches} ranked {account.matches === 1 ? "match" : "matches"}, {account.wins}–{account.losses}.{account.rating === null ? " Your rating shows after 10 placement matches." : ""}
+        {account.matches} ranked {account.matches === 1 ? "match" : "matches"}, {account.wins} won, {account.losses} lost.{account.rating === null ? " Your rating shows after 10 placement matches." : ""}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" className="h-11" render={<Link href={`/profile/${encodeURIComponent(account.name)}`} />}>

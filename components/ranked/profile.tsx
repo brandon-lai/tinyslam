@@ -98,7 +98,7 @@ export function Profile({ name }: { name: string }) {
           {d.tier ? <span className="text-xl text-muted-foreground"> · {d.tier}</span> : null}
         </p>
         <p className="text-[15px] text-muted-foreground tabular-nums">
-          {d.matches} ranked {d.matches === 1 ? "match" : "matches"}, {d.wins}–{d.losses}.{d.rating !== null && !d.listed ? " Off the leaderboard until the next ranked match (14 days idle)." : ""}
+          {d.matches} ranked {d.matches === 1 ? "match" : "matches"}, {d.wins} won, {d.losses} lost.{d.rating !== null && !d.listed ? " Off the leaderboard until the next ranked match (14 days idle)." : ""}
         </p>
         <Chart h={d.history} />
       </section>
